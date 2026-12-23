@@ -1,0 +1,79 @@
+rank,name,category,hardware,fun,originality,depth,spectators,accessibility,physical_comedy,replay,feasibility,ease,memorable,raw_100,weighted_100
+1,One More Thing,Body duel,"Room Cam with 2 bodies, phones for the crowd",10,8,6,10,8,10,9,8,10,10,89,93.4
+2,One Pie Each,Body duel,"Room Cam with 2 bodies, phones for the crowd",10,8,7,10,9,10,9,7,10,10,90,93.1
+3,Prove It,Bluff,Room Cam or webcam; phone-only feats exist,10,7,8,10,9,9,9,9,9,10,90,93.1
+4,Slow-Mo Rumble,Body duel,Room Cam with 2 bodies,10,9,8,10,8,10,9,7,8,10,89,91.8
+5,Definitely Dave,Social deduction,"Room Cam with 1 body, phones",9,9,6,9,10,8,8,9,9,10,87,89.5
+6,Police Sketch,Communication,"Room Cam with 2 bodies, phones for teammates",10,8,6,9,9,10,8,8,9,9,86,88.8
+7,Who's Tilting?,Betrayal,Phones with motion; drag as fallback,10,9,7,9,9,5,9,8,9,9,84,88.4
+8,Good Human,Communication,Phones; Room Cam optional for replays,9,7,4,10,9,9,8,10,9,9,84,88.4
+9,Small Talk,Physical comedy,"Room Cam with 2 bodies, phones",9,8,5,9,9,10,8,9,9,9,85,87.5
+10,Petty Court,Comedy,Phones,9,9,4,9,8,6,9,9,8,10,81,87.1
+11,Loose Lips,Communication,Phones,9,7,5,9,8,8,9,10,10,8,83,86.8
+12,Backseat,Communication,Phones,10,7,7,9,8,5,9,8,8,9,80,85.4
+13,Footage Not Found,Creative,"Room Cam with 1 body, phones",9,8,4,9,8,9,9,8,8,9,81,85.3
+14,Sausage Dog,Teamwork,Phones,9,8,4,8,8,7,7,10,10,9,80,84.8
+15,Do Not Move,Body duel,Room Cam with 2 bodies; phone-in-palm fallback,9,5,5,9,10,7,8,9,10,8,80,83.5
+16,Keep It Together,Bluff,Phones,9,7,5,8,10,6,7,10,10,8,80,83.1
+17,Butter,Communication,Phones,9,6,3,8,8,7,8,10,10,8,77,82.4
+18,Warmer,Cooperative,"Room Cam with 1 body, phones",8,8,4,9,9,8,7,8,9,8,78,80.7
+19,The Forger,Social deduction,Phones,9,8,7,8,8,4,8,9,8,8,77,80.7
+20,Who's Driving?,Social deduction,"Room Cam with 2 bodies, phones",8,8,7,9,8,8,8,7,8,8,79,80.2
+21,Fits You,Body duel,Room Cam with 1-2 bodies,8,6,8,8,8,9,8,8,9,8,80,79.9
+22,Loose Thread,Risk,Phones,8,6,5,8,10,3,8,10,10,8,76,79.8
+23,House Rules,Strategy,Phones,8,8,8,8,8,4,10,7,8,8,77,79.0
+24,Duck Duck Where,Hybrid,Phones as speakers,8,8,5,8,7,8,7,8,9,8,76,78.7
+25,Emotional Weather,Improv,Phones,8,6,3,8,7,8,8,10,8,8,74,78.5
+26,Thought Bubble,Creative,Phones,8,7,3,9,7,5,8,9,8,8,72,78.3
+27,Shadow Theatre,Creative,Room Cam with group silhouette,8,7,2,8,7,9,8,6,9,9,73,78.0
+28,Stand-In,Improv,Phones,8,5,4,8,7,6,8,10,9,8,73,78.0
+29,Big Shape,Cooperative,Room Cam with group silhouette,8,7,4,8,6,10,7,6,9,9,74,77.7
+30,Split Sketch,Drawing,Phones,8,7,6,8,8,4,8,9,8,8,74,77.6
+31,Slowest Race on Earth,Precision,Phones,8,7,6,8,9,3,6,10,9,8,74,77.5
+32,Add One,Memory,"Room Cam with 1-2 bodies, phones",8,7,7,8,8,8,8,5,8,9,76,77.4
+33,Big Small,Reflexes,Room Cam with 1-2 silhouettes,8,5,4,8,10,9,6,9,10,7,76,77.2
+34,Paparazzi,Psychological,"Room Cam with 2 bodies, one secret phone",8,7,7,8,8,8,7,7,8,8,76,76.9
+35,Unknown Caller,Betrayal,Phones,8,5,6,8,9,3,8,9,9,8,73,76.9
+36,Simon Lies,Bluff,"Room Cam with 1 body, phones",8,7,8,8,8,6,8,8,8,7,76,76.7
+37,Body Swap,Body duel,Room Cam with 2 bodies,8,8,8,8,7,8,8,7,6,8,76,76.6
+38,Dibs,Betrayal,Phones,8,6,7,7,9,4,8,10,9,7,75,76.5
+39,Pause Button,Psychology,Phones,8,8,7,8,8,4,8,8,8,7,74,76.2
+40,Maestro,Hybrid,"Room Cam with 1 body, phones",8,8,7,8,7,7,8,5,7,8,73,74.8
+41,Shared Custody,Cooperative,Room Cam with 2 bodies,8,8,6,8,7,9,7,5,7,8,73,74.5
+42,Lookout,Hybrid,"Room Cam with 2 bodies, phones",8,4,6,8,9,8,7,7,9,7,73,74.1
+43,Committee of Destruction,Physics,Phones,8,7,6,8,8,3,8,7,7,8,70,74.1
+44,Whose Noise Is That?,Memory,"Phones with microphone, sound",8,7,4,7,7,4,7,8,9,8,69,74.1
+45,Volatile,Phone motion,One phone with motion,8,5,6,7,9,7,7,8,9,7,73,73.9
+46,Fake Applause,Psychology,Phones,7,7,3,8,5,8,7,9,7,8,69,73.5
+47,Hive Mind,Cooperative,Phones,8,4,4,7,10,2,7,10,10,7,69,73.4
+48,Direct Me,Improv,"Phones, optional Room Cam",7,4,3,8,5,8,8,9,8,8,68,73.1
+49,Piano Movers,Cooperative,"Room Cam with 2 bodies, phones",8,6,5,8,8,8,6,7,8,7,71,73.0
+50,Handshake Protocol,Creative,"Room Cam (optional), phones",8,6,4,7,8,8,7,5,9,8,70,72.7
+51,Inside Voice,Teamwork,Host microphone,8,6,4,8,8,6,6,6,10,7,69,72.7
+52,About Yea Big,Precision,Room Cam with 1-2 bodies; pinch on phone as fallback,7,7,4,7,10,7,7,6,10,7,72,72.3
+53,Seesaw,Strategy,Phones,7,7,7,7,9,3,8,9,9,6,72,72.3
+54,Something's Different,Memory,Phones,7,5,5,7,8,7,7,10,8,7,71,72.2
+55,Mimic Octopus,Asymmetric,Phones,8,3,7,8,8,3,8,7,8,7,67,70.7
+56,Bribe the Judge,Negotiation,Phones,7,5,7,7,7,3,8,10,7,7,68,70.4
+57,Ground Crew,Communication,"Room Cam with 1 body, phones",7,7,6,7,7,8,7,7,7,7,70,70.2
+58,"You Cut, They Choose",Strategy,Phones,7,6,7,6,9,2,7,10,9,6,69,69.5
+59,Bodyguard,Cooperative,"Room Cam with 2 bodies, phones",8,5,6,8,7,8,7,2,9,7,67,69.1
+60,The Great Inhale,Boss,"Phones, Room Cam optional",8,6,5,7,9,7,6,4,7,8,67,68.9
+61,Broken Record,Rhythm,"Phones, sound",7,6,5,6,8,3,7,9,8,7,66,68.5
+62,Quiet Please,Asymmetric,"Phones, sound",7,7,6,7,6,5,7,7,7,7,66,68.3
+63,Puppet Regime,Betrayal,"Room Cam with 1 body, phones",7,8,6,8,6,8,7,5,5,7,67,68.1
+64,After You,Physics,Phones,7,4,6,7,9,3,7,7,9,7,66,68.1
+65,Tray Service,Phone motion,Phones with motion,7,5,5,7,7,8,6,7,9,6,67,67.8
+66,Split the Room,Psychology,Room Cam with many bodies,8,5,5,7,7,7,6,3,10,7,65,67.8
+67,Insider,Negotiation,Phones,7,5,7,7,7,2,7,9,6,7,64,66.9
+68,Same Page,Bluff,Phones,7,5,7,6,7,2,8,10,7,6,65,66.9
+69,Blind Taste Tilt,Hybrid,Phones with motion,7,5,5,8,7,5,6,7,8,6,64,66.8
+70,Last Word,Reflexes,Phones,7,6,5,7,6,4,7,7,7,7,63,66.7
+71,Chain Reaction,Physics,Phones,7,6,6,8,7,3,7,5,7,7,63,66.4
+72,Stand By It,Truth,Room Cam or phones,7,4,3,7,6,5,7,6,9,7,61,66.0
+73,Phone Booth,Physical comedy,Room Cam with group silhouette,7,4,4,7,5,9,5,6,9,7,63,65.9
+74,Tug of Couch,Teamwork,Room Cam with 2 bodies plus phones,7,5,5,7,8,7,6,5,8,6,64,64.7
+75,Past Self,Strategy,Phones,7,6,8,6,7,2,8,7,6,6,63,64.0
+76,Grandfather Clock,Cooperative,Room Cam with 2 bodies,6,7,5,6,6,7,5,7,7,6,62,62.0
+77,Going Down,Strategy,Phones,6,6,7,5,8,2,7,9,6,5,61,60.1
+78,Human Fader,Precision,Room Cam with 1-2 bodies,6,5,4,5,10,4,5,8,10,4,61,59.7
