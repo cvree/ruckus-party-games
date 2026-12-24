@@ -1,5 +1,6 @@
 // First screen when a phone opens RuckUs: be the console, or join somebody else's.
 import { IOS } from './core/device.js';
+import { Motion } from './core/motion.js';
 const el = (t, c = '', x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const pic = h => { const i = el('img'); i.src = `img/${h}.webp`; i.alt = ''; return i; };
 const btn = (id, text, f, bg) => { const b = el('button', 'btn', text); b.id = id; b.onclick = f; if (bg) b.style.setProperty('--b', bg); return b; };
@@ -16,7 +17,7 @@ export const start = root => new Promise(done => {
   const cast = () => {
     const ol = el('ol', 'steps'); for (const [t, svg] of IOS ? APPLE : DROID) { const li = el('li', '', t); if (svg) { const s = el('span', 'sym'); s.innerHTML = svg; li.append(s); } ol.append(li); }
     const no = el('details'); no.append(el('summary', '', 'I can’t see my TV')); const ul = el('ul'); for (const t of ['Put the phone and the TV on the same Wi‑Fi.', ...(IOS ? ['On a Roku: Settings, Apple AirPlay and HomeKit, then set AirPlay to On.', 'Still hiding? Restart the Roku from Settings, System.'] : ['On a Roku: Settings, System, Screen mirroring, then choose Prompt.'])]) ul.append(el('li', '', t)); no.append(ul);
-    page(el('h1', 'out', 'Beam me up'), ol, btn('on-tv', 'I’m on the TV', async () => { try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhones say no, and that is fine */ } done('host'); }), no, (() => { const b = btn('back', 'Back', home); b.className = 'link'; return b; })());
+    page(el('h1', 'out', 'Beam me up'), ol, btn('on-tv', 'I’m on the TV', async () => { Motion.ask(); try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhones say no, and that is fine */ } done('host'); }), no, (() => { const b = btn('back', 'Back', home); b.className = 'link'; return b; })());
   };
   home();
 });
