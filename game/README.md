@@ -26,7 +26,7 @@ If phones cannot connect, the laptop's firewall is the usual reason: allow Node.
 
 ## Room Cam
 
-Press Room Cam on the title screen and allow the camera. Your character copies you, and in One Pie Each you dodge with your body. Two people in view control both dodgers. Frames are read inside the page, turned into joints and thrown away. Nothing is recorded or sent.
+Press Room Cam on the title screen and allow the camera. Your character copies you, and in One Pie Each you dodge with your body. Two people in view control both dodgers. Frames are read inside the page, turned into joints and thrown away. Nothing is recorded or sent. MediaPipe's own usage logger is switched off in the bundled copy.
 
 Using a phone as the camera needs a secure (https) address, so for now Room Cam uses the laptop's webcam or a USB camera.
 
