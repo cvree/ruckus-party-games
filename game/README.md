@@ -16,7 +16,9 @@ Adding the page to the iPhone's Home Screen hides Safari's bars, so the picture 
 
 ## How friends connect
 
-There is no RuckUs server. The website is plain files on GitHub Pages. Phones find each other through public [nostr](https://github.com/dmotz/trystero) relays, using messages encrypted with the party code, then talk directly to the console phone (WebRTC). Only names, characters and button presses travel. Use the same Wi-Fi: a guest on mobile data, or a network that keeps devices apart, may not get through, because there is no relay for the game itself.
+There is no RuckUs server. The website is plain files on GitHub Pages. Phones find each other through public [nostr](https://github.com/dmotz/trystero) relays, using messages encrypted with the party code, then talk directly to the console phone (WebRTC). If a network will not let two phones talk directly, the same messages go through two public MQTT brokers (EMQX and HiveMQ) instead, which feels a little slower.
+
+Only names, characters and button presses travel. They are encrypted with a key made from the four letters, which keeps out passers-by but not somebody determined. These relays are free public services with no promises, so a serious release should run its own.
 
 ## Run it from a laptop
 
