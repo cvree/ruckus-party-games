@@ -52,7 +52,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 
 **What leaves a phone.** Fetch! looks at a small patch in the middle of the camera picture on the phone itself and sends three rounded numbers, a color. Drawings travel as lines, not pictures.
 
-**The judge.** Unqualified Champions has an AI judge for small groups and for ties. It is a small image classifier that runs inside the page on the phone that shows the game. There is no key, no server and no cost, and a drawing is never sent anywhere to be judged. It knows 141 things and compares each drawing with the prompt. On drawings from its own dataset that it had not seen, its first guess was right 70% of the time. It has not been tried on real players' drawings yet.
+**The judge.** Unqualified Champions has an AI judge for small groups and for ties. It is a small image classifier that runs inside the page on the phone that shows the game. There is no key, no server and no cost, and a drawing is never sent anywhere to be judged. It knows 141 things and compares each drawing with the prompt. On drawings from its own dataset that it had not seen, its first guess was right 74% of the time. It has not been tried on real players' drawings yet.
 
 **Motion.** Tilting is for the simple games, where it is the only thing to do. Games that also need a button use a joystick under the left thumb and a button under the right. An iPhone asks once for permission to read how it is being moved. Saying no is fine: every game also works by dragging a thumb, and "Joystick instead" switches at any time. "Re-centre" makes the way you hold the phone now the new middle. Nothing asks you to swing or shake the phone.
 
