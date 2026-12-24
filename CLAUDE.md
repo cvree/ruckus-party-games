@@ -14,7 +14,7 @@ TV party game with phones as controllers and a volunteered phone as a body-track
 - Three.js in the browser, plain ES modules, no build step. Run `npm install && npm start` in `game/`, open http://localhost:4321.
 - `public/js/show.js` runs the party (players, scoring, voting, scene order). Each game is one file in `public/js/games/` with `play()`, `update(dt)`, `act()` and `dispose()`.
 - Main way to play: a phone is the console (`js/start.js`, `js/touch.js`, `core/device.js`), AirPlayed to a TV. Never run the game in the TV's own browser. That phone's screen is public, so never show it a secret when friends are playing.
-- Live site: GitHub Pages from `game/public` (`.github/workflows/site.yml`). Keep every path relative. No server: `core/net.js` joins phones over WebRTC with Trystero; `server.mjs` is the offline laptop option.
+- Live site: GitHub Pages serves the `gh-pages` branch; `game/publish.sh` copies the committed `game/public` there. Keep every path relative. No server: `core/net.js` joins phones over WebRTC with Trystero; `server.mjs` is the offline laptop option.
 - `core/lite.js` is the phone's graphics tier. The laptop picture does not go through it.
 - All waiting goes through `S.wait` / `S.until` / `S.after`, which follow game time. Do not use `setTimeout` for game logic.
 - `public/js/phone.js` is the controller. The TV sends each phone one small `screen` object; both sides always send their whole state, so a reload just works.

@@ -1,29 +1,32 @@
-# Opens the real website with one pretend iPhone as the console and two as controllers,
-# in Chrome's engine and in Safari's, and saves what they saw to the live-check branch.
+# One pretend iPhone as the console and two as controllers, in Chrome's engine and in Safari's.
+# Uses the live website once the repo is public, and a copy served on the spot before that.
+# What they saw is saved to the live-check-* branches.
 name: Live check
 on:
-  workflow_run: { workflows: [Site], types: [completed] }
+  push:
+    branches: [playable-game]
+    paths: ['game/public/**', 'game/test/**', '.github/workflows/live-check.yml']
   workflow_dispatch:
 permissions: { contents: write }
+concurrency: { group: live, cancel-in-progress: true }
 jobs:
   play:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
       matrix: { include: [{ os: ubuntu-latest, engine: chromium }, { os: macos-latest, engine: webkit }] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: '${{ github.event.workflow_run.head_sha || github.sha }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: mkdir /tmp/t && cp game/test/live.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engine }}
-      - run: cd /tmp/t && mkdir -p out && node live.mjs ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt; exit ${PIPESTATUS[0]}
-        shell: bash
-        env: { SITE: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/' }
+      - run: mkdir -p /tmp/t/out && cp game/test/live.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          SITE=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          if ${{ github.event.repository.private }}; then (cd game/public && python3 -m http.server 8080 >/dev/null 2>&1 &); SITE=http://localhost:8080/; sleep 2; fi
+          cd /tmp/t && SITE=$SITE node live.mjs ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt
       - if: always()
-        shell: bash
         run: |
           cd /tmp/t/out && git init -q -b live-check-${{ matrix.engine }} && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Live check, ${{ matrix.engine }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-check-${{ matrix.engine }}
