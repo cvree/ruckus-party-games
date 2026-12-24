@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><link rel=icon href=data:,><canvas id=c width=440 height=520></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type=module>
+// Renders the character portraits in img/. Open this page and run portraits().
+import * as THREE from 'three'; import {Engine} from './js/core/engine.js'; import {Hero} from './js/core/hero.js'; import {CAST} from './js/core/heroes.js';
+const r=new THREE.WebGLRenderer({canvas:document.querySelector('#c'),alpha:true,antialias:true,preserveDrawingBuffer:true}); r.setSize(440,520,false); r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=.92; r.setClearColor(0,0);
+const fake={r,scene:new THREE.Scene()}; Engine.prototype.env.call(fake); const s=fake.scene; const sun=new THREE.DirectionalLight('#fff0cf',2.6); sun.position.set(-5,8,8); const b=new THREE.DirectionalLight('#79c8ff',2.2); b.position.set(5,5,-8); s.add(sun,b,new THREE.HemisphereLight('#a9dcff','#7a4bd0',.9));
+window.portraits=()=>{const out={}; for(const id of [...CAST,'val']){const h=new Hero(id,{shadowBlob:false}); s.add(h.root); for(const [m,p,f] of [['','idle','happy'],['joy','cheer','joy'],['sad','sulk','sad']]){h.act(p,f); h.root.rotation.y=.16; h.lookAt=null; h.sac=[-.1,0]; h.sacT=99; h.blink=99; for(let i=0;i<44;i++)h.update(1/60); h.act('idle'); for(let i=0;i<(m==='sad'?0:30);i++)h.update(1/60); const top=h.H.top+(id==='argyle'?.4:id==='tuppence'?.45:id==='bunn'?.35:id==='queenie'?.3:id==='doublea'?.42:.1)+.5; const H=top+.1,cy=H/2+.22; const cam=new THREE.OrthographicCamera(-H*.44,H*.44,H*.52,-H*.52,.1,50); cam.position.set(0,cy+.3,12); cam.lookAt(0,cy,0); r.render(s,cam); const c2=document.createElement('canvas'); c2.width=220;c2.height=260; c2.getContext('2d').drawImage(r.domElement,0,0,220,260); out[id+(m&&'-'+m)]=c2.toDataURL('image/webp',.9);} s.remove(h.root);} return out;}; window.ready=1;
+</script>
