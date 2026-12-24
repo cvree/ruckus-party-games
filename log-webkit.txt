@@ -1,0 +1,25 @@
+2.1s error console Failed to load resource: the server responded with a status of 404 (File not found)
+5.1s console ready
+5.3s error console WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+5.8s online true
+5.9s http://localhost:8080/#KWSC
+6.2s error Ana Failed to load resource: the server responded with a status of 404 (File not found)
+6.2s Ana found the party 87 ms after opening the link
+6.4s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+6.8s error console WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+8.2s error console WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+9.4s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+13.6s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+19.6s error console WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+22.2s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+23.2s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+24.4s error Ana WebSocket connection to 'wss://nostr.overmind.lol/' failed: The network connection was lost.
+24.4s error Ana WebSocket connection to 'wss://relay.dwadziesciajeden.pl/' failed: The network connection was lost.
+24.4s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+24.5s error Ana WebSocket connection to 'wss://relay.guggero.org/' failed: The network connection was lost.
+25.2s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+27.3s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+32.3s error Ana WebSocket connection to 'wss://nostr-pub.wellorder.net/' failed: There was a bad response from the server.
+36.4s FAILED page.waitForFunction: Timeout 30000ms exceeded.
+    at /private/tmp/t/live.mjs:11:362
+36.5s NOT OK
