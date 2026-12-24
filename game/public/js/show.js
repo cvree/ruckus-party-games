@@ -66,7 +66,7 @@ export class Show {
   screen(p, s) { p.screen = s; this.dirty = true; }
   screens(ps, f) { for (const p of ps) this.screen(p, typeof f === 'function' ? f(p) : f); }
   look(msg = 'Look up!', sub = '', ps = this.players) { this.screens(ps, { k: 'look', msg, sub }); }
-  publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < 1500) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.players) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight lost things is the limit. Shout advice.' }; this.net.send({ host: 1, ph: this.phase, taken: this.players.filter(p => !p.bot).map(p => p.heroId), s }); }
+  publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < 1500) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.players) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight lost things is the limit. Shout advice.' }; this.net.send({ host: 1, ph: this.phase, taken: this.players.filter(p => p.tok).map(p => p.heroId), s }); }
 
   // ---------------------------------------------------------------- the person at the laptop
   input() {
