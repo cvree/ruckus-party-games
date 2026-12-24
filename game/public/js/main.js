@@ -10,7 +10,7 @@ else {
   try {
     const { Show } = await import('./show.js'); const S = window.S = new Show(); await S.init(k => { bar.style.width = k * 100 + '%'; }); if (HAND) { const { Touch } = await import('./touch.js'); S.touch = new Touch(S); S.keepLocal = true; $('mine').hidden = false; const say = () => { $('mine').textContent = S.keepLocal ? 'Playing on this phone' : 'This phone is just the screen'; }; say(); $('mine').onclick = () => { S.keepLocal = !S.keepLocal; say(); S.seatLocal(); }; }
     const wake = () => { S.A.start(); S.A.sn && (S.A.next = S.A.t + .05); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake); if (HAND) wake();
-    $('go').onclick = () => S.go?.('full'); $('more').onclick = () => S.picker.open(); $('picker').querySelector('.x').onclick = () => S.picker.close();
+    $('go').onclick = () => S.go?.('full'); $('carry').onclick = () => S.go?.('carry'); $('more').onclick = () => S.picker.open(); $('picker').querySelector('.x').onclick = () => S.picker.close();
     $('snd').onclick = e => { S.A.start(); S.A.vol = S.A.vol ? 0 : .8; if (S.A.master) S.A.master.gain.value = S.A.vol; e.target.textContent = S.A.vol ? 'Sound on' : 'Sound off'; };
     $('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); }; if (HAND) $('full').hidden = $('camb').hidden = true;
     $('camb').onclick = async () => { const { RoomCam } = await import('./roomcam.js'); (S.cam ||= new RoomCam(S)).toggle(); };

@@ -1,4 +1,4 @@
-// The special controllers: sealing a secret, holding your nerve, working a puppet, drawing, matching a colour, being the camera.
+// The special controllers: sealing a secret, holding your nerve, drawing, matching a colour, being the camera.
 import { Phone, el, img } from './phone.js';
 const clamp = (v, a = -1, b = 1) => Math.min(b, Math.max(a, v)), R = Phone.prototype, now = () => performance.now();
 const ICON = {
@@ -24,8 +24,6 @@ R.s_cards = function (s, r) {
   for (const o of s.opts) { const b = el('button', 'card' + (o.id === 'door' ? ' exit' : '')); b.dataset.o = o.id; b.append(icon(o.id), el('b', '', o.n), el('span', '', o.v)); if (o.x) b.append(el('i', '', o.x)); f(b, o); g.append(b); done.push(b); }
   r.append(g); if (s.ins) { bi = el('button', 'btn ins', 'Use my insurance'); bi.onclick = () => { ins = ins ? 0 : 1; bi.classList.toggle('on', !!ins); bi.textContent = ins ? 'Insured: 100 back if it blows' : 'Use my insurance'; this.beep(); }; r.append(bi); } r.append(el('p', 'tiny', 'Hold a card to seal it'));
 };
-// say it out loud first: tap as often as you like, it means nothing
-R.s_say = function (s, r) { const m = el('div', 'mid'); m.append(el('p', '', s.q)); const g = el('div', 'cards says'); for (const o of s.opts) { const b = el('button', 'card'); b.dataset.o = o.id; b.append(icon(o.id), el('b', '', o.n)); b.onclick = () => { for (const c of g.children) c.classList.toggle('on', c === b); this.act('say', o.id); }; g.append(b); } m.append(g); r.append(m); };
 
 // ---------------------------------------------------------------- Don't Flinch: the time is taken here, on the phone, not when the message lands
 R.s_flinch = function (s, r) {
@@ -37,14 +35,6 @@ R.s_flinch = function (s, r) {
 // the audience gets a horn
 R.s_heckle = function (s, r) { const m = el('div', 'mid'); m.append(el('p', '', s.q)); const g = el('div', 'heck'); for (const o of s.opts) { const b = el('button', 'btn', o.t); b.style.setProperty('--b', o.c); b.dataset.o = o.id; b.onclick = () => { this.act('heckle', o.id); for (const x of g.children) x.disabled = true; setTimeout(() => { for (const x of g.children) x.disabled = false; }, s.cd * 1000); }; g.append(b); } m.append(g); r.append(m); };
 
-// ---------------------------------------------------------------- Main Character: one thumb on each hand, tilt to lean
-R.s_puppet = function (s, r) {
-  heads(s, r); const pad = el('div', 'pad pup'), i = img(s.h), hs = [0, 1].map(() => el('div', 'hand')), at = [[-.55, -.35], [.55, -.35]], own = [null, null]; pad.append(i, ...hs); r.append(pad); const mo = this.mo; mo.use('tilt'); mo.centre(); const me = this.live = {};
-  const move = (k, e) => { const b = pad.getBoundingClientRect(); at[k] = [clamp(((e.clientX - b.left) / b.width * 2 - 1) * 1.15, -1.2, 1.2), clamp(-((e.clientY - b.top) / b.height * 2 - 1) * 1.15, -1, 1.2)]; };
-  pad.onpointerdown = e => { const b = pad.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1; let k = x < 0 ? 0 : 1; if (own[k] !== null) k = 1 - k; if (own[k] !== null) return; own[k] = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch { /* synthetic */ } move(k, e); }; pad.onpointermove = e => { const k = own.indexOf(e.pointerId); if (k >= 0) move(k, e); }; pad.onpointerup = pad.onpointercancel = e => { const k = own.indexOf(e.pointerId); if (k >= 0) own[k] = null; };
-  r.append(el('p', 'tiny', mo.ok ? 'A thumb on each hand. Tip me to lean, tip me back to crouch' : 'A thumb on each hand. Low hands crouch')); let old = ''; const tick = () => { if (this.live !== me) return; requestAnimationFrame(tick); const [x, y] = mo.ok ? mo.get() : [(at[0][0] + at[1][0]) * .6, Math.min(0, (at[0][1] + at[1][1]) / 2 + .55) * 2]; this.axis(x, y); i.style.transform = `translate(-50%,0) rotate(${x * 22}deg) scale(1,${1 + Math.min(0, y) * .3})`; hs.forEach((h, k) => { h.style.left = (at[k][0] / 1.15 + 1) * 50 + '%'; h.style.top = (1 - at[k][1] / 1.15) * 50 + '%'; }); const pu = at.flat().map(v => Math.round(v * 50) / 50); if (pu.join() !== old) { old = pu.join(); this.st.pu = pu; this.moved = 1; } }; tick();
-};
-
 // ---------------------------------------------------------------- Unqualified Champions: draw it
 export const INKS = ['#24104f', '#ff4a35', '#ffb61f', '#22b573', '#2f8bff', '#ff7fb6'];
 R.s_draw = function (s, r) {
@@ -55,7 +45,7 @@ R.s_draw = function (s, r) {
   c.onpointerdown = e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { c.setPointerCapture(id); } catch { /* synthetic */ } cur = [ink, fat, [pt(e)]]; if (A.l.length < 90) A.l.push(cur); paint(); }; c.onpointermove = e => { if (e.pointerId !== id || !cur) return; const p = pt(e), q = cur[2][cur[2].length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.6 || cur[2].length > 220) return; cur[2].push(p); paint(); }; c.onpointerup = c.onpointercancel = e => { if (e.pointerId !== id) return; id = null; cur = null; save(); };
   const pickInk = k => { ink = A.ink = k; [...bar.children].forEach((b, i) => b.classList.toggle('on', i === k)); }; INKS.forEach((k, i) => { const b = el('button'); b.style.background = k; b.setAttribute('aria-label', ['Black', 'Red', 'Yellow', 'Green', 'Blue', 'Pink'][i]); b.onclick = () => pickInk(i); bar.append(b); }); const er = el('button', 'er'); er.setAttribute('aria-label', 'Eraser'); er.onclick = () => pickInk(6); bar.append(er); pickInk(ink);
   const tools = el('div', 'inks two'), sz = el('button', 'tool', 'Fat'), un = el('button', 'tool', 'Undo'), cl = el('button', 'tool', 'Clear'); sz.onclick = () => { fat = (fat + 1) % 3; sz.textContent = ['Thin', 'Fat', 'Huge'][fat]; }; un.onclick = () => { A.l.pop(); paint(); save(); }; let sure = 0; cl.onclick = () => { if (!sure) { sure = 1; cl.textContent = 'Sure?'; setTimeout(() => { sure = 0; cl.textContent = 'Clear'; }, 1600); return; } A.l = []; paint(); save(); }; tools.append(sz, un, cl);
-  const n = el('input'); n.maxLength = 18; n.placeholder = 'Name your champion'; n.value = A.name; n.id = 'cname'; n.setAttribute('aria-label', 'Champion name'); n.oninput = () => { A.name = n.value.replace(/[|,]/g, ''); clearTimeout(this.nt); this.nt = setTimeout(save, 250); }; const b = el('button', 'btn', 'Done'); b.id = 'done'; b.onclick = () => { save(); this.act('done'); b.disabled = true; b.textContent = 'Lovely'; }; const row = el('div', 'namer'); row.append(n, b); r.append(bar, c, tools, row); paint();
+  const b = el('button', 'btn', 'Done'); b.id = 'done'; b.onclick = () => { save(); this.act('done'); b.disabled = true; b.textContent = 'Lovely'; }; const row = el('div', 'namer'); row.append(b); r.append(bar, c, tools, row); paint();
 };
 
 // ---------------------------------------------------------------- Fetch!: point me at something that colour
@@ -81,9 +71,9 @@ R.beCam = async function () {
     p.textContent = all.length ? all.length > 1 ? 'I can see two of you.' : 'I can see you.' : 'Stand me on my side under the TV, facing the room.'; if (q - sent < 45) return; sent = q; this.st.cam = { n: ++n, k: Math.round(k * 1000) / 1000, b: pack(all) }; this.push(); }); t.ended = stop; b.onclick = stop;
   try { await t.start('environment', x => { p.textContent = x; }); this.st.cam = { n: ++n, k: .5625, b: [] }; this.push(); try { await navigator.wakeLock?.request('screen'); } catch { /* not supported */ } } catch (e) { stop(); this.note = e.name === 'NotAllowedError' ? 'No camera permission. Everything else still works.' : 'This phone could not start its camera.'; this.key = ''; if (this.last) this.onHost(this.last); }
 };
-for (const k of ['s_cards', 's_choose', 's_say', 's_move', 's_hunt', 's_text', 's_draw']) wrap(k);
+for (const k of ['s_cards', 's_choose', 's_move', 's_stick', 's_hunt', 's_text', 's_draw']) wrap(k);
 /** The same controllers, laid over the game, for whoever is playing on the screen everybody can see. */
-const OVER = new Set(['cards', 'say', 'draw', 'hunt', 'text', 'heckle']);
+const OVER = new Set(['cards', 'draw', 'hunt', 'text', 'heckle']);
 export class Pad {
   constructor(S) { this.S = S; const me = this.p = Object.create(Phone.prototype), r = this.r = document.getElementById('ph'); Object.assign(me, { r, st: {}, last: null, mo: { ok: false, use() {}, centre() {}, get: () => [0, 0] }, act: (k, v) => { S.A.play('tick'); S.act(S.local, k, v); }, push: () => { if (S.local) S.local.art = me.st.art; }, axis() {}, beep: () => S.A.play('tick'), tint() {} }); this.key = ''; }
   show(s) { const on = OVER.has(s.k) && this.S.game, k = on ? JSON.stringify({ ...s, v: 0 }) : ''; if (k === this.key) return; this.key = k; const me = this.p; me.live = null; me.off?.(); me.off = null; this.r.replaceChildren(); this.r.hidden = !on; document.body.classList.toggle('padded', !!on); this.r.dataset.k = on ? s.k : ''; if (!on) { me.st = {}; return; } if (!s.pass) me.passed = null; const b = document.createElement('div'); b.className = 'top'; this.r.append(b); me['s_' + s.k]({ h: this.S.local.heroId, ...s }, this.r); }

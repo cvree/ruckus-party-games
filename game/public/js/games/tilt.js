@@ -19,7 +19,7 @@ const geos = () => G ||= (() => {
 })();
 
 export class Tilt {
-  static info = { name: 'Don’t Drop Gerald', tag: 'Carry a wobbly giant together. Tilt gently.', verb: 'TIP IT' };
+  static info = { name: 'Don’t Drop Gerald', tag: 'A meatball on a tray. Tip him into the bells.', verb: 'TIP IT' };
   constructor(S) { this.S = S; this.on = false; this.t = 0; this.g = new THREE.Group(); S.E.scene.add(this.g); this.spots = far([[3.7, -2.4], [-3.7, -.9], [1.2, 1.7], [-2.2, -3.4], [3.6, 2.9], [-2.8, 3.4], [.1, -.5]]); }
   tray(p, x, z, s) {
     const q = geos(), t = p.t = { g: new THREE.Group(), s, x: 0, z: 0, vx: 0, vz: 0, y: BR, fall: 0, drop: false, tx: 0, ty: 0, n: 0, falls: 0, i: 0, bk: 0 }; const g = t.g; g.position.set(x, 1.62, z); g.scale.setScalar(s);
@@ -51,9 +51,9 @@ export class Tilt {
         if (b.fall > 0) { b.fall += dt; b.y -= dt * (7 + b.fall * 20); if (b.fall > .85) { b.fall = 0; b.y = 9; b.drop = true; b.x = b.z = 0; b.vx = b.vz = 0; } }
         else if (b.drop) { b.y -= dt * 17; if (b.y <= BR) { b.y = BR; b.drop = false; S.A.play('thud', 1.5); S.fx.puff(X.x, X.y + .2, X.z, 6, 2, '#ffffff', .5); p.hero.squash(.75); } }
         else {
-          b.vx += tx * 34 * st; b.vz += tz * 34 * st; const f = Math.exp(-.75 * st); b.vx *= f; b.vz *= f; b.x += b.vx * st; b.z += b.vz * st; const r = Math.hypot(b.x, b.z), L = R - BR * .9; if (r > L) { const nx = b.x / r, nz = b.z / r, v = b.vx * nx + b.vz * nz; if (v > 0) { b.vx -= nx * v * 1.5; b.vz -= nz * v * 1.5; if (v > 2.5 && p.local) S.A.play('bonk', 1.3); } b.x = nx * L; b.z = nz * L; }
-          for (const [hx, hz] of HOLES) { const d = Math.hypot(hx - b.x, hz - b.z); if (d < 1.15) { b.vx += (hx - b.x) * 6 * st; b.vz += (hz - b.z) * 6 * st; } if (d < .55) { b.fall = .01; b.x = hx; b.z = hz; b.falls++; p.stats.falls++; S.A.play('down', 1.2); S.after(.42, () => { S.A.play('splat'); S.fx.chips(X.x + hx * s, .4, X.z + hz * s, 9, ['#e8321e', '#b5522b', '#ff7a5c'], 4); }); p.hero.feel(pick(['shock', 'betrayed', 'wail']), 1.2); break; } }
-          if (!b.fall && Math.hypot(b.bx - b.x, b.bz - b.z) < 1.4) { b.n++; p.stats.bells++; S.ui.tag(p, p.name, b.n); S.A.play('bell', 1 + b.n * .06); const w = b.bell.getWorldPosition(V()); S.fx.stars(w.x, w.y + .4, w.z, 8, '#ffd84a', 4); S.fx.ring(w.x, w.y + .15, w.z, '#ffd45a', 1.7); S.W.hype = Math.min(1, S.W.hype + .25); p.hero.feel('joy', .8); p.hero.squash(.82, 3); this.bellTo(b); }
+          b.vx += tx * 25 * st; b.vz += tz * 25 * st; const f = Math.exp(-1.5 * st); b.vx *= f; b.vz *= f; b.x += b.vx * st; b.z += b.vz * st; const r = Math.hypot(b.x, b.z), L = R - BR * .9; if (r > L) { const nx = b.x / r, nz = b.z / r, v = b.vx * nx + b.vz * nz; if (v > 0) { b.vx -= nx * v * 1.5; b.vz -= nz * v * 1.5; if (v > 2.5 && p.local) S.A.play('bonk', 1.3); } b.x = nx * L; b.z = nz * L; }
+          for (const [hx, hz] of HOLES) { const d = Math.hypot(hx - b.x, hz - b.z); if (d < .9) { b.vx += (hx - b.x) * 4 * st; b.vz += (hz - b.z) * 4 * st; } if (d < .46) { b.fall = .01; b.x = hx; b.z = hz; b.falls++; p.stats.falls++; S.A.play('down', 1.2); S.after(.42, () => { S.A.play('splat'); S.fx.chips(X.x + hx * s, .4, X.z + hz * s, 9, ['#e8321e', '#b5522b', '#ff7a5c'], 4); }); p.hero.feel(pick(['shock', 'betrayed', 'wail']), 1.2); break; } }
+          if (!b.fall && Math.hypot(b.bx - b.x, b.bz - b.z) < 1.65) { b.n++; p.stats.bells++; S.ui.tag(p, p.name, b.n); S.A.play('bell', 1 + b.n * .06); const w = b.bell.getWorldPosition(V()); S.fx.stars(w.x, w.y + .4, w.z, 8, '#ffd84a', 4); S.fx.ring(w.x, w.y + .15, w.z, '#ffd45a', 1.7); S.W.hype = Math.min(1, S.W.hype + .25); p.hero.feel('joy', .8); p.hero.squash(.82, 3); this.bellTo(b); }
         }
       }
       const v = Math.hypot(b.vx, b.vz); if (v > .01) b.ball.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(b.vz / v, 0, -b.vx / v), v * dt / BR)); if (!this.on) b.vx = b.vz = 0; b.ball.position.set(b.x, b.y, b.z);
