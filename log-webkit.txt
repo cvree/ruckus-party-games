@@ -1,0 +1,17 @@
+5.3s console ready
+5.3s online true
+5.4s http://localhost:8080/#TDKG
+5.7s Ana found the party 90 ms after opening the link
+35.8s FAILED page.waitForFunction: Timeout 30000ms exceeded.
+    at /private/tmp/t/live.mjs:13:362
+35.8s console connections
+  0:0.0s new
+  remote offer with 0 candidates
+  2:0.0s new
+  remote offer with 0 candidates
+35.8s Ana connections
+  0:0.0s new
+  remote answer with 0 candidates
+  2:0.0s new
+  remote answer with 0 candidates
+35.9s NOT OK
