@@ -1,5 +1,7 @@
 # 04. Modes, scoring, predictions and the crowd
 
+> **Changed on 24 December 2026, after the owner first played it.** Betting, predictions and voting are out. Points come only from how well you play and where you finish. Games are built around moving the phone: tilting, steering, leaning and pointing. The six games that exist are listed in [`game/README.md`](../game/README.md). Where the text below disagrees, this note wins.
+
 ## 1. Modes: ship three, not nine
 
 A mode is a promise that somebody has to test. Several ideas in the brief are better as *moments* inside one great mode.

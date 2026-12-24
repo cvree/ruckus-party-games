@@ -4,7 +4,7 @@
 
 An original party game for the living-room TV. Friends join from their phones by QR code, and one volunteered phone under the TV becomes **Room Cam**, which lets two players use their bodies while the crowd decides what happens to them.
 
-**Status:** playable. Four games, eight characters, phone controllers and a first Room Cam are in [`game/`](game/README.md). It has been tested with simulated phones and robots, not yet with real people. The name is provisional until it has been legally cleared.
+**Status:** playable. Six games, eight characters, phones you tilt, steer and point, and a first Room Cam are in [`game/`](game/README.md). It has been tested with simulated phones and robots, not yet with real people. The name is provisional until it has been legally cleared.
 
 ## Play it
 

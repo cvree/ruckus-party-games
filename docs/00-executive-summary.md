@@ -1,5 +1,7 @@
 # 00. Executive recommendation
 
+> **Changed on 24 December 2026, after the owner first played it.** Betting, predictions and voting are out. Points come only from how well you play and where you finish. Games are built around moving the phone: tilting, steering, leaning and pointing. The six games that exist are listed in [`game/README.md`](../game/README.md). Where the text below disagrees, this note wins.
+
 ## The verdict
 
 **Build it, but sell the crowd and not the controllers.** Joining a TV game by scanning a QR code is no longer special. Netflix, AirConsole and free open-source projects all do it. A phone camera that tracks bodies is not unique either: Wooshi does it for families and Just Dance does it for one dancer.
