@@ -81,7 +81,7 @@ R.beCam = async function () {
     p.textContent = all.length ? all.length > 1 ? 'I can see two of you.' : 'I can see you.' : 'Stand me on my side under the TV, facing the room.'; if (q - sent < 45) return; sent = q; this.st.cam = { n: ++n, k: Math.round(k * 1000) / 1000, b: pack(all) }; this.push(); }); t.ended = stop; b.onclick = stop;
   try { await t.start('environment', x => { p.textContent = x; }); this.st.cam = { n: ++n, k: .5625, b: [] }; this.push(); try { await navigator.wakeLock?.request('screen'); } catch { /* not supported */ } } catch (e) { stop(); this.note = e.name === 'NotAllowedError' ? 'No camera permission. Everything else still works.' : 'This phone could not start its camera.'; this.key = ''; if (this.last) this.onHost(this.last); }
 };
-for (const k of ['s_cards', 's_choose', 's_say', 's_move']) wrap(k);
+for (const k of ['s_cards', 's_choose', 's_say', 's_move', 's_hunt', 's_text', 's_draw']) wrap(k);
 /** The same controllers, laid over the game, for whoever is playing on the screen everybody can see. */
 const OVER = new Set(['cards', 'say', 'draw', 'hunt', 'text', 'heckle']);
 export class Pad {

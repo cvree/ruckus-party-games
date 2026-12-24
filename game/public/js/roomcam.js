@@ -45,10 +45,11 @@ export class RoomCam {
     if (S.phase === 'title') { const ps = S.humans; bs.slice(0, ps.length).forEach((b, i) => { const p = ps[i], h = p.hero; if (h.pose !== 'mirror' && h.pose !== 'air') h.act('mirror', 'joy'); h.a.lean = b.lean; h.a.duck = b.duck; give(p, b); }); if (!bs.length) for (const p of ps) if (p.hero.pose === 'mirror') { p.body = null; p.hero.act('idle', 'happy'); } return; }
     const pr = S.game?.pair; if (!pr) { this.solo(S, bs); return; } const [l, r] = [...pr].sort((a, b) => a.bx - b.bx); for (const p of pr) { p.body = null; p.hero.a.hands = null; } if (bs.length > 1) { give(l, bs[0]); give(r, bs[1]); } else if (bs.length) { const p = [l, r].find(p => p.local) || [l, r].find(p => !p.bot) || l; give(p, bs[0]); }
   }
-  // In every other game the person who gave up their phone plays with their body: lean, reach up, crouch. Raise a hand to press the button.
+  // In every other game one person plays with their body: whoever gave up their phone, or whoever is at the laptop.
+  // Lean, reach up, crouch. Raise a hand to press the button, lower it to let go.
   solo(S, bs) {
-    const p = this.owner; if (!p || !S.game || p.bot) return; p.body = null; p.hero.a.hands = null; const b = bs.sort((a, c) => Math.abs(a.x - .5) - Math.abs(c.x - .5))[0]; if (!b) { p.to[0] = p.to[1] = 0; return; } p.body = b; b.p = p; const m = p.screen.m, [l, r] = b.hands, up = Math.max(l[1], r[1]);
-    if (m === 'point') { const h = l[1] > r[1] ? l : r; p.to[0] = clamp(h[0] * 1.1, -1, 1); p.to[1] = clamp(h[1] * 1.3 - .2, -1, 1); } else { p.to[0] = clamp(b.lean * 1.4, -1, 1); p.to[1] = b.duck > .3 ? -b.duck : clamp(Math.min(l[1], r[1]) * 1.2, 0, 1); }
-    const on = m === 'point' ? b.duck > .45 : up > .62; if (on !== !!p.hup) { p.hup = on; S.act(p, on ? 'btn' : 'up'); }
+    const p = this.owner || S.local; if (!p || !S.game || p.bot) return; const keys = p.local && Object.values(S.keys).some(Boolean), put = (x, y) => { if (!p.local) { p.to[0] = x; p.to[1] = y; } else if (!keys) { p.axis.x = x; p.axis.y = y; } }; p.body = null; p.hero.a.hands = null; const b = bs.sort((a, c) => Math.abs(a.x - .5) - Math.abs(c.x - .5))[0]; if (!b) { if (!p.local) put(0, 0); if (p.hup) { p.hup = false; S.act(p, 'lost'); } return; } p.body = b; b.p = p; const m = p.screen.m, [l, r] = b.hands, up = Math.max(l[1], r[1]);
+    if (m === 'point') { const h = l[1] > r[1] ? l : r; put(clamp(h[0] * 1.1, -1, 1), clamp(h[1] * 1.3 - .2, -1, 1)); } else put(clamp(b.lean * 1.4, -1, 1), b.duck > .3 ? -b.duck : clamp(Math.min(l[1], r[1]) * 1.2, 0, 1));
+    const on = m === 'point' ? b.duck > .45 : p.hup ? up > .45 : up > .62; if (on !== !!p.hup) { p.hup = on; S.act(p, on ? 'btn' : 'up'); }
   }
 }
