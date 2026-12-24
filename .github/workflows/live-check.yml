@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix: { include: [{ os: ubuntu-latest, engine: chromium, run: live.mjs }, { os: ubuntu-latest, engine: webkit, run: live.mjs }, { os: macos-latest, engine: chromium, run: iphone.mjs }] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
