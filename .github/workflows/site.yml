@@ -1,0 +1,20 @@
+# Puts game/public on the website. Pages is set to "GitHub Actions" as its source.
+name: Site
+on:
+  push:
+    branches: [playable-game]
+    paths: ['game/public/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.go.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm game/public/lab.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: game/public }
+      - id: go
+        uses: actions/deploy-pages@v4
