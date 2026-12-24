@@ -13,7 +13,7 @@ const geos = () => GEO ||= [
 const DUCK = () => sculpt((x, y, z, c) => { c.add(D.ell(x, y - .24, z + .04, .3, .24, .38), 0, '#ffd21f').add(D.sphere(x, y - .58, z - .12, .22), .06, '#ffd21f').add(D.ell(x, y - .55, z - .37, .12, .045, .12), .02, '#ff7a1a').add(D.ell(x, y - .36, z + .4, .1, .1, .14), .08, '#ffd21f'); for (const s of [-1, 1]) c.paint(Math.hypot(x - s * .1, y - .66, z - .32) < .055 ? 1 : 0, '#160a22'); }, [-.4, -.05, -.55, .4, .85, .6], .036);
 let DK; const HAT = { queenie: .2, tuppence: .3, argyle: .25, doublea: .3 };
 export class Wobble {
-  static info = { name: 'Top Heavy', verb: 'BALANCE' };
+  static info = { name: 'Top Heavy', tag: 'Lean to keep a silly tower standing.', verb: 'BALANCE' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.on = false; this.out = []; this.next = 3.2; this.n = 0; this.seq = shuffle([0, 1, 0, 2, 1, 3, 0, 1, 2, 1, 0, 3, 1, 0, 2, 0]); }
   mouseAxis(p, m) { if (!this.on || !p.w || p.w.out) return null; const v = p.hero.root.position.clone().project(this.S.E.cam); return [clamp((m.x - v.x) * 6, -1, 1), 0]; }
   /** One more thing, for everybody, from a great height. */

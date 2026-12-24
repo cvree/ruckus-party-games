@@ -34,7 +34,7 @@ const geos = () => G ||= (() => {
 })();
 
 export class Slope {
-  static info = { name: 'Sole Survivors', verb: 'GO' };
+  static info = { name: 'Sole Survivors', tag: 'Steer downhill. Last one rolling wins.', verb: 'GO' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); this.k = new THREE.Group(); this.g.add(this.k); S.E.scene.add(this.g); this.D = 0; this.X = 0; this.O = V(); this.t = 0; this.order = []; this.ob = []; this.phase = 'grid'; this.build(); }
   put(m, d, x, y = 0, ry = 0) { m.position.set(cx(d) + x, hy(d) + y, -d); m.rotation.order = 'YXZ'; m.rotation.set(atan(dhy(d)), ry - atan(dcx(d)), 0); this.k.add(m); return m; }
   build() {

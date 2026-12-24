@@ -10,7 +10,7 @@ const pieMesh = gold => { PIE ||= sculpt((x, y, z, c) => { c.add(D.cyl(x, y + .0
 
 const DODGE = { k: 'move', m: 'lean', w: 'Tip me to lean. Tip me back to duck' };
 export class Pie {
-  static info = { name: 'One Pie Each', verb: 'DODGE' };
+  static info = { name: 'One Pie Each', tag: 'Aim, throw, dodge. One pie each.', verb: 'DODGE' };
   constructor(S, { pair, again } = {}) { this.S = S; this.pair = pair || S.pair(); this.again = again; this.g = new THREE.Group(); S.E.scene.add(this.g); this.pies = []; this.ret = new Map(); this.phase = 'wait'; }
   mouseAxis(p, m) { if (this.pair.includes(p)) return null; return [m.x * 1.15, clamp((m.y + .05) * 1.9, -1, 1)]; }
   async play() {
