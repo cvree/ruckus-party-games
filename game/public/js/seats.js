@@ -33,6 +33,7 @@ export class Seats {
   async settle() {
     const { S } = this, had = S.players.some(p => p.bot); let was = S.players.filter(p => !p.bot).length; for (const p of this.people.filter(p => p.away && !p.told)) this.tell(p);
     if (this.here.length < 2 && this.people.some(p => p.away && !p.out && !p.waited)) { const w = this.people.filter(p => p.away && !p.out); await this.wait(w); for (const p of w) p.waited = true; }
+    while (!this.here.length && this.people.length) await this.wait(this.people); // nobody at all: the TV waits, however long it takes
     const here = this.here.sort((a, b) => a.no - b.no), fresh = here.filter(p => !p.sat), solo = here.length === 1; for (const p of S.players.filter(p => p.bot)) if (!solo) S.drop(p);
     S.bench = this.people.filter(p => p.away); S.players = [...here, ...S.players.filter(p => p.bot)]; for (const p of S.bench) { p.hero.root.visible = false; S.ui.untag(p); } if (solo) this.fill(); for (const p of here) { p.sat = true; p.waited = false; p.hero.setName(p.name); } S.ui.clearChips(); S.dirty = true;
     if (!was || !here.length) return; if (had && !solo) { S.ui.slam('ROBOTS OUT', `${here.length} real people. That is a party`, { t: 1.8, size: 'hi', c: '#7fe7ff' }); S.A.play('whistle'); await S.line('Real people. The robots may go home.'); } else if (!had && solo) await S.line(`Only ${here[0].name} left. The robots are filling in.`); else if (fresh.length) { S.A.play('cheer'); await S.line(`Welcome, ${names(fresh.map(p => p.name))}. We saved you nothing.`); }
