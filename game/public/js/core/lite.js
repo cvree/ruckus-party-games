@@ -131,7 +131,7 @@ class Bloom { // bright parts at quarter size, five steps down and back up. Adde
 
 // ---------------------------------------------------------------- staying smooth
 // Steps from best to lightest: picture scale, shadows every n-th frame, bloom.
-const STEPS = [[1, 1, 1], [.85, 1, 1], [.72, 2, 1], [.6, 2, 1], [.5, 3, 0], [.4, 3, 0]];
+const STEPS = [[1, 1, 1], [.85, 1, 1], [.72, 2, 1], [.6, 2, 1], [.5, 3, 0]];
 export class Pace {
   constructor(level = 0) { this.l = level; this.b = []; this.skip = 30; this.cap = 0; this.good = 0; this.hold = 12; this.jam = 0; this.probe = null; }
   get step() { return STEPS[this.l]; }
