@@ -110,6 +110,8 @@ class Limb {
 // ---------------------------------------------------------------- poses
 // Each pose writes targets; springs do the acting.
 const T = Math.PI * 2, sin = Math.sin, cos = Math.cos, abs = Math.abs;
+// Room Cam: the character's hands go where the player's hands go
+const mimic = (P, c) => { const h = c.a.hands; if (h) { P.hl = [h[0][0] * 1.05, .95 + h[0][1], .35]; P.hr = [h[1][0] * 1.05, .95 + h[1][1], .35]; } };
 export const POSES = {
   idle(P, c, t) { const b = sin(t * 2.6 + c.seed); P.by = b * .025; P.sq = 1 + b * .018; P.lz = sin(t * 1.3 + c.seed) * .035; },
   run(P, c, t) {
@@ -135,7 +137,8 @@ export const POSES = {
   clap(P, c, t) { const k = abs(sin(t * 10 + c.seed)); P.hl = [-.08 - k * .3, .75, .62]; P.hr = [.08 + k * .3, .75, .62]; P.by = k * .05; },
   // --- game poses, driven by c.a (amounts) ---
   carry(P, c, t) { const s = c.a.strain || 0; P.hl = [-.62, 1.0 + (c.a.h || 0), .85]; P.hr = [.62, 1.0 + (c.a.h || 0), .85]; P.hroot = true; P.sq = 1 + (c.a.h || 0) * .16; P.lx = -.1 + (c.a.lean || 0) * .3; P.lz = (c.a.side || 0) * .25; P.fl[0] = -.33; P.fr[0] = .33; P.by = sin(t * 20 + c.seed) * .015 * (1 + s * 2); },
-  dodge(P, c, t) { const l = c.a.lean || 0, d = c.a.duck || 0; P.lz = -l * .5; P.sq = 1 - d * .46; P.wide = 1 + d * .16; P.by = -d * .3; P.hl = [-.75 - abs(l) * .1, .8 + l * .6, .25]; P.hr = [.75 + abs(l) * .1, .8 - l * .6, .25]; P.fl[0] = -.34; P.fr[0] = .34; if (l > .3) P.fl[1] = .22 * l; if (l < -.3) P.fr[1] = -.22 * l; },
+  dodge(P, c, t) { const l = c.a.lean || 0, d = c.a.duck || 0; P.lz = -l * .5; P.sq = 1 - d * .46; P.wide = 1 + d * .16; P.by = -d * .3; P.hl = [-.75 - abs(l) * .1, .8 + l * .6, .25]; P.hr = [.75 + abs(l) * .1, .8 - l * .6, .25]; P.fl[0] = -.34; P.fr[0] = .34; if (l > .3) P.fl[1] = .22 * l; if (l < -.3) P.fr[1] = -.22 * l; mimic(P, c); },
+  mirror(P, c, t) { POSES.dodge(P, c, t); P.by += sin(t * 5) * .02; },
   hold(P, c, t) { P.hr = [.55, 1.15 + sin(t * 3) * .03, .25]; P.hrUp = true; P.hl = [-.55, .4, .1]; P.lz = -.04; },
   windup(P, c, t) { P.tw = -.65; P.lx = -.26; P.hr = [.75, 1.4, -.55]; P.hrUp = true; P.hl = [-.45, 1.0, .75]; P.gl = 'point'; P.sq = .95; P.fl = [-.2, .2, .35]; },
   throw(P, c, t) { P.tw = .7; P.lx = .5; P.hr = [.05, .75, 1.05]; P.hl = [-.6, .5, -.4]; P.sq = 1.08; P.fr = [.2, .1, -.4]; },

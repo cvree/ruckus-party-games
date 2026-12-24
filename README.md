@@ -4,7 +4,17 @@
 
 An original party game for the living-room TV. Friends join from their phones by QR code, and one volunteered phone under the TV becomes **Room Cam**, which lets two players use their bodies while the crowd decides what happens to them.
 
-**Status:** research and design. There is no game code yet. The name is provisional until it has been legally cleared.
+**Status:** playable. Four games, eight characters, phone controllers and a first Room Cam are in [`game/`](game/README.md). It has been tested with simulated phones and robots, not yet with real people. The name is provisional until it has been legally cleared.
+
+## Play it
+
+```
+cd game
+npm install
+npm start
+```
+
+Open http://localhost:4321 on a laptop plugged into the TV. Friends on the same Wi-Fi scan the code. Alone, press Play now and robots fill the other seats. More in [`game/README.md`](game/README.md).
 
 ## Start here
 
