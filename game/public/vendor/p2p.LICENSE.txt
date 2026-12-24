@@ -1,0 +1,78 @@
+p2p.mjs is one minified bundle (esbuild, format esm) of:
+
+  @trystero-p2p/nostr 0.27.0 and @trystero-p2p/core 0.27.0   https://github.com/dmotz/trystero   MIT
+  @noble/secp256k1 3.3.0                                     https://github.com/paulmillr/noble-secp256k1   MIT
+
+Library code is unchanged. Two small files of ours are bundled around it, reproduced here so the bundle can be rebuilt.
+Entry point:
+
+  import './poly.js';
+  export { joinRoom, getRelaySockets } from '@trystero-p2p/nostr';
+  export { star } from '@trystero-p2p/core';
+
+poly.js:
+
+  Promise.withResolvers ??= function () { let resolve, reject; const promise = new this((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; }; // iOS before 17.4
+
+star.js, aliased to '@trystero-p2p/core' (real-core is the package itself):
+
+  // Stands in for @trystero-p2p/core while bundling. Trystero links everyone to everyone; a party only needs phone <-> host.
+  // Announcements carry h when they come from a host, and each side ignores its own kind before any connection is attempted.
+  import { createTopicStrategy as make } from 'real-core';
+  export * from 'real-core';
+  export const star = { host: null, onRival: null }; // onRival returns true to answer back 'this code is mine'
+  // host: null on a phone, else { t: started at, k: who }
+  export const createTopicStrategy = a => make({ ...a,
+    publishTopic: (relay, topic, msg, c) => a.publishTopic(relay, topic, c.kind === 'announce' && star.host ? { ...msg, h: star.host } : msg, c),
+    subscribeTopic: (relay, topic, on, c) => a.subscribeTopic(relay, topic, c.kind !== 'root' ? on : (t, m) => { let h; try { h = (typeof m === 'string' ? JSON.parse(m) : m).h; } catch { return; } if (!star.host !== !h) return on(t, m); if (h && star.onRival?.(h)) a.publishTopic(relay, topic, { peerId: c.peerId, h: star.host }, { ...c, kind: 'announce' }); }, c) });
+
+
+---- @trystero-p2p/nostr, @trystero-p2p/core ----
+
+Copyright (c) 2021 Dan Motzenbecker
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+
+---- @noble/secp256k1 ----
+
+The MIT License (MIT)
+
+Copyright (c) 2019 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

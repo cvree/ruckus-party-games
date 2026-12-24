@@ -4,7 +4,11 @@
 
 An original party game for the living-room TV. Friends join from their phones by QR code, and one volunteered phone under the TV becomes **Room Cam**, which lets two players use their bodies while the crowd decides what happens to them.
 
-**Status:** research and design. There is no game code yet. The name is provisional until it has been legally cleared.
+**Status:** playable. Six games, eight characters, phones you tilt, steer and point, and a first Room Cam are in [`game/`](game/README.md). It has been tested with simulated phones and robots, not yet with real people. The name is provisional until it has been legally cleared.
+
+## Play it
+
+Open **https://cvree.github.io/ruckus-party-games/** on an iPhone, tap **Put it on the TV**, and AirPlay it to a Roku or any AirPlay TV. Friends scan the code. No laptop, no app, no accounts. More in [`game/README.md`](game/README.md).
 
 ## Start here
 

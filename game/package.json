@@ -1,0 +1,9 @@
+{
+  "name": "ruckus-party-games",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RuckUs Party Games: a TV party game with phones as controllers",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}
