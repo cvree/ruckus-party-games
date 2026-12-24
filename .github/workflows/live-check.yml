@@ -13,7 +13,7 @@ jobs:
   play:
     strategy:
       fail-fast: false
-      matrix: { include: [{ os: ubuntu-latest, engine: chromium }, { os: macos-latest, engine: webkit }] }
+      matrix: { include: [{ os: ubuntu-latest, engine: chromium }, { os: macos-latest, engine: webkit }, { os: ubuntu-latest, engine: webkit }] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults: { run: { shell: bash } }
@@ -28,5 +28,5 @@ jobs:
           cd /tmp/t && SITE=$SITE node live.mjs ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt
       - if: always()
         run: |
-          cd /tmp/t/out && git init -q -b live-check-${{ matrix.engine }} && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Live check, ${{ matrix.engine }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-check-${{ matrix.engine }}
+          cd /tmp/t/out && git init -q -b live-check-${{ matrix.engine }}-${{ matrix.os }} && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Live check, ${{ matrix.engine }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-check-${{ matrix.engine }}-${{ matrix.os }}
