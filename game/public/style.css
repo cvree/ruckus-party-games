@@ -6,7 +6,7 @@ html,body{height:100%;overflow:hidden;background:#2a1466;color:#fff;font:700 16p
 button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
 [hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
-#hud{position:fixed;inset:0;pointer-events:none;overflow:hidden;font-size:calc(var(--u)*1.7)}
+#hud{position:fixed;inset:0;pointer-events:none;overflow:hidden;overflow:clip;font-size:calc(var(--u)*1.7)}
 .big,.verb,.num,h1,.btn{font-family:Bowl,Rubik,sans-serif;font-weight:400;letter-spacing:-.01em}
 .out{paint-order:stroke fill;-webkit-text-stroke:.2em var(--ink);text-shadow:0 .09em 0 var(--ink)}
 
@@ -175,3 +175,11 @@ body.padded #val{bottom:calc(var(--u)*20)}
 .nrg{min-width:calc(var(--u)*25);justify-content:space-between}.nrg i{flex:1;height:.9em;border-radius:.4em;background:#ffffff2b;overflow:hidden}.nrg u{display:block;height:100%;background:linear-gradient(90deg,#ff4a35,#ffc21f)}
 .pin.lt>div{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;padding:.45em .8em .5em;border-radius:.6em;color:#fff;background:#24104f;border-left:.5em solid #ff4a35;font-size:calc(var(--u)*1.75);max-width:calc(var(--u)*34)}.pin.lt.b>div{border-color:#2f8bff}.pin.lt b{font:400 1.5em Bowl;line-height:1.05}.lt span::before{margin-right:.4em;font-weight:900}.lt .up::before{content:'+';color:#7de36b}.lt .dn::before{content:'−';color:#ff8a7a}.lt small{opacity:.65;font-size:.8em}
 .vote b{display:block;padding:.35em .6em;border-radius:.5em;color:#fff;background:#ff4a35;font:400 calc(var(--u)*2.2) Bowl;transform:rotate(-4deg);border:.15em solid #fff}.vote b.b{background:#2f8bff;transform:rotate(4deg)}
+/* drawing and color hunting on a phone held sideways: the picture on the left, the tools on the right */
+body.padded:not(.phone) #ph[data-k=draw],body.padded:not(.phone) #ph[data-k=hunt]{height:min(86vh,calc(100vh - var(--u)*11.5));width:min(97vw,calc(86vh + var(--u)*42));display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:calc(var(--u)*2)}
+body.padded:not(.phone) #ph[data-k=draw]{grid-template-rows:auto auto auto auto 1fr}body.padded:not(.phone) #ph[data-k=draw]>*,body.padded:not(.phone) #ph[data-k=hunt]>*{grid-column:2;margin:0}
+body.padded:not(.phone) #ph[data-k=draw] .paper{grid-column:1;grid-row:1/6;height:calc(min(86vh,100vh - var(--u)*11.5) - var(--u)*2.8);width:auto;aspect-ratio:1;max-height:none;max-width:none;flex:none}
+body.padded:not(.phone) #ph[data-k=draw] .inks:not(.two){display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8)}body.padded:not(.phone) #ph[data-k=draw] .inks:not(.two) button{height:calc(var(--u)*5);width:auto}
+body.padded:not(.phone) #ph[data-k=draw] .namer{flex-wrap:wrap;display:flex}body.padded:not(.phone) #ph[data-k=draw] .namer>*{flex:1 1 100%}
+body.padded:not(.phone) #ph[data-k=hunt]{grid-template-rows:1fr auto auto 1fr}body.padded:not(.phone) #ph[data-k=hunt] :is(.finder,.mixer){grid-column:1;grid-row:1/5;height:calc(min(86vh,100vh - var(--u)*11.5) - var(--u)*2.8);width:auto;aspect-ratio:1.15;flex:none}body.padded:not(.phone) #ph[data-k=hunt] .target{align-self:end}
+body.padded:not(.phone) #ph[data-k=draw] .two{display:flex;min-height:44px}body.padded:not(.phone) #ph[data-k=draw]{grid-template-rows:repeat(4,max-content) 1fr;row-gap:calc(var(--u)*1)}

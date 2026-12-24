@@ -10,7 +10,7 @@ const geos = () => G ||= {
   eye: new THREE.SphereGeometry(.17, 16, 12), pup: new THREE.SphereGeometry(.085, 12, 8), torch: new THREE.LatheGeometry([[0, 0], [.13, 0], [.13, .5], [.24, .68], [.24, .8], [.19, .82], [0, .78]].map(p => new THREE.Vector2(...p)), 20),
 };
 export class Torch {
-  static info = { name: 'Lights Out', verb: 'CATCH THEM' };
+  static info = { name: 'Lights Out', tag: 'Your phone is the flashlight.', verb: 'CATCH THEM' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.m = []; this.t = 0; this.on = false; this.dark = 0; this.born = 0;
     const n = 8; this.u = { k: { value: 0 }, asp: { value: 1 }, p: { value: Array.from({ length: n }, () => new THREE.Vector3(9, 9, .1)) }, c: { value: Array.from({ length: n }, () => new THREE.Color()) } };
     const q = this.shade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u; void main(){u=position.xy; gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u; uniform float k,asp; uniform vec3 p[${n}],c[${n}]; void main(){ float l=0.; vec3 t=vec3(0.); for(int i=0;i<${n};i++){ vec2 d=(u-p[i].xy)*vec2(asp,1.); float r=length(d)/max(p[i].z,.001); float a=1.-smoothstep(.82,1.04,r); l=max(l,a*(.8+.2*(1.-r))); t+=c[i]*(smoothstep(.8,.94,r)*(1.-smoothstep(.98,1.1,r))*.8+exp(-r*r*.9)*.05); } float low=smoothstep(-.42,-.95,u.y)*.42; float a=k*(1.-l)*(.965-low); gl_FragColor=vec4(vec3(.012,.004,.045)*a+t*k*.7,a); }`, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); q.frustumCulled = false; q.renderOrder = 20; this.g.add(q);

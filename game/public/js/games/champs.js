@@ -45,7 +45,7 @@ class Fighter {
   free() { this.tx.dispose(); this.root.removeFromParent(); }
 }
 export class Champs {
-  static info = { name: 'Unqualified Champions', tag: 'Draw a fighter. Learn its job too late.', fresh: 1, with: k => k.phones > 2 ? `${k.phones} people, one terrible bracket` : 'Robots will fill the bracket' };
+  static info = { name: 'Unqualified Champions', tag: 'Draw a fighter. Learn its job too late.', fresh: 1, with: k => k.phones > 2 ? `${k.phones} people, one terrible bracket` : '' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.fs = []; this.arts = {}; this.id = 'c' + (S.champN = (S.champN || 0) + 1); this.build(); }
   build() {
     const g = this.g; put(g, G.box(60, 1, 40, .1), { color: '#5b3fd6', roughness: 1, rim: .2, pat: 'velvet', p: [0, 3, 0, 0] }, 0, -1.7, 0); put(g, G.box(60, 26, 1, .1), { color: '#ff9a4a', roughness: 1, rim: 0 }, 0, 10, -15); const ray = sign(g, 40, 22, (c, w, h) => { c.fillStyle = '#ff8f3f'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffb35a'; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; c.beginPath(); c.moveTo(w / 2, h * .62); c.lineTo(w / 2 + Math.cos(a) * w, h * .62 + Math.sin(a) * w); c.lineTo(w / 2 + Math.cos(a + .17) * w, h * .62 + Math.sin(a + .17) * w); c.fill(); } }, 0, 8.4, -14.4, { px: 30, k: .95 }); ray.receiveShadow = false;

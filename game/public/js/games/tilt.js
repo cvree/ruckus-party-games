@@ -19,7 +19,7 @@ const geos = () => G ||= (() => {
 })();
 
 export class Tilt {
-  static info = { name: 'Don’t Drop Gerald', verb: 'TIP IT' };
+  static info = { name: 'Don’t Drop Gerald', tag: 'Carry a wobbly giant together. Tilt gently.', verb: 'TIP IT' };
   constructor(S) { this.S = S; this.on = false; this.t = 0; this.g = new THREE.Group(); S.E.scene.add(this.g); this.spots = far([[3.7, -2.4], [-3.7, -.9], [1.2, 1.7], [-2.2, -3.4], [3.6, 2.9], [-2.8, 3.4], [.1, -.5]]); }
   tray(p, x, z, s) {
     const q = geos(), t = p.t = { g: new THREE.Group(), s, x: 0, z: 0, vx: 0, vz: 0, y: BR, fall: 0, drop: false, tx: 0, ty: 0, n: 0, falls: 0, i: 0, bk: 0 }; const g = t.g; g.position.set(x, 1.62, z); g.scale.setScalar(s);

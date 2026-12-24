@@ -1,6 +1,6 @@
 # 05. Minigame catalog: 78 concepts
 
-> **Changed on 24 December 2026, after the owner first played it.** Betting, predictions and voting are out. Points come only from how well you play and where you finish. Games are built around moving the phone: tilting, steering, leaning and pointing. The six games that exist are listed in [`game/README.md`](../game/README.md). Where the text below disagrees, this note wins.
+> **Changed on 24 December 2026, after the owner first played it.** Betting and predictions are out, and the couch votes only where the vote is the game. Points come only from how well you play and where you finish. Games are built around moving the phone: tilting, steering, leaning and pointing. The fourteen games that exist, including eight the owner specified on 24 December, are listed in [`game/README.md`](../game/README.md). Where the text below disagrees, this note wins.
 
 Every concept has its own central mechanic. The ideas were scored, ranked, and then cut hard. The full data is in [`data/minigames.json`](../data/minigames.json) and [`data/minigame-scores.csv`](../data/minigame-scores.csv).
 
