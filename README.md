@@ -31,6 +31,7 @@ An original party game for the living-room TV. Friends join from their phones by
 | [12 Roadmap](docs/12-roadmap.md) | 20 Roadmap |
 | [13 Playtesting](docs/13-playtesting.md) | 21 Playtesting framework |
 | [14 First prototype prompt](docs/14-first-prototype-prompt.md) | 25 Claude Code prompt |
+| [15 Motion games research](docs/15-motion-games-research.md) | Added 24 December: best-loved party games, Roblox, ranked motion games |
 | [Sources](docs/sources.md) | Every external link used |
 
 Data: [`data/minigames.json`](data/minigames.json) and [`data/minigame-scores.csv`](data/minigame-scores.csv).
