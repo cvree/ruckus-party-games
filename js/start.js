@@ -1,6 +1,7 @@
 // First screen when a phone opens RuckUs: be the console, or join somebody else's.
 import { IOS } from './core/device.js';
 import { Motion } from './core/motion.js';
+import { savedNight } from './core/night.js';
 const el = (t, c = '', x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const pic = h => { const i = el('img'); i.src = `img/${h}.webp`; i.alt = ''; return i; };
 const btn = (id, text, f, bg) => { const b = el('button', 'btn', text); b.id = id; b.onclick = f; if (bg) b.style.setProperty('--b', bg); return b; };
@@ -12,7 +13,7 @@ export const start = root => new Promise(done => {
   const page = (...x) => { const m = el('div', 'mid'); m.append(...x); root.replaceChildren(m); };
   const home = () => {
     const l = el('h1', 'out logo'), crew = el('div', 'crew'); l.append(el('span', 'r', 'Ruck'), el('span', 'u', 'Us')); crew.append(pic('keith-joy'), pic('lefty-joy'), pic('bunn-joy'));
-    page(l, crew, btn('be-tv', 'Put it on the TV', cast), btn('be-phone', 'Join a party', () => done('phone'), '#fff4dc'), el('p', 'small', 'One phone goes on the TV. Everyone else joins it.'));
+    const n = savedNight(); page(l, crew, ...(n ? [btn('be-back', `Carry on the party (${n.i + 1} of ${n.set.length})`, () => { Motion.ask(); done('host'); }, '#7fe7ff')] : []), btn('be-tv', 'Put it on the TV', cast), btn('be-phone', 'Join a party', () => done('phone'), '#fff4dc'), el('p', 'small', 'One phone goes on the TV. Everyone else joins it.'));
   };
   const cast = () => {
     const ol = el('ol', 'steps'); for (const [t, svg] of IOS ? APPLE : DROID) { const li = el('li', '', t); if (svg) { const s = el('span', 'sym'); s.innerHTML = svg; li.append(s); } ol.append(li); }

@@ -9,7 +9,9 @@ export class UI {
     const c = $('chips'); if (!on) { c.classList.add('off'); return; } c.classList.remove('off');
     for (const p of ps) { if (!p.chip?.isConnected) { const d = p.chip = el('div', 'chip' + (p.local ? ' me' : '')); d.style.setProperty('--c', p.color); d.append(img(p.heroId), el('i', '', p.name), el('b', '', p.score)); c.append(d); } p.chip.children[1].textContent = p.name; const b = p.chip.children[2]; if (+b.textContent !== p.score) { b.textContent = p.score; p.chip.classList.remove('up'); void p.chip.offsetWidth; p.chip.classList.add('up'); } }
   }
-  clearChips() { $('chips').replaceChildren(); this.S.players.forEach(p => { p.chip = null; }); }
+  clearChips() { $('chips').replaceChildren(); this.S.everyone.forEach(p => { p.chip = null; }); }
+  /** A small card in the corner: somebody left, came back or turned up. */
+  note(p, t, sub = '') { let n = $('notes'); if (!n) { n = el('div'); n.id = 'notes'; $('hud').append(n); } const d = el('div', 'note'), m = el('div'); d.style.setProperty('--c', p.color); m.append(el('b', '', t), el('span', '', sub)); d.append(img(p.heroId, p.away ? 'sad' : 'joy'), m); n.append(d); while (n.children.length > 3) n.firstChild.remove(); setTimeout(() => d.classList.add('bye'), 4600); setTimeout(() => d.remove(), 5000); }
   tag(p, txt = p.name, extra = '') { let t = this.tags.get(p); if (!t) { t = el('div', 'tag' + (p.local ? ' me' : '')); const s = el('span'); s.style.setProperty('--c', p.color); s.append(document.createTextNode(''), el('em')); t.append(s); $('tags').append(t); this.tags.set(p, t); } const s = t.firstChild; if (s.firstChild.data !== txt) s.firstChild.data = txt; if (s.lastChild.textContent !== String(extra)) s.lastChild.textContent = extra; s.lastChild.hidden = extra === ''; return t; }
   untag(p) { if (p) { this.tags.get(p)?.remove(); this.tags.delete(p); } else { for (const t of this.tags.values()) t.remove(); this.tags.clear(); } }
   /** A label stuck to a place in the world. at() returns the place, or null to hide it. */
