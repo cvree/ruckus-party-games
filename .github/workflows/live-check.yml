@@ -8,7 +8,7 @@ on:
     branches: [playable-game]
     paths: ['game/public/**', 'game/test/**', '.github/workflows/live-check.yml']
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: write, pages: read }
 concurrency: { group: live, cancel-in-progress: true }
 jobs:
   play:
@@ -27,7 +27,11 @@ jobs:
         run: sudo safaridriver --enable
       - run: |
           SITE=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-          if ${{ github.event.repository.private }}; then (cd game/public && python3 -m http.server 8080 >/dev/null 2>&1 &); SITE=http://localhost:8080/; sleep 2; fi
+          if ${{ github.event.repository.private }}; then (cd game/public && python3 -m http.server 8080 >/dev/null 2>&1 &); SITE=http://localhost:8080/; sleep 2
+          else # wait for the website, and note how it is set up
+            curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/${{ github.repository }}/pages | grep -E '"(status|build_type|branch|path|html_url)"' | tee /tmp/t/out/pages.txt
+            for i in $(seq 1 30); do c=$(curl -s -o /tmp/t/page.html -w '%{http_code}' $SITE); grep -q 'js/main.js' /tmp/t/page.html && break; sleep 10; done; echo "website answered $c after $i tries" | tee -a /tmp/t/out/pages.txt; grep -o '<title>.*</title>' /tmp/t/page.html | tee -a /tmp/t/out/pages.txt
+          fi
           cd /tmp/t && SITE=$SITE node ${{ matrix.run }} ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt
       - if: always()
         run: |
