@@ -1,4 +1,5 @@
-# One pretend iPhone as the console and two as controllers, in Chrome's engine and in Safari's.
+# One pretend iPhone as the console and two as controllers, in Chrome's engine and in Safari's,
+# then real Mobile Safari in Apple's iPhone simulator with one controller.
 # Uses the live website once the repo is public, and a copy served on the spot before that.
 # What they saw is saved to the live-check-* branches.
 name: Live check
@@ -13,19 +14,21 @@ jobs:
   play:
     strategy:
       fail-fast: false
-      matrix: { include: [{ os: ubuntu-latest, engine: chromium }, { os: macos-latest, engine: webkit }, { os: ubuntu-latest, engine: webkit }] }
+      matrix: { include: [{ os: ubuntu-latest, engine: chromium, run: live.mjs }, { os: ubuntu-latest, engine: webkit, run: live.mjs }, { os: macos-latest, engine: chromium, run: iphone.mjs }] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: mkdir -p /tmp/t/out && cp game/test/live.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: mkdir -p /tmp/t/out && cp game/test/*.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engine }}
+      - if: ${{ matrix.run == 'iphone.mjs' }}
+        run: sudo safaridriver --enable
       - run: |
           SITE=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           if ${{ github.event.repository.private }}; then (cd game/public && python3 -m http.server 8080 >/dev/null 2>&1 &); SITE=http://localhost:8080/; sleep 2; fi
-          cd /tmp/t && SITE=$SITE node live.mjs ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt
+          cd /tmp/t && SITE=$SITE node ${{ matrix.run }} ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt
       - if: always()
         run: |
           cd /tmp/t/out && git init -q -b live-check-${{ matrix.engine }}-${{ matrix.os }} && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Live check, ${{ matrix.engine }}"
