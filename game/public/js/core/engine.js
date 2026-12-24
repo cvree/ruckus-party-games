@@ -5,6 +5,8 @@ import { RenderPass } from '../../vendor/post/RenderPass.js';
 import { UnrealBloomPass } from '../../vendor/post/UnrealBloomPass.js';
 import { ShaderPass } from '../../vendor/post/ShaderPass.js';
 import { shared } from './materials.js';
+import { LITE } from './device.js';
+import { LiteView } from './lite.js';
 import { clamp, lerp } from './sdf.js';
 
 const Grade = {
@@ -22,28 +24,38 @@ const Grade = {
     c=mix(c,vec3(1.,.98,.94),flash); c*=1.-fade; c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); gl_FragColor=vec4(c+(hs(gl_FragCoord.xy)-.5)/255.,1.); }`,
 };
 
+// If the browser takes the graphics away (iPhones do this to a tab left in the
+// background), start the page again once it is in view. The party code survives in the tab.
+function watch(canvas) {
+  let t = 0; const again = () => { clearTimeout(t); t = setTimeout(() => { if (document.hidden) return; let n = []; try { n = JSON.parse(sessionStorage.rk_lost || '[]').filter(x => Date.now() - x < 60000); if (n.length < 3) { sessionStorage.rk_lost = JSON.stringify([...n, Date.now()]); if (LITE) sessionStorage.rk_step = Math.min(5, n.length * 2 + (+sessionStorage.rk_step || 0)); } } catch { /* private mode */ } if (n.length < 3) location.reload(); }, 400); };
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); again(); document.addEventListener('visibilitychange', again); });
+}
+
 export class Engine {
   constructor(canvas) {
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', ...(LITE && { depth: false, stencil: false }) }); watch(canvas);
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(38, 1.78, 0.3, 260);
-    const sun = this.sun = new THREE.DirectionalLight('#fff0cf', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.radius = 5; this.sunDir = new THREE.Vector3(-9, 17, 12); this.shadowSize(12);
+    const sun = this.sun = new THREE.DirectionalLight('#fff0cf', 3.2); sun.castShadow = true; sun.shadow.mapSize.setScalar(LITE ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.radius = 5; this.sunDir = new THREE.Vector3(-9, 17, 12); this.shadowSize(12);
     this.hemi = new THREE.HemisphereLight('#a9dcff', '#7a4bd0', 0.9); this.back = new THREE.DirectionalLight('#79c8ff', 1.7); this.back.position.set(8, 9, -14);
     this.spot = new THREE.SpotLight('#fff3d0', 0, 40, 0.24, 0.5, 0); this.spot.position.set(0, 18, 9); this.spotGoal = 0;
-    this.scene.add(sun, sun.target, this.hemi, this.back, this.spot, this.spot.target);
+    if (LITE) { this.scene.add(sun, sun.target, this.hemi); this.lite = new LiteView(this, Grade); this.u = this.lite.u; this.u.uTime = shared.uTime; } else { this.scene.add(sun, sun.target, this.hemi, this.back, this.spot, this.spot.target);
     this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-    this.composer.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.26, 0.6, 1.55); this.composer.addPass(this.bloom); this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade); this.u = this.grade.uniforms;
+    this.composer.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.26, 0.6, 1.55); this.composer.addPass(this.bloom); this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade); this.u = this.grade.uniforms; }
     // camera state
     this.pos = new THREE.Vector3(0, 6, 18); this.tgt = new THREE.Vector3(0, 1.5, 0); this.fov = 38; this.goal = { p: this.pos.clone(), t: this.tgt.clone(), f: 38, k: 3 }; this.trauma = 0; this.time = 0; this.slow = 1; this.slowT = 0; this.flashV = 0; this.focusV = 0; this.focusG = 0; this.dim = 0; this.dimG = 0; this.scale = 1; this.ft = 16; this.acc = 0; this.q = 1; this.drift = 1;
     this.resize(); addEventListener('resize', () => this.resize());
   }
   shadowSize(s) { const c = this.sun.shadow.camera; c.left = c.bottom = -s; c.right = c.top = s; c.near = 1; c.far = 60; c.updateProjectionMatrix(); }
-  resize() { const w = innerWidth || 1280, h = innerHeight || 720; const dpr = Math.min(devicePixelRatio || 1, 2, 1920 / w > 1 ? 1.5 : 1) * this.q; this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize(w * dpr / 2, h * dpr / 2); this.cam.aspect = w / h; this.u.asp.value = w / h; this.cam.updateProjectionMatrix(); }
+  resize() {
+    const w = innerWidth || 1280, h = innerHeight || 720; if (LITE) { const k = Math.min(devicePixelRatio || 1, 1280 / Math.max(w, h)) * this.q, W = Math.round(w * k), H = Math.round(h * k); if (W !== this.W || H !== this.H) { this.W = W; this.H = H; this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.lite.size(W, H); } this.cam.aspect = w / h; this.u.asp.value = w / h; this.cam.updateProjectionMatrix(); return; }
+    const dpr = Math.min(devicePixelRatio || 1, 2, 1920 / w > 1 ? 1.5 : 1) * this.q; this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize(w * dpr / 2, h * dpr / 2); this.cam.aspect = w / h; this.u.asp.value = w / h; this.cam.updateProjectionMatrix();
+  }
   env() { // soft studio reflections in RuckUs colours
     const s = new THREE.Scene(); const add = (g, c, i, x, y, z) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
     s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p; void main(){ vec3 c=mix(vec3(.30,.16,.52),vec3(.95,.62,.55),smoothstep(-.5,.05,p.y)); c=mix(c,vec3(.28,.62,1.),smoothstep(0.,.65,p.y)); gl_FragColor=vec4(c*.8,1.);}' })));
     const pl = new THREE.PlaneGeometry(1, 1); const big = (w, h) => new THREE.PlaneGeometry(w, h); add(big(16, 10), '#fff2d8', 7, -14, 20, 16); add(big(6, 22), '#8fd4ff', 4, 26, 8, -10); add(big(5, 18), '#ff9ad0', 2.5, -26, 6, -8);
-    const g = new THREE.PMREMGenerator(this.r); this.scene.environment = g.fromScene(s, 0.03).texture; this.scene.environmentIntensity = 0.62; pl.dispose();
+    const g = new THREE.PMREMGenerator(this.r); this.scene.environment = g.fromScene(s, 0.03, 0.1, 100, LITE ? { size: 128 } : undefined).texture; if (LITE) g.dispose(); this.scene.environmentIntensity = 0.62; pl.dispose();
   }
   mood(m = {}) { this.moodG = m; } // colours lerped in update
   shot(p, t, f = 38, k = 3, cut = false) { this.goal.p.set(...p); this.goal.t.set(...t); this.goal.f = f; this.goal.k = k; if (cut) { this.pos.copy(this.goal.p); this.tgt.copy(this.goal.t); this.fov = f; } }
@@ -61,6 +73,7 @@ export class Engine {
     this.spot.intensity = lerp(this.spot.intensity, this.spotGoal, 1 - Math.exp(-raw * 6)); this.sun.position.copy(this.sun.target.position).add(this.sunDir);
   }
   render(raw) {
+    if (LITE) { const p = this.lite.pace; if (!this.lockQ && p.tick(raw)) { this.q = p.step[0]; this.resize(); try { if (p.probe === null) sessionStorage.rk_step = p.l; } catch { /* private mode */ } } this.lite.render(); return; }
     // keep it smooth: drop resolution, not frames
     this.acc += raw; this.fr = (this.fr || 0) + 1; if (this.acc > 2.5 && !this.lockQ) { const fps = this.fr / this.acc; if (fps < 40 && this.q > 0.5) { this.q = Math.max(0.5, this.q - 0.15); this.resize(); } else if (fps > 57 && this.q < 1 && !this.settled) { this.q = Math.min(1, this.q + 0.08); this.settled = this.q >= 1 || fps < 59; this.resize(); } this.acc = 0; this.fr = 0; }
     this.composer.render(raw);

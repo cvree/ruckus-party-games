@@ -52,7 +52,7 @@ export class Show {
   fill() { const n = this.humans.length, want = n <= 2 ? 8 : Math.max(6, n); while (this.players.length < want && this.add({ bot: true })); }
   onPhone(d) {
     if (!d?.tok || typeof d.tok !== 'string') return; let p = this.players.find(q => q.tok === d.tok);
-    if (d.bye) { if (p) { if (this.phase === 'title') { this.drop(p); if (!this.humans.length) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.lobby(); this.menu(); } else { p.away = true; p.hero.feel('asleep'); } } return; }
+    if (d.bye) { if (p) { if (this.phase === 'title') { this.drop(p); this.seatLocal(); } else { p.away = true; p.hero.feel('asleep'); } } return; }
     if (!p) {
       if (!d.name || !d.hero) return; const name = String(d.name).replace(/[^\p{L}\p{N} .'!-]/gu, '').trim().slice(0, 12) || 'Mystery';
       if (this.phase === 'title') { if (this.local && !this.keepLocal) { this.drop(this.local); this.local = null; } p = this.add({ name, hero: d.hero, tok: d.tok }); if (p) { this.A.play('boing'); this.screen(p, { k: 'lobby' }); this.lobby(); this.menu(); } }
@@ -74,9 +74,9 @@ export class Show {
     addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; this.A.start(); const k = K[e.key.toLowerCase()]; if (k) { if (e.target.tagName !== 'BUTTON') e.preventDefault(); if (k === 'b' && !e.repeat && !this.keys.b && this.local && this.game && !(e.target.tagName === 'BUTTON')) this.act(this.local, 'btn'); this.keys[k] = true; this.mouse.on = false; } });
     addEventListener('keyup', e => { const k = K[e.key.toLowerCase()]; if (k) this.keys[k] = false; }); addEventListener('blur', () => { this.keys = {}; });
     addEventListener('pointermove', e => { this.mouse.x = e.clientX / innerWidth * 2 - 1; this.mouse.y = -(e.clientY / innerHeight * 2 - 1); this.mouse.on = true; });
-    addEventListener('pointerdown', e => { this.A.start(); this.mouse.x = e.clientX / innerWidth * 2 - 1; this.mouse.y = -(e.clientY / innerHeight * 2 - 1); this.mouse.on = true; if (e.target.closest('button,input')) return; this.mouse.down = true; if (this.local && this.game) this.act(this.local, 'click', [this.mouse.x, this.mouse.y]); }); addEventListener('pointerup', () => { this.mouse.down = false; });
+    addEventListener('pointerdown', e => { this.A.start(); this.mouse.x = e.clientX / innerWidth * 2 - 1; this.mouse.y = -(e.clientY / innerHeight * 2 - 1); this.mouse.on = true; if (e.target.closest('button,input')) return; this.mouse.down = true; if (this.local && this.game && !this.touch) this.act(this.local, 'click', [this.mouse.x, this.mouse.y]); }); addEventListener('pointerup', () => { this.mouse.down = false; });
   }
-  localInput() { const k = this.keys, p = this.local; let x = (k.r ? 1 : 0) - (k.l ? 1 : 0), y = (k.u ? 1 : 0) - (k.d ? 1 : 0); if (!x && !y && this.game?.mouseAxis && this.mouse.on) { const m = this.game.mouseAxis(p, this.mouse); if (m) { x = clamp(m[0], -1, 1); y = clamp(m[1], -1, 1); } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } p.axis.x = x; p.axis.y = y; p.btn = !!k.b; }
+  localInput() { if (this.touch) { this.touch.frame(); if (this.touch.kind !== 'throw') { this.local.axis.x = this.touch.x; this.local.axis.y = this.touch.y; return; } } const k = this.keys, p = this.local; let x = (k.r ? 1 : 0) - (k.l ? 1 : 0), y = (k.u ? 1 : 0) - (k.d ? 1 : 0); if (!x && !y && this.game?.mouseAxis && this.mouse.on) { const m = this.game.mouseAxis(p, this.mouse); if (m) { x = clamp(m[0], -1, 1); y = clamp(m[1], -1, 1); } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } p.axis.x = x; p.axis.y = y; p.btn = !!k.b; }
 
   // ---------------------------------------------------------------- shared theatre
   val_(t, face_ = 'happy') { clearTimeout(this.vt); this.ui.val(t); const d = Math.max(1.5, t.length * .052); this.val.say(d * .8); this.A.babble(t, .72); const id = this.vid = {}; this.after(d + 1.1, () => { if (this.vid === id) this.ui.val(''); }, true); return d; }
@@ -122,11 +122,14 @@ export class Show {
   extras() { // unclaimed characters loiter at the back
     const free = CAST.filter(c => !this.players.some(p => p.heroId === c)), n = free.length; free.forEach((c, i) => { const h = this.heroes[c], x = (i - (n - 1) / 2) * (9.2 / Math.max(n, 5)) + 4.6; const was = h.root.visible && h.extra; this.put(h, x, 0, i % 2 ? -1.7 : -.2, -x * .03); h.extra = true; if (!was) h.act(['dance', 'wave', 'smug', 'flex', 'cheer', 'think', 'floss'][(i * 3 + 1) % 7], ['happy', 'joy', 'smug', 'sly', 'joy', 'confused', 'happy'][(i * 3 + 1) % 7]); });
   }
-  setStart() { const n = this.humans.filter(p => p.tok).length; const b = $('go'); b.textContent = n ? `Start the party (${n})` : 'Play now'; }
+  setStart() { const n = this.humans.some(p => p.tok) ? this.humans.length : 0; const b = $('go'); b.textContent = n ? `Start the party (${n})` : 'Play now'; }
   async title() {
     this.phase = 'title'; this.game = null; this.reset(); this.W.signM.visible = false; this.ui.unboard(); $('awards').hidden = true; this.ui.clearChips(); this.ui.chips([], false); this.W.setMood('day'); for (const p of [...this.players]) if (p.bot) this.drop(p); else { p.score = 0; p.landed = false; p.stats = Object.fromEntries(Object.keys(p.stats).map(k => [k, 0])); p.hero.clean(); this.screen(p, { k: 'lobby' }); }
     if (!this.humans.length) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.E.shot([0, 2.7, 13.2], [-.3, 2.75, 0], 34, 2, true); this.valAt(6.6, 2.4, -.4); this.A.song('lobby'); this.lobby(); this.menu(); $('title').classList.remove('off'); this.used.clear();
     const mode = await new Promise(r => { this.go = m => { this.go = null; r(m); }; }); $('title').classList.add('off'); this.A.play('select'); return mode;
+  }
+  seatLocal() { // the phone on the TV can also hold a player, or just be the screen
+    if (this.phase !== 'title') return; const others = this.humans.some(p => !p.local); if (this.local && !this.keepLocal && others) { this.drop(this.local); this.local = null; } else if (!this.local && (this.keepLocal || !others)) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.dirty = true; this.lobby(); this.menu();
   }
   savedName() { try { return localStorage.ruckusName || ''; } catch { return ''; } }
   savedHero() { try { return localStorage.ruckusHero || 'lefty'; } catch { return 'lefty'; } }
@@ -155,6 +158,7 @@ export class Show {
   mkPodium() { const g = new THREE.Group(); const geo = cushionGeo(1.45, .5, 1.3, .8, .09, '#fff0cf'); const c = ['#ff4a35', '#8a4dff', '#2f8bff', '#ffb51f', '#22c98b', '#ff7fb6']; let k = 0; for (const [x, z, n] of [[0, 0, 3], [-3.1, .3, 2], [3.1, .3, 1.4]]) for (let i = 0; i < Math.ceil(n); i++) { const m = new THREE.Mesh(geo, mat({ color: c[k++ % 6], vertexColors: true, roughness: .9, pat: 'weave', p: [5, 3, 0, 0], bump: .015, rim: .7 })); m.position.set(x, .42 + i * (n === 3 ? .82 : n === 2 ? .52 : .3), z); m.rotation.y = i * .35 - .2; m.castShadow = m.receiveShadow = true; g.add(m); } this.E.scene.add(g); return g; }
   async main() { for (;;) { const m = await this.title(); try { await this.party(m); } catch (e) { console.error(e); this.ui.wipe('val'); } } }
   async host() {
-    this.net = await connect('host'); const j = $('join'); if (!this.net) { j.hidden = true; return; } this.net.on = d => this.onPhone(d); this.dirty = true; const url = this.net.info.room ? (window.RUCKUS_URL || '') : this.net.info.join; if (!url) { j.hidden = true; return; } const { default: qr } = await import('../vendor/qrcode.mjs'); const q = qr(0, 'M'); q.addData(url); q.make(); j.querySelector('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); j.querySelector('p').textContent = this.net.info.room ? 'Scan, then sign in to Claude on your phone' : url.replace(/^https?:\/\//, ''); j.hidden = false;
+    this.net = await connect('host'); const j = $('join'); if (!this.net) { j.hidden = true; return; } this.net.on = d => this.onPhone(d); this.dirty = true; const url = this.net.join(); if (!url) { j.hidden = true; return; } this.net.onCode = () => this.drawJoin(); await this.drawJoin(); }
+  async drawJoin() { const j = $('join'), url = this.net.join(), code = this.net.code; const { default: qr } = await import('../vendor/qrcode.mjs'); const q = qr(0, 'M'); q.addData(url); q.make(); j.querySelector('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); const t = j.querySelector('p'); t.replaceChildren(); if (code) { t.append(url.replace(/^https?:\/\//, '').replace(/\/?#[A-Z]{4}$/, '').replace('/', '/\u200b').replace(/-/g, '\u2011'), el('strong', '', code)); } else t.append('Scan, then sign in to Claude on your phone'); j.hidden = false;
   }
 }

@@ -1,0 +1,29 @@
+# Opens the real website with one pretend iPhone as the console and two as controllers,
+# in Chrome's engine and in Safari's, and saves what they saw to the live-check branch.
+name: Live check
+on:
+  workflow_run: { workflows: [Site], types: [completed] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  play:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ os: ubuntu-latest, engine: chromium }, { os: macos-latest, engine: webkit }] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.workflow_run.head_sha || github.sha }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir /tmp/t && cp game/test/live.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: cd /tmp/t && mkdir -p out && node live.mjs ${{ matrix.engine }} 2>&1 | tee out/log-${{ matrix.engine }}.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+        env: { SITE: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/' }
+      - if: always()
+        shell: bash
+        run: |
+          cd /tmp/t/out && git init -q -b live-check-${{ matrix.engine }} && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Live check, ${{ matrix.engine }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-check-${{ matrix.engine }}

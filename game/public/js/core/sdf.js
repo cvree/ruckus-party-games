@@ -2,6 +2,7 @@
 // smoothly, then turned into meshes with surface nets. Every character, glove,
 // shoe and cloud in RuckUs is sculpted with this at load time.
 import * as THREE from 'three';
+import { LITE } from './device.js';
 
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -57,21 +58,27 @@ export class Clay {
   paint(mask, color) { const c = rgb(color), m = clamp(mask); for (let i = 0; i < 3; i++) this.c[i] = lerp(this.c[i], c[i], m); return this; }
 }
 
-/** f(x,y,z,clay) builds clay and returns nothing; b = [minx,miny,minz,maxx,maxy,maxz]. */
-export function sculpt(f, b, cell = 0.05) {
+/** f(x,y,z,clay) builds clay and returns nothing; b = [minx,miny,minz,maxx,maxy,maxz].
+ *  A phone models everything a little coarser, unless `exact` (faces and hands). */
+export function sculpt(f, b, cell = 0.05, exact = false) {
+  if (LITE) { if (!exact) cell *= cell < 0.07 ? 1.2 : 1.4; b = b.map((v, i) => i < 3 ? v - cell : v + cell); } // the extra rim keeps a coarser grid from clipping the shape
   const clay = new Clay();
   const D = (x, y, z) => { clay.start(); f(x, y, z, clay); return clay.d; };
   const nx = Math.ceil((b[3] - b[0]) / cell) + 1, ny = Math.ceil((b[4] - b[1]) / cell) + 1, nz = Math.ceil((b[5] - b[2]) / cell) + 1;
   const g = new Float32Array(nx * ny * nz);
   let i = 0;
-  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) g[i++] = D(b[0] + x * cell, b[1] + y * cell, b[2] + z * cell);
+  if (LITE) { // feel out blocks of 4x4x4 first; only work closely where there is a surface
+    for (let z = 0; z < nz; z += 4) for (let y = 0; y < ny; y += 4) for (let x = 0; x < nx; x += 4) {
+      const d = D(b[0] + (x + 1.5) * cell, b[1] + (y + 1.5) * cell, b[2] + (z + 1.5) * cell), far = Math.abs(d) > cell * 6, X = Math.min(nx, x + 4), Y = Math.min(ny, y + 4), Z = Math.min(nz, z + 4);
+      for (let k = z; k < Z; k++) for (let j = y; j < Y; j++) for (let h = x; h < X; h++) g[h + nx * (j + ny * k)] = far ? d : D(b[0] + h * cell, b[1] + j * cell, b[2] + k * cell);
+    }
+  } else for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) g[i++] = D(b[0] + x * cell, b[1] + y * cell, b[2] + z * cell);
   const id = new Int32Array(nx * ny * nz).fill(-1), pos = [], idx = [];
   const at = (x, y, z) => x + nx * (y + ny * z);
+  const v = [0, 0, 0, 0, 0, 0, 0, 0];
   for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    let sx = 0, sy = 0, sz = 0, n = 0;
-    const v = [];
-    for (let c = 0; c < 8; c++) v.push(g[at(x + (c & 1), y + (c >> 1 & 1), z + (c >> 2))]);
-    let neg = 0; for (const q of v) if (q < 0) neg++;
+    let sx = 0, sy = 0, sz = 0, n = 0, neg = 0;
+    for (let c = 0; c < 8; c++) if ((v[c] = g[at(x + (c & 1), y + (c >> 1 & 1), z + (c >> 2))]) < 0) neg++;
     if (neg === 0 || neg === 8) continue;
     for (let c = 0; c < 8; c++) for (const bit of [1, 2, 4]) {
       if (c & bit) continue; const e = c | bit;
@@ -92,9 +99,10 @@ export function sculpt(f, b, cell = 0.05) {
   const nrm = new Float32Array(pos.length), colr = new Float32Array(pos.length), e = cell * 0.35;
   for (let p = 0; p < pos.length; p += 3) {
     let x = pos[p], y = pos[p + 1], z = pos[p + 2], a, b1, c, l;
-    for (let k = 0; k < 2; k++) {
+    for (let k = LITE && !exact ? 1 : 0; k < 2; k++) {
       const d = D(x, y, z);
-      a = D(x + e, y, z) - D(x - e, y, z); b1 = D(x, y + e, z) - D(x, y - e, z); c = D(x, y, z + e) - D(x, y, z - e);
+      if (LITE) { const q = D(x + e, y - e, z - e), r = D(x - e, y - e, z + e), s = D(x - e, y + e, z - e), t = D(x + e, y + e, z + e); a = q - r - s + t; b1 = s + t - q - r; c = r + t - q - s; } // four feelers instead of six
+      else { a = D(x + e, y, z) - D(x - e, y, z); b1 = D(x, y + e, z) - D(x, y - e, z); c = D(x, y, z + e) - D(x, y, z - e); }
       l = Math.hypot(a, b1, c) || 1; a /= l; b1 /= l; c /= l;
       const m = clamp(d, -cell * 0.5, cell * 0.5); x -= a * m; y -= b1 * m; z -= c * m;
     }

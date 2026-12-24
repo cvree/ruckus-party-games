@@ -1,6 +1,7 @@
 // Stylised physically-based materials: bold colour, soft bevel light, a rim
 // glow on every edge, and procedural fabric/metal/crisp detail.
 import * as THREE from 'three';
+import { LITE } from './device.js';
 
 export const shared = { uTime: { value: 0 }, uRim: { value: new THREE.Color('#bfe6ff') }, uRimPow: { value: 1 } };
 
@@ -34,6 +35,7 @@ const PAT = {
 };
 
 export function mat(o = {}) {
+  if (LITE) return liteMat(o);
   const { pat = 'none', p = [6, 6, 0, 1], c2 = '#ffffff', c3 = '#ffffff', bump = 0, rim = 0.55, sat = 1, ...rest } = o;
   const M = new THREE.MeshPhysicalMaterial({ roughness: 0.6, metalness: 0, ...rest });
   M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim }, uFlash: { value: 0 } };
@@ -58,6 +60,72 @@ ${bump ? `{ vec3 sp=-vViewPosition; vec3 sx=dFdx(sp), sy=dFdy(sp); vec2 dh=vec2(
   M.customProgramCacheKey = () => pat + bump;
   return M;
 }
+
+// ---------------------------------------------------------------- phone tier
+// The same look with less arithmetic: one specular lobe instead of three, noise
+// from a small texture, the soft fill light as six colours, the blue back light
+// and the spotlight as a few lines instead of full lights, nine shadow taps.
+const v3 = (x, y, z) => `vec3(${x},${y},${z})`;
+export const lite = {
+  u: { uSpotP: { value: new THREE.Vector3() }, uSpotD: { value: new THREE.Vector3(0, -1, 0) }, uSpotI: { value: 0 }, uBackI: { value: 1.7 }, uN: { value: null } },
+  skin: n => `attribute vec4 aM; attribute vec4 aP; uniform mat4 uPart[${n}]; uniform vec4 uL[12]; mat4 skM; vec3 skP,skN;
+void sk(){ int i=int(aP.x+.5); if(abs(aP.y-5.)<.5){ i*=3; vec3 a=uL[i].xyz,m=uL[i+1].xyz,b=uL[i+2].xyz; float t=position.x,s=1.-t; vec3 T=normalize(s*(m-a)+t*(b-m)+vec3(0.,1e-5,0.)), N=cross(m-a,b-m);
+ if(dot(N,N)<1e-7) N=abs(T.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.); N=normalize(N-T*dot(N,T)); skN=N*position.y+cross(T,N)*position.z; skP=s*s*a+2.*s*t*m+t*t*b+skN*mix(uL[i].w,uL[i+1].w,t); skM=uPart[0]; }
+ else { skM=uPart[i]; skP=position; skN=normal; } }
+vec3 skNormal(){ vec3 a=skM[0].xyz,b=skM[1].xyz,c=skM[2].xyz; return normalize(a*(skN.x/max(dot(a,a),1e-9))+b*(skN.y/max(dot(b,b),1e-9))+c*(skN.z/max(dot(c,c),1e-9))); }`,
+};
+if (LITE) {
+  const n = 256, r = new Uint8Array(n * n), d = new Uint8Array(n * n * 4); let s = 77; for (let i = 0; i < n * n; i++) r[i] = (s = s * 16807 % 2147483647) >> 8; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; d[i] = r[y * n + x]; d[i + 1] = r[(y + 17) % n * n + (x + 37) % n]; d[i + 3] = 255; }
+  const t = lite.u.uN.value = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  const K = THREE.ShaderChunk, sub = (k, a, b) => { const q = K[k].replace(a, b); if (q === K[k]) console.warn('phone tier: shader chunk changed', k); K[k] = q; };
+  // shadows: 3x3 taps weighted to a smooth edge
+  sub('shadowmap_pars_fragment', /#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)[\s\S]*?#elif defined\( SHADOWMAP_TYPE_VSM \)/, `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+   vec2 ts=1./shadowMapSize, sp=shadowCoord.xy*shadowMapSize, sf=fract(sp), sb=(floor(sp)+.5)*ts; vec3 wx=vec3(1.-sf.x,1.,sf.x), wy=vec3(1.-sf.y,1.,sf.y); shadow=0.;
+   for(int y=0;y<3;y++) shadow+=wy[y]*dot(wx,vec3(texture2DCompare(shadowMap,sb+ts*vec2(-1.,float(y-1)),shadowCoord.z),texture2DCompare(shadowMap,sb+ts*vec2(0.,float(y-1)),shadowCoord.z),texture2DCompare(shadowMap,sb+ts*vec2(1.,float(y-1)),shadowCoord.z))); shadow*=.25;
+  #elif defined( SHADOWMAP_TYPE_VSM )`);
+  // the studio reflections, averaged over each half of the sky (worked out from Engine.env)
+  sub('envmap_physical_pars_fragment', '#ifdef USE_ENVMAP', `#ifdef USE_ENVMAP
+   vec3 fill(vec3 n){ vec3 q=n*n; return q.x*(n.x>0.?${v3(.436, .455, .685)}:${v3(.657, .528, .68)})+q.y*(n.y>0.?${v3(.574, .743, .957)}:${v3(.275, .153, .418)})+q.z*(n.z>0.?${v3(.626, .543, .664)}:${v3(.442, .398, .598)}); }`);
+  sub('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );', 'vec3 envMapColor=fill(worldNormal);');
+  sub('envmap_physical_pars_fragment', 'PI * envMapColor.rgb', 'PI * envMapColor');
+  sub('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );', 'if(roughness>.68) return fill(reflectVec)*envMapIntensity; vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );');
+  sub('cube_uv_reflection_fragment', 'float mipF = fract( mip );', 'mip=floor(mip+.5); float mipF=0.;');
+}
+function liteMat({ skin = 0, ub = false, ...o } = {}) {
+  const { pat = 'none', p = [6, 6, 0, 1], c2 = '#ffffff', c3 = '#ffffff', bump = 0, rim = 0.55, sat, clearcoat = 0, clearcoatRoughness = 0.15, sheen = 0, sheenColor, sheenRoughness, ...rest } = o;
+  const M = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, ...rest }); if (clearcoat) { const k = clearcoat * 0.75 * (1 - M.metalness * 0.7); M.roughness = M.roughness * (1 - k) + Math.max(0.14, clearcoatRoughness) * k; }
+  const u = M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim + sheen * 0.3 }, uFlash: { value: 0 } }; M.userData.o = o; M.userData.key = JSON.stringify({ ...o, color: 0, emissive: 0, emissiveIntensity: 0 });
+  if (skin) Object.assign(u, { uPart: { value: new Float32Array(skin * 16) }, uL: { value: new Float32Array(48) }, uLook: { value: new THREE.Matrix3() }, uPu: { value: 1 } }); if (ub) M.vertexColors = true;
+  M.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u, shared, lite.u); const V = (a, b) => { s.vertexShader = s.vertexShader.replace(a, b); }, F = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, b); };
+    const sole = pat === 'sole' && M.vertexColors; V('#include <common>', `#include <common>\nvarying vec3 vP;${sole ? ' varying float vS;' : ''}${ub ? (skin ? lite.skin(skin) + ' varying float vK;' : 'attribute vec4 aM;') + ' varying vec4 vM;' : ''}`);
+    if (skin) { V('#include <beginnormal_vertex>', 'sk(); vec3 objectNormal=skNormal();'); V('#include <begin_vertex>', 'vec3 transformed=(skM*vec4(skP,1.)).xyz; vP=position; vM=aM*vec4(1.,1.,2.,4.); vK=aP.y;'); } else V('#include <begin_vertex>', `#include <begin_vertex>\nvP=position;${ub ? ' vM=aM*vec4(1.,1.,2.,4.);' : ''}${sole ? ' vS=color.r;' : ''}`);
+    F('#include <common>', `#include <common>
+varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim,uSpotP,uSpotD; uniform float uRimK,uFlash,uTime,uRimPow,uSpotI,uBackI; uniform sampler2D uN;${sole ? ' varying float vS;' : ''}${ub ? ' varying vec4 vM;' : ''}${skin ? ' varying float vK; uniform mat3 uLook; uniform float uPu;' : ''}
+float ns(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); vec2 r=textureLod(uN,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.,0.).rg; return mix(r.x,r.y,f.z); }
+vec3 pat(vec3 p,vec3 c,inout float h){${sole ? 'return mix(uC2,c/max(vS,.2),smoothstep(.3,.6,vS));' : PAT[pat]}}`);
+    if (skin) F('#include <color_fragment>', `#include <color_fragment>
+float ph=0.; vec3 gE=vec3(0.), lk=normalize(vP)*uLook; float lr=length(lk.xy), lw=fwidth(lr)+.004;
+if(vK>.5&&vK<1.5) diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);
+else if(vK>2.5&&vK<3.5){ float e=lk.z>0.?1.-smoothstep(.59*uPu-lw,.59*uPu+lw,lr):0.; diffuseColor.rgb=mix(vec3(1.),vec3(.004,.002,.007),e); gE=vec3(.058,.069,.12)*(1.-e);
+ float g=min(length(lk-vec3(.2571,.2855,.9233))-.17,length(lk-vec3(-.2184,-.2697,.9379))-.09); gE+=1.-smoothstep(-lw,lw,g); }
+else if(vK>5.5){ vec3 q=vP*9.; float n=ns(vP*6.); diffuseColor.rgb*=(.94+.05*sin(q.x*6.2831)*sin((q.y+q.z)*6.2831)+.03*sin((q.x+q.y)*6.2831))*(.93+.14*n); }`);
+    else F('#include <color_fragment>', '#include <color_fragment>\nfloat ph=0.; diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);');
+    if (ub) { F('#include <roughnessmap_fragment>', 'float roughnessFactor=vM.x;'); F('#include <metalnessmap_fragment>', 'float metalnessFactor=vM.y;'); F('#include <emissivemap_fragment>', `totalEmissiveRadiance+=diffuseColor.rgb*vM.w${skin ? '+gE' : ''};`); }
+    if (bump) F('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 sp=-vViewPosition; vec3 sx=dFdx(sp), sy=dFdy(sp); vec2 dh=vec2(dFdx(ph),dFdy(ph))*${bump.toFixed(4)}; float fade=1.-smoothstep(.2,.9,fwidth(ph)); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2)*fade; normal=normalize(abs(dt)*normal-gr); }`);
+    F('#include <opaque_fragment>', `{ vec3 V=normalize(vViewPosition); float fr=1.-clamp(dot(normal,V),0.,1.); fr=pow(fr,2.6); vec3 wn=inverseTransformDirection(normal,viewMatrix), wv=(vec4(vViewPosition,0.)*viewMatrix).xyz, kd=diffuseColor.rgb*(1.-metalnessFactor);
+ const vec3 BL=${v3(.4332, .4873, -.7581)}; float nb=max(dot(wn,BL),0.), nh=max(dot(wn,normalize(BL+normalize(wv))),0.), a4=max(roughnessFactor*roughnessFactor,.05); a4*=a4; float dd=nh*nh*(a4-1.)+1.; vec3 f0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
+ outgoingLight+=vec3(.191,.578,1.)*uBackI*nb*(kd*.3183+f0*min(a4/(dd*dd)*.08,4.));
+ if(uSpotI>.01){ vec3 tl=normalize(uSpotP-cameraPosition+wv); outgoingLight+=vec3(1.,.896,.631)*uSpotI*smoothstep(.9713,.9928,dot(-tl,uSpotD))*max(dot(wn,tl),0.)*(kd*.3183+f0*.12); }
+ outgoingLight+=mix(uRim,diffuseColor.rgb*2.,.35)*fr*${ub ? 'vM.z' : 'uRimK'}*uRimPow*smoothstep(-.35,.7,wn.y);
+ outgoingLight+=diffuseColor.rgb*.10*(1.-smoothstep(-.6,.6,wn.y)); outgoingLight=mix(outgoingLight,vec3(2.2),uFlash); }
+#include <opaque_fragment>`);
+  };
+  M.customProgramCacheKey = () => 'L' + pat + bump + (ub ? 'u' : '') + skin; return M;
+}
+/** A phone-tier material whose colour, shine and glow come from the geometry. */
+export const uber = o => { const { color, emissive, emissiveIntensity, metalness, roughness, clearcoat, sheen, ...q } = o; return liteMat({ ...q, ub: true }); };
 
 export const glow = (color, k = 2.5) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) });
 

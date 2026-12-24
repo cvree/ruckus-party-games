@@ -8,13 +8,7 @@ An original party game for the living-room TV. Friends join from their phones by
 
 ## Play it
 
-```
-cd game
-npm install
-npm start
-```
-
-Open http://localhost:4321 on a laptop plugged into the TV. Friends on the same Wi-Fi scan the code. Alone, press Play now and robots fill the other seats. More in [`game/README.md`](game/README.md).
+Open **https://cvree.github.io/ruckus-party-games/** on an iPhone, tap **Put it on the TV**, and AirPlay it to a Roku or any AirPlay TV. Friends scan the code. No laptop, no app, no accounts. More in [`game/README.md`](game/README.md).
 
 ## Start here
 

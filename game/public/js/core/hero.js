@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { sculpt, S, frontZ, clamp, lerp, smooth } from './sdf.js';
 import { mat, shared, canvasTex } from './materials.js';
 import { HEROES } from './heroes.js';
+import { LITE } from './device.js';
+import { HeroSkin } from './lite.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const LEG = 0.46, once = {}; const G = (k, f) => once[k] || (once[k] = f());
@@ -24,12 +26,12 @@ const glove = kind => G('glove' + kind, () => sculpt((x, y, z, c) => {
     up: () => c.add(S.cap(x, y, z, -0.1, 0.16, 0.02, -0.33, 0.2, 0.03, 0.075, 0.072), 0.05, '#ffffff'),
   });
   c.add(S.torusY(x, y - 0.015, z, 0.105, 0.058), 0.02, '#dfe4f5');
-}, [-0.42, -0.12, -0.24, 0.42, 0.68, 0.24], 0.03));
+}, [-0.42, -0.12, -0.24, 0.42, 0.68, 0.24], LITE ? 0.038 : 0.03, true));
 const shoe = () => G('shoe', () => sculpt((x, y, z, c) => {
   c.add(S.ell(x, y - 0.11, z - 0.13, 0.17, 0.14, 0.25), 0, '#ffffff').add(S.ell(x, y - 0.17, z + 0.03, 0.135, 0.17, 0.145), 0.08, '#ffffff');
   c.sub(y + 0.005, 0.02); c.add(S.box(x, y - 0.035, z - 0.09, 0.18, 0.05, 0.31, 0.05), 0.012, '#000000');
   c.add(S.torusY(x, y - 0.29, z + 0.03, 0.1, 0.045), 0.03, '#ffffff');
-}, [-0.25, -0.06, -0.3, 0.25, 0.4, 0.48], 0.034));
+}, [-0.25, -0.06, -0.3, 0.25, 0.4, 0.48], LITE ? 0.037 : 0.034, true));
 
 // ---------------------------------------------------------------- faces
 // eo: eye open, lt: lid tilt (+ angry, - sad), by/br: brow height/rotation,
@@ -81,6 +83,16 @@ function furMat(h, len) {
   M.customProgramCacheKey = () => 'fur' + h; return M;
 }
 
+// phone tier: all the shells in one draw, their height comes from the instance
+function liteFur(len) {
+  const M = mat({ vertexColors: true, roughness: 1, rim: 0.7 }); const base = M.onBeforeCompile;
+  M.onBeforeCompile = s => { base(s);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fh; varying float vH;').replace('#include <begin_vertex>\nvP=position;', `float fk=position.z<0.?1.:clamp((length((position.xy-vec2(0.,.74))*vec2(1.,1.05))-.36)*4.5,.22,1.); vec3 transformed=position+normal*fh*${len.toFixed(3)}*fk+vec3(sin(position.y*5.+position.x*3.)*.35,-1.,0.)*fh*fh*${(len * 0.55).toFixed(4)}*fk; vP=position; vH=fh;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('float ph=0.; diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);', 'float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<.18+vH*.62) discard; diffuseColor.rgb*=.62+.5*vH;');
+  };
+  M.customProgramCacheKey = () => 'fur'; return M;
+}
+
 // ---------------------------------------------------------------- noodle limb
 class Limb {
   constructor(m, r0, r1) {
@@ -88,11 +100,12 @@ class Limb {
     this.p = new Float32Array(c * 3); this.nr = new Float32Array(c * 3); const ix = [];
     for (let i = 0; i < this.n - 1; i++) for (let j = 0; j < this.k; j++) { const a = i * (this.k + 1) + j, b = a + this.k + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nr, 3)); g.setIndex(ix);
-    this.mesh = new THREE.Mesh(g, m); this.mesh.castShadow = true; this.mesh.frustumCulled = false; this.end = V();
+    this.mesh = new THREE.Mesh(g, m); this.mesh.castShadow = true; this.mesh.frustumCulled = false; this.end = V(); this.ctl = new Float32Array([0, 0, 0, r0, 0, 0, 0, r1, 0, 0, 0, 0]);
   }
   set(ax, ay, az, bx, by, bz, L, dx, dy, dz) {
     const d = Math.hypot(bx - ax, by - ay, bz - az); const o = Math.sqrt(Math.max(0, L * L - d * d)) * 0.62 + 0.02;
     const mx = (ax + bx) / 2 + dx * o, my = (ay + by) / 2 + dy * o, mz = (az + bz) / 2 + dz * o; const { p, nr, n, k } = this; let q = 0;
+    if (LITE) { const c = this.ctl; c[0] = ax; c[1] = ay; c[2] = az; c[4] = mx; c[5] = my; c[6] = mz; c[8] = bx; c[9] = by; c[10] = bz; this.end.set(bx - mx, by - my, bz - mz).normalize(); return; }
     let ux = 0, uy = 0, uz = 0;
     for (let i = 0; i < n; i++) {
       const t = i / (n - 1), s = 1 - t; const x = s * s * ax + 2 * s * t * mx + t * t * bx, y = s * s * ay + 2 * s * t * my + t * t * by, z = s * s * az + 2 * s * t * mz + t * t * bz;
@@ -161,9 +174,10 @@ export class Hero {
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt); // tilt = tumbling pivot
     this.pivot = 0.95; this.tilt.position.y = this.pivot; this.inner = new THREE.Group(); this.inner.position.y = -this.pivot; this.tilt.add(this.inner);
     this.body = new THREE.Group(); this.body.position.y = LEG; this.inner.add(this.body);
-    const geo = G('body' + id, () => sculpt(H.body, H.b, 0.05)); this.geo = geo;
+    const geo = G('body' + id, () => sculpt(H.body, H.b, LITE ? 0.056 : 0.05, true)); this.geo = geo;
     this.bodyMat = H.mat(); const bm = this.bodyMesh = new THREE.Mesh(geo, this.bodyMat); bm.castShadow = true; bm.receiveShadow = true; this.body.add(bm);
-    if (H.fur) for (let i = 1; i <= 11; i++) { const m = new THREE.Mesh(geo, furMat(i / 11, 0.17)); this.body.add(m); }
+    if (H.fur && LITE) { const g = G('fur' + id, () => sculpt(H.body, H.b, 0.055)), n = 7, m = new THREE.InstancedMesh(g, liteFur(0.17), n), M = new THREE.Matrix4(); for (let i = 0; i < n; i++) m.setMatrixAt(i, M); g.setAttribute('fh', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => (i + 1) / n), 1)); m.userData.fur = 1; m.frustumCulled = false; this.body.add(m); }
+    else if (H.fur) for (let i = 1; i <= 11; i++) { const m = new THREE.Mesh(geo, furMat(i / 11, 0.17)); this.body.add(m); }
     this.gear = new THREE.Group(); this.body.add(this.gear); H.gear(this.gear);
     this.dangles = []; this.gear.traverse(o => { if (o.userData.dangle) for (const d of o.userData.dangle) this.dangles.push({ o: d, rx: d.rotation.x, rz: d.rotation.z, x: 0, v: 0, x2: 0, v2: 0 }); });
     this.capeMesh = this.gear.userData.cape;
@@ -179,12 +193,12 @@ export class Hero {
       const w = new THREE.Mesh(G('eyew', () => new THREE.SphereGeometry(1, 28, 20)), white); w.scale.setScalar(f.eye); w.castShadow = false; e.add(w);
       const look = new THREE.Group(); const iris = new THREE.Mesh(G('iris', () => new THREE.SphereGeometry(1.015, 24, 8, 0, T, 0, 0.62).rotateX(Math.PI / 2)), dark); iris.scale.setScalar(f.eye);
       const h1 = new THREE.Mesh(G('hl', () => new THREE.SphereGeometry(1.04, 12, 6, 0, T, 0, 0.17).rotateX(Math.PI / 2)), spark); h1.scale.setScalar(f.eye); h1.rotation.set(-0.3, 0.26, 0); const h2 = new THREE.Mesh(G('hl2', () => new THREE.SphereGeometry(1.04, 10, 5, 0, T, 0, 0.09).rotateX(Math.PI / 2)), spark); h2.scale.setScalar(f.eye); h2.rotation.set(0.28, -0.22, 0);
-      look.add(iris, h1, h2); e.add(look);
+      if (!LITE) look.add(iris, h1, h2); e.add(look);
       const lg = new THREE.Group(); const l = new THREE.Mesh(G('lid', () => new THREE.SphereGeometry(1.1, 24, 12, 0, T, 0, Math.PI / 2)), lidM); l.scale.setScalar(f.eye); lg.add(l); e.add(lg);
       const l2 = new THREE.Mesh(G('lid2', () => new THREE.SphereGeometry(1.085, 24, 12, 0, T, Math.PI / 2, Math.PI / 2)), lidM); l2.scale.setScalar(f.eye); e.add(l2);
       const br = new THREE.Mesh(G('brow', () => sculpt((a, b, c, k) => k.add(S.cap(a, b - 0.02 * (1 - (a / 0.2) ** 2), c, -0.17, 0, 0, 0.17, 0, 0, 0.05, 0.05), 0, '#ffffff'), [-0.26, -0.1, -0.1, 0.26, 0.12, 0.1], 0.03)), browM); br.scale.set(f.eye / 0.21, f.eye / 0.21, 1); br.castShadow = false;
       const bz = frontZ(D, x, y + f.eye * 1.35) ?? z; const bg = new THREE.Group(); bg.position.set(x, y + f.eye * 1.42, Math.max(bz, z) + 0.05 + (H.fur ? 0.1 : 0)); bg.add(br); this.body.add(bg);
-      this.body.add(e); this.eyes.push({ s, e, look, iris, lid: lg, l2, br, bg, by: bg.position.y });
+      this.body.add(e); this.eyes.push({ s, e, w, look, iris, lid: lg, l2, br, bg, by: bg.position.y });
     }
     const mg = new THREE.PlaneGeometry(2, 2, 16, 12), mp = mg.attributes.position; const mh = f.mw * 0.86;
     for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) * f.mw, y = f.my + mp.getY(i) * mh; mp.setXYZ(i, x, y, (frontZ(D, x, y) ?? frontZ(D, x * 0.8, y) ?? 0.2) + 0.014 + (H.fur ? 0.045 : 0)); }
@@ -196,6 +210,7 @@ export class Hero {
     this.feet = [0, 1].map(() => { const m = new THREE.Mesh(shoe(), sm); m.castShadow = true; m.scale.setScalar(1.08); return m; });
     for (const o of [...this.arms, ...this.legs]) this.inner.add(o.mesh); this.inner.add(...this.hands, ...this.feet);
     if (shadowBlob) { this.blob = new THREE.Mesh(G('blobg', () => new THREE.PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: G('blobt', () => canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(10,0,40,.62)'); r.addColorStop(.5, 'rgba(10,0,40,.3)'); r.addColorStop(1, 'rgba(10,0,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); })), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); this.blob.position.y = 0.02; this.root.add(this.blob); }
+    if (LITE) this.skin = new HeroSkin(this, Object.keys(GLOVES).map(glove), G('low' + id, () => sculpt(H.body, H.b, 0.08)));
     // state
     this.pose = 'idle'; this.poseT = 0; this.a = {}; this.speed = 0; this.runPhase = Math.random() * 6; this.face = { ...FACES.neutral }; this.faceName = 'neutral'; this.ft = 0;
     this.s = { x: new Float32Array(20), v: new Float32Array(20) }; this.s.x[1] = this.s.x[5] = 1; this.stiff = 190; this.damp = 17;
@@ -238,7 +253,7 @@ export class Hero {
     let lx = this.sac[0], ly = this.sac[1]; if (this.lookAt) { this.body.worldToLocal(X.copy(this.lookAt)); X.y -= H.face.y; X.normalize(); lx = clamp(Math.atan2(X.x, Math.max(.15, X.z)), -.62, .62); ly = clamp(X.y, -.5, .5); }
     this.lx = lerp(this.lx || 0, lx, 1 - Math.exp(-dt * 16)); this.ly = lerp(this.ly || 0, ly, 1 - Math.exp(-dt * 16)); this.spinA = (this.spinA || 0) + dt * 14 * f.spin;
     const open = clamp(f.eo * (F.eo > 1.1 ? 1 : bl) * (H.face.lid ? 1 - H.face.lid * (f.eo < 1.05 ? 1 : 0) : 1), 0, 1.35);
-    for (const e of this.eyes) { e.look.rotation.set(-this.ly + sin(this.spinA) * .35 * f.spin, this.lx + cos(this.spinA) * .35 * f.spin, 0); e.iris.scale.setScalar(H.face.eye); e.look.scale.set(1, 1, 1); const pu = .72 + .28 * f.pu; const pz = Math.sqrt(1 - (.581 * Math.min(pu, 1)) ** 2) / .814 * 1.01; e.look.children.forEach((c, i) => c.scale.set(H.face.eye * (i ? 1 : pu), H.face.eye * (i ? 1 : pu), H.face.eye * pz));
+    for (const e of this.eyes) { e.look.rotation.set(-this.ly + sin(this.spinA) * .35 * f.spin, this.lx + cos(this.spinA) * .35 * f.spin, 0); e.iris.scale.setScalar(H.face.eye); e.look.scale.set(1, 1, 1); const pu = .72 + .28 * f.pu; const pz = Math.sqrt(1 - (.581 * Math.min(pu, 1)) ** 2) / .814 * 1.01; if (LITE) e.pu = pu; else e.look.children.forEach((c, i) => c.scale.set(H.face.eye * (i ? 1 : pu), H.face.eye * (i ? 1 : pu), H.face.eye * pz));
       const cl = 1 - Math.min(open, 1); e.lid.rotation.set(lerp(-.62, 1.5, cl ** 1.6), 0, 0); e.lid.rotation.order = 'ZXY'; e.lid.rotation.z = -e.s * f.lt * .75; e.l2.rotation.x = lerp(.75, .02, clamp(cl * cl * 1.2)) - (f.sm > .7 && f.op > .3 ? .22 : 0); e.e.scale.set(1 + (Math.max(open, 1) - 1) * .5, 1.12 + (Math.max(open, 1) - 1) * .8, .62);
       e.bg.position.y = e.by + f.by + (e.s > 0 ? f.brow1 * .5 : 0); e.br.rotation.z = e.s * f.br * .8 + (e.s > 0 ? f.brow1 * .5 : 0); }
     let op = f.op; if (this.talkT > 0) { this.talkT -= dt; op = Math.max(op * .4, .15 + .75 * abs(sin(this.poseT * 17) * sin(this.poseT * 7.3 + 1))); } const u = this.mouthM.uniforms; u.sm.value = f.sm; u.op.value = op; u.mw.value = f.mw; u.wob.value = f.wob; u.tg.value = Math.max(f.tg, this.talkT > 0 ? .7 : 0); u.skew.value = f.skew; u.grit.value = f.grit;

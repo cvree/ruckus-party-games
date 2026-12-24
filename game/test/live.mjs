@@ -1,0 +1,14 @@
+// Plays the live site: SITE=https://... node live.mjs <chromium|webkit>. Real relays, real peer-to-peer.
+import playwright from 'playwright'; import fs from 'node:fs';
+const engine = process.argv[2] || 'chromium', SITE = process.env.SITE; fs.mkdirSync('out', { recursive: true });
+const b = await playwright[engine].launch(engine === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {}); let bad = 0; const t0 = Date.now(), say = m => console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
+const UA = playwright.devices['iPhone 15'].userAgent;
+const dev = async n => { const c = await b.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: UA }); const p = await c.newPage(); p.on('pageerror', e => { bad++; say(`ERROR ${n} ${e.stack || e}`.slice(0, 600)); }); p.on('console', m => { if (['error', 'warning'].includes(m.type())) say(`${m.type()} ${n} ${m.text().slice(0, 400)}`); }); return p; };
+const shot = (p, n) => p.screenshot({ path: `out/${engine}-${n}.jpg`, type: 'jpeg', quality: 80, timeout: 60000 }).catch(e => say('no picture ' + n + ' ' + e.message.slice(0, 100)));
+try {
+  const H = await dev('console'); await H.goto(SITE); await H.tap('#be-tv'); await shot(H, '1-steps'); await H.tap('#on-tv'); await H.setViewportSize({ width: 844, height: 390 });
+  await H.waitForFunction(() => window.S && !document.querySelector('#load') && S.net, null, { timeout: 180000 }); say('console ready'); await H.waitForFunction(() => S.net.up, null, { timeout: 30000 }).catch(() => say('no introduction service reachable')); say('online ' + await H.evaluate(() => S.net.up)); await shot(H, '2-title'); const url = await H.evaluate(() => S.net.join()); say(url);
+  for (const n of ['Ana', 'Bo']) { const p = await dev(n), t = Date.now(); await p.goto(url); await p.waitForSelector('#jump', { timeout: 60000 }); say(`${n} found the party ${Date.now() - t} ms after opening the link`); await p.fill('#nm', n); await p.tap('.grid button:not([disabled]):nth-child(' + (n === 'Ana' ? 3 : 5) + ')'); await p.tap('#jump'); await H.waitForFunction(n => S.players.some(p => p.name === n && p.tok), n, { timeout: 30000 }); say(n + ' is in'); await shot(p, '3-' + n); }
+  await shot(H, '4-lobby'); await H.evaluate(() => S.go('cushion')); await H.waitForTimeout(25000); await shot(H, '5-game'); say('drew ' + await H.evaluate(() => new Promise(r => { let n = 0; const f = () => { n++; requestAnimationFrame(f); }; f(); setTimeout(() => r(n), 4000); })) + ' frames in 4 s (this machine is not a phone)'); say('phase ' + await H.evaluate(() => S.phase + ' ' + S.players.map(p => p.name)));
+} catch (e) { bad++; say('FAILED ' + (e.stack || e)); }
+await b.close(); say(bad ? 'NOT OK' : 'ALL OK'); process.exit(bad ? 1 : 0);
