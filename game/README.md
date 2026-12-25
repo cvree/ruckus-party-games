@@ -26,7 +26,7 @@ Only names, characters and button presses travel. They are encrypted with a key 
 
 Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm start` in this folder, then open http://localhost:4321 in Chrome or Edge. This also works without internet, because the laptop passes the messages itself. If phones cannot connect, allow Node.js through the laptop's firewall. `PORT` changes the port and `PUBLIC_URL` the address in the code.
 
-## The fourteen games
+## The nine games
 
 "Pick a game" shows them all, what the room can play right now, and exactly what is missing when it cannot.
 
@@ -35,21 +35,16 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Finders Keepers | Joystick, nothing else | Grab loot and carry it home on your head. The best things are farthest out, more loot makes you slower, and the vacuum comes four times. | WASD or mouse |
 | Trust Issues | Sealed cards, held down to lock | Everyone grabs a prize in secret. Same pick as somebody else and nobody gets it. Three rounds, the last one doubles. | click |
 | Don't Flinch | Hold the button, then let go | Everybody holds on while a theatre lies to them. Go too soon or go last and your own button punches you. Out? Heckle. Last one standing wins. | hold and let go of space |
-| Panic Room | Tap a lane, hold DUCK | Ten disasters, three lanes, one of them upside down. Out? Throw bananas from the catwalk. | A D, space |
 | Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
 | Unqualified Champions | Draw with six inks | One prompt, 35 seconds, best drawing wins. The couch votes. With one or two people a small AI judge picks the most accurate. | mouse |
 | Property Damage | Joystick and JUMP | Every tile you touch falls a moment later. Keep moving, five storeys down. Out? Aim and drop pianos. | WASD, space |
-| Don't Drop Gerald | Tilt it like a tray | Roll your own meatball into as many bells as you can. | mouse or WASD |
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
-| One Pie Each | Point it at the TV and tap THROW, or lean to dodge | Two people dodge, everyone else throws. | aim and click, or A D S |
-| Lights Out | Point it like a torch | Hold your light on a moth to catch it. Gold ones are worth three. | mouse |
-| Top Heavy | Lean it left and right | Balance a growing pile on your head. Last one upright wins. | A D or mouse |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
 "Play now" picks a varied night from the list, with the scores between games and a finale. After any game you can ask for a rematch.
 
-**Scoring.** First to last is worth 10, 8, 6, 5, 4, 3, 2, 1, and The Last Cushion is worth double. In One Pie Each a hit is worth 3, and the dodgers get 8 and 4. Public Enemy pays the villain for hearts taken and the runners for time survived. There is no betting and no predicting. The couch votes only where the vote is the game (Fetch!, Unqualified Champions), and nobody can vote for themselves.
+**Scoring.** First to last is worth 10, 8, 6, 5, 4, 3, 2, 1, and The Last Cushion is worth double. Public Enemy pays the villain for hearts taken and the runners for time survived. There is no betting and no predicting. The couch votes only where the vote is the game (Fetch!, Unqualified Champions), and nobody can vote for themselves.
 
 **What leaves a phone.** Fetch! looks at a small patch in the middle of the camera picture on the phone itself and sends three rounded numbers, a color. Drawings travel as lines, not pictures.
 
@@ -59,13 +54,13 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 
 ## Room Cam
 
-Press Room Cam on the title screen and allow the camera. In One Pie Each you dodge with your body. Two people in view control both dodgers. Frames are read inside the page, turned into joints and thrown away. Nothing is recorded or sent. MediaPipe's own usage logger is switched off in the bundled copy.
+Press Room Cam on the title screen and allow the camera. One person then plays with their body: lean, duck, and raise a hand to press the button. It was built around One Pie Each, which has been cut, so it now does most in Public Enemy, where the villain can play this way. Frames are read inside the page, turned into joints and thrown away. Nothing is recorded or sent. MediaPipe's own usage logger is switched off in the bundled copy.
 
 A spare phone can do it too: join, tap "Use this phone as the Room Cam" and stand it under the TV. It turns what it sees into joints itself and sends only those. Whoever gave up their phone keeps their seat and borrows a friend's when there is something secret to choose.
 
 ## What has and has not been tested
 
-Tested: whole parties with robots, simulated phones that send real tilt readings, joining with no server, reload, late joining, a sleeping phone, and Room Cam with a prepared video clip. All fourteen games were played to the end with two and with three simulated people and no robots, and whole parties by one person with robots. Simulated phones dropped out, came back, moved to another phone, stepped out and joined late in the middle of a party, everybody dropped at once, and the TV phone reloaded. `.github/workflows/live-check.yml` plays the live site in Chrome's and Safari's engines after each release.
+Tested: whole parties with robots, simulated phones that send real tilt readings, joining with no server, reload, late joining, a sleeping phone, and Room Cam with a prepared video clip. The nine games were played to the end with two and with three simulated people and no robots, and whole parties by one person with robots. Simulated phones dropped out, came back, moved to another phone, stepped out and joined late in the middle of a party, everybody dropped at once, and the TV phone reloaded. `.github/workflows/live-check.yml` plays the live site in Chrome's and Safari's engines after each release.
 Not tested: a phone as the Room Cam with a real person in view, the motion sensors of a real phone, a real Roku or AirPlay, delay between phone and TV, frame rate on real graphics hardware, or real people.
 
 ## Third-party code

@@ -13,10 +13,10 @@ const SONGS = {
   duel: { bpm: 132, sw: 0, ch: ['A1 A3 C4 E4', 'A1 A3 C4 E4', 'D2 A3 D4 F4', 'E2 G#3 B3 E4', 'F2 A3 C4 F4', 'D2 A3 D4 F4', 'E2 G#3 B3 E4', 'A1 A3 C4 E4'], mel: ['0:A5:3 4:E5:1 6:C5:1 8:A4:3 12:B4:1 14:C5:1', '0:E5:3 6:D5:1 8:C5:2 12:A4:2', '0:D5:3 4:F5:1 6:A5:1 8:D6:3 12:C6:2', '0:B5:3 6:G#5:1 8:E5:4', '0:C6:3 4:A5:1 6:F5:1 8:C5:3', '0:D5:2 4:E5:2 8:F5:2 12:A5:2', '0:G#5:3 6:B5:1 8:E6:4', '0:A5:3 8:A5:1 10:A5:1 12:A5:2'], style: 'march' },
   galop: { bpm: 158, sw: 0, ch: ['C2 G3 C4 E4', 'C2 G3 C4 E4', 'G1 G3 B3 F4', 'C2 G3 C4 E4', 'F2 A3 C4 F4', 'C2 G3 C4 E4', 'D2 A3 C4 F#4', 'G1 G3 B3 F4'], mel: ['0:G5:1 2:E5:1 4:G5:1 6:E5:1 8:C6:2 12:G5:2', '0:A5:1 2:G5:1 4:F5:1 6:E5:1 8:D5:1 10:E5:1 12:C5:2', '0:D5:1 2:F5:1 4:B5:1 6:A5:1 8:G5:2 12:F5:2', '0:E5:1 2:G5:1 4:C6:1 6:B5:1 8:C6:3', '0:A5:1 2:C6:1 4:F6:2 8:E6:1 10:D6:1 12:C6:2', '0:G5:1 2:C6:1 4:E6:2 8:D6:1 10:C6:1 12:G5:2', '0:F#5:1 2:A5:1 4:D6:2 8:C6:1 10:B5:1 12:A5:2', '0:G5:1 2:A5:1 4:B5:1 6:C6:1 8:D6:1 10:E6:1 12:F6:2'], style: 'galop' },
 };
-// The same moment means something else in another game: Panic Room's bell is an alarm, Don't Flinch's drum is a heartbeat.
+// The same moment means something else in another game: Property Damage's bell is an alarm, Don't Flinch's drum is a heartbeat.
 const SCENES = {
-  panic: { bell: 'alarm', tick: 'fuse', lock: 'dark' }, finders: { roar: 'alarm', slam: 'blast' }, damage: { roar: 'blast', bell: 'alarm', thud: 'tile' }, enemy: { bell: 'charge', gasp: 'alarm' },
-  trust: { drum: 'tension', bell: 'alarm', tick: 'charge', crash: 'blast' }, flinch: { drum: 'heart', fling: 'spray', hit: 'reveal' }, torch: { lock: 'dark' }, fetch: { lock: 'photo', drum: 'tension' }, champs: { drum: 'tension', zip: 'photo' }, pie: { gasp: 'near' },
+  finders: { roar: 'alarm', slam: 'blast' }, damage: { roar: 'blast', bell: 'alarm', thud: 'tile' }, enemy: { bell: 'charge', gasp: 'alarm' },
+  trust: { drum: 'tension', bell: 'alarm', tick: 'charge', crash: 'blast' }, flinch: { drum: 'heart', fling: 'spray', hit: 'reveal' }, fetch: { lock: 'photo', drum: 'tension' }, champs: { drum: 'tension', zip: 'photo' },
 };
 // Evens out sounds that measured much quieter than the rest.
 const LIFT = { pop: 2.6, click: 2.6, tick: 1.9, fuse: 1.7, clink: 1.7, boing: 1.9, laugh: 2.4, cough: 3, creak: 3, aww: 1.5, gasp: 1.4, cheer: 1.4 };
