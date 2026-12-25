@@ -57,7 +57,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 
 **Motion.** Tilting is for the simple games, where it is the only thing to do. Games that also need a button use a joystick under the left thumb and a button under the right. An iPhone asks once for permission to read how it is being moved. Saying no is fine: every game also works by dragging a thumb, and "Joystick instead" switches at any time. "Re-centre" makes the way you hold the phone now the new middle. Nothing asks you to swing or shake the phone.
 
-**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Both are measured against doing nothing, so an untouched face is always 0 and a perfect one is 100. The face is always somebody who is in the game. The sums are in `public/js/core/warp.js`.
+**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Both are measured against doing nothing, so an untouched face is always 0 and a perfect one is 100. The face can be any of the eight characters, playing or not, but never the same one twice running. The sums are in `public/js/core/warp.js`.
 
 ## Room Cam
 

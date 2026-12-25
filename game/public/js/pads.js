@@ -67,7 +67,7 @@ R.s_guess = function (s, r) {
 /** The pictures in img/face-*.webp show this much of the character, in the units they are modelled in: from x -1.3 to 1.3 and from y -0.3 to 2.3. */
 const SEEN = 2.6, LOW = -.3, MESH = 13;
 R.s_face = function (s, r) {
-  if (this.fv?.x !== s.x) this.fv = { x: s.x, u: new Float32Array(16) }; const F = this.fv, P = plan(s.who), c = el('canvas', 'paper face'), g = c.getContext('2d'), pic = new Image(), W = 600, half = 1.2, k = W / 2 / half, X = x => W / 2 + x * k, Y = y => W / 2 - (y - P.mid) * k, me = this.live = {}; let id = null, on = -1, from = null, sent = 0, late = 0, due = 0; c.width = c.height = W;
+  if (this.fv?.x !== s.x) this.fv = { x: s.x, u: new Float32Array(16) }; const F = this.fv, P = plan(s.f), c = el('canvas', 'paper face'), g = c.getContext('2d'), pic = new Image(), W = 600, half = 1.2, k = W / 2 / half, X = x => W / 2 + x * k, Y = y => W / 2 - (y - P.mid) * k, me = this.live = {}; let id = null, on = -1, from = null, sent = 0, late = 0, due = 0; c.width = c.height = W;
   heads({ q: 'Drag the points to match the photo' }, r);
   const paint = () => { // the picture, cut into triangles and laid over the stretched skin
     due = 0; if (this.live !== me) return; g.clearRect(0, 0, W, W); const C = solve(P, F.u), d = [0, 0], at = []; for (let j = 0; j <= MESH; j++) for (let i = 0; i <= MESH; i++) { const x = (i / MESH - .5) * SEEN, y = LOW + (1 - j / MESH) * SEEN; bend(P, C, x, y, d); at.push([X(x + d[0]), Y(y + d[1])]); }
