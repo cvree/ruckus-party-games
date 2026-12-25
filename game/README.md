@@ -39,19 +39,20 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Don't Flinch | Hold the button, then let go | Everybody holds on while a theatre lies to them. Go too soon or go last and your own button punches you. Out? Heckle. Last one standing wins. | hold and let go of space |
 | Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
-| Unqualified Champions | Draw with six inks | One prompt, 35 seconds, best drawing wins. The couch votes. With one or two people a small AI judge picks the most accurate. | mouse |
+| Unqualified Champions | Draw, or type what it is | One person draws, everyone else guesses. A faster guess is worth more, and the artist earns from every right answer. | mouse, letters |
 | Property Damage | Joystick and SMASH | Smash the floor out from under each other. One fall and you are out. Last one standing wins the floor, best of three. Fell? Drop pianos through theirs. | WASD, space |
-| Don't Drop Gerald | Tilt it like a tray | Roll your own meatball into as many bells as you can. | mouse or WASD |
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
 "Clock in" picks a varied night from the list, with the scores between games and a finale. After any game you can ask for a rematch.
 
-**Scoring.** First to last is worth 10, 8, 6, 5, 4, 3, 2, 1, and The Last Cushion is worth double. Public Enemy pays the villain for hearts taken and the runners for time survived. There is no betting and no predicting. The couch votes only where the vote is the game (Fetch!, Unqualified Champions), and nobody can vote for themselves.
+**Scoring.** First to last is worth 10, 8, 6, 5, 4, 3, 2, 1, and The Last Cushion is worth double. Public Enemy pays the villain for hearts taken and the runners for time survived. There is no betting and no predicting. The couch votes only where the vote is the game (Fetch!), and nobody can vote for themselves. Unqualified Champions keeps its own score while it runs: a right guess is worth 500 straight away and slides to 100 at the bell, the artist gets half of what the room earned on average, and the final order pays the usual 10, 8, 6.
 
 **What leaves a phone.** Fetch! looks at a small patch in the middle of the camera picture on the phone itself and sends three rounded numbers, a color. Drawings travel as lines, not pictures.
 
-**The judge.** Unqualified Champions has an AI judge for small groups and for ties. It is a small image classifier that runs inside the page on the phone that shows the game. There is no key, no server and no cost, and a drawing is never sent anywhere to be judged. It knows 141 things and compares each drawing with the prompt. On drawings from its own dataset that it had not seen, its first guess was right 74% of the time. It has not been tried on real players' drawings yet.
+**Drawing and guessing.** The artist picks one of three words: a safe one, a rude one and a gory one (no gory one when the gore is switched off). The words are in `public/js/core/words.js`. Two or three people draw twice each, bigger groups once. Whoever plays on the TV phone picks their word on a borrowed phone, and sees dots instead of letters when they type, because the whole room can see that screen.
+
+**The judge.** Unqualified Champions has an AI that looks at the drawing and shouts wrong guesses. When somebody plays alone it also decides when the robots get it, for the words it knows; for the others they get lucky after a while. It is a small image classifier that runs inside the page on the phone that shows the game. There is no key, no server and no cost, and a drawing is never sent anywhere to be judged. It knows 141 things and compares each drawing with the word. On drawings from its own dataset that it had not seen, its first guess was right 74% of the time. It has not been tried on real players' drawings yet.
 
 **Motion.** Tilting is for the simple games, where it is the only thing to do. Games that also need a button use a joystick under the left thumb and a button under the right. An iPhone asks once for permission to read how it is being moved. Saying no is fine: every game also works by dragging a thumb, and "Joystick instead" switches at any time. "Re-centre" makes the way you hold the phone now the new middle. Nothing asks you to swing or shake the phone.
 

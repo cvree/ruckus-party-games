@@ -32,7 +32,7 @@ const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
 export class Show {
   constructor() {
-    this.players = []; this.bench = []; this.timers = []; this.waits = []; this.game = null; this.phase = 'boot'; this.gain = new Map(); this.keys = {}; this.mouse = { x: 0, y: 0, down: false, on: false }; this.now = 0; this.netT = 0; this.deaths = 0; try { this.gore = localStorage.ruckusGore !== 'off'; } catch { this.gore = true; }
+    this.players = []; this.bench = []; this.timers = []; this.waits = []; this.game = null; this.phase = 'boot'; this.gain = new Map(); this.keys = {}; this.mouse = { x: 0, y: 0, down: false, on: false }; this.now = 0; this.netT = 0; this.deaths = 0; this.used = new Set(); try { this.gore = localStorage.ruckusGore !== 'off'; } catch { this.gore = true; }
   }
   async init(progress = () => {}) {
     const step = async k => { progress(k); await new Promise(r => setTimeout(r)); };
