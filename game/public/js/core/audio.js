@@ -15,10 +15,10 @@ const SONGS = {
   duel: { bpm: 118, sw: 0, roots: ['E1', 'E1', 'G1', 'F1', 'E1', 'E1', 'A#1', 'B1'], bass: ['0.00.00.0.00.03.', '0.00.00.0.06.51.'], kick: 'x...x...x...x...', clap: '....x.......x..o', metal: '..o..o..x..o..o.', mel: ['0:E4:3 6:F4:3 12:E4:3', '', '0:G4:3 6:A#4:3 12:G4:3', '0:F4:12', '0:E4:3 6:F4:3 12:B4:3', '', '0:A#4:6 8:E5:6', '0:D#5:12'], drone: .6 },
   galop: { bpm: 138, sw: 0, roots: ['D1', 'D1', 'D1', 'D#1', 'D1', 'D1', 'G#1', 'A1'], bass: ['0.000.000.000.30', '0.000.000.060.51'], kick: 'x...x...x...x.x.', clap: '....x.......x...', metal: 'o.x.o.o.o.x.o.oo', mel: ['0:D5:1 3:D5:1 6:F5:2 10:D5:1', '0:D5:1 3:D5:1 6:G#5:4', '0:D5:1 3:D5:1 6:F5:2 10:D5:1', '0:D#5:8', '0:D5:1 3:D5:1 6:A5:2 10:F5:1', '0:G#5:2 4:F5:2 8:D5:4', '0:G#4:1 3:G#4:1 6:B4:4', '0:A4:2 4:C#5:2 8:E5:6'], drone: .4 },
 };
-// The same moment means something else in another game: Panic Room's bell is an alarm, Don't Flinch's drum is a heartbeat.
+// The same moment means something else in another game: Property Damage's bell is an alarm, Don't Flinch's drum is a heartbeat.
 const SCENES = {
   finders: { roar: 'alarm', slam: 'press' }, damage: { roar: 'blast', bell: 'alarm', thud: 'tile' }, enemy: { bell: 'charge', gasp: 'alarm' },
-  trust: { drum: 'tension', bell: 'alarm', tick: 'charge', crash: 'blast' }, flinch: { drum: 'heart', fling: 'spray', hit: 'reveal' }, torch: { lock: 'dark' }, fetch: { lock: 'photo', drum: 'tension' }, champs: { drum: 'tension', zip: 'photo' }, pie: { gasp: 'near' },
+  trust: { drum: 'tension', bell: 'alarm', tick: 'charge', crash: 'blast' }, flinch: { drum: 'heart', fling: 'spray', hit: 'reveal' }, fetch: { lock: 'photo', drum: 'tension' }, champs: { drum: 'tension', zip: 'photo' },
 };
 // Evens out sounds that measured much quieter than the rest.
 const LIFT = { pop: 2.6, click: 2.6, tick: 1.9, fuse: 1.7, clink: 1.7, boing: 1.9, laugh: 2.4, cough: 3, creak: 3, aww: 1.5, gasp: 1.4, cheer: 1.4 };
