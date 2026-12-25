@@ -2,11 +2,14 @@
 // can go from unreasonable smugness to pure betrayal in a fifth of a second.
 import * as THREE from 'three';
 import { sculpt, S, frontZ, clamp, lerp, smooth } from './sdf.js';
-import { mat, shared, canvasTex } from './materials.js';
+import { mat as dirty, shared, canvasTex } from './materials.js';
+import { POSES as FPS } from './grunge.js';
 import { HEROES } from './heroes.js';
+import { merge, at } from './geo.js';
 import { LITE } from './device.js';
 import { HeroSkin } from './lite.js';
 
+const mat = o => dirty({ mute: .22, tx: 13, ...o });
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const LEG = 0.46, once = {}; const G = (k, f) => once[k] || (once[k] = f());
 
@@ -34,6 +37,8 @@ const shoe = () => G('shoe', () => sculpt((x, y, z, c) => {
 }, [-0.25, -0.06, -0.3, 0.25, 0.4, 0.48], LITE ? 0.037 : 0.034, true));
 
 // ---------------------------------------------------------------- faces
+/** Nobody here has slept. */
+const bloodshot = g => { g.fillStyle = '#d8cb9c'; g.fillRect(0, 0, 64, 32); g.strokeStyle = '#a03426'; g.lineWidth = 1; for (let i = 0; i < 26; i++) { let x = i * 37 % 64, y = i * 23 % 32; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 3; k++) g.lineTo(x += (i * 7 + k * 5) % 7 - 3, y += (i * 5 + k * 3) % 5 - 2); g.stroke(); } };
 // eo: eye open, lt: lid tilt (+ angry, - sad), by/br: brow height/rotation,
 // sm: smile, op: mouth open, mw: mouth width, wob: wobble, pu: pupil size, tg: tongue
 export const FACES = {
@@ -66,11 +71,11 @@ const mouthMat = () => new THREE.ShaderMaterial({
     float t=.085*(1.-.35*ax); float d=max(u.y-up, lo-u.y); float side=(ax-1.)*w;
     d=max(d,side); float outer=ax<1.? d : length(vec2(side,u.y-(mid)));
     float e=fwidth(outer)+.004; float a=1.-smoothstep(t-e,t+e,outer); if(a<.01) discard;
-    float in_=1.-smoothstep(-e,e,d); vec3 lip=vec3(.10,.03,.07); vec3 c=lip;
-    vec3 inside=vec3(.30,.03,.09); float ty=lo+op*.5*tg; float tong=1.-smoothstep(-e,e,length(vec2(u.x*.9,(u.y-lo+.02)*1.05))-.42*tg*min(op,1.));
-    inside=mix(inside,vec3(1.,.33,.42),tong); float th=mix(.2*min(op*1.6,1.),.9,grit); float teeth=1.-smoothstep(-e,e,up-th-u.y); 
+    float in_=1.-smoothstep(-e,e,d); vec3 lip=vec3(.035,.012,.01); vec3 c=lip;
+    vec3 inside=vec3(.10,.008,.008); float ty=lo+op*.5*tg; float tong=1.-smoothstep(-e,e,length(vec2(u.x*.9,(u.y-lo+.02)*1.05))-.42*tg*min(op,1.));
+    inside=mix(inside,vec3(.5,.10,.10),tong); float th=mix(.2*min(op*1.6,1.),.9,grit); float teeth=1.-smoothstep(-e,e,up-th-u.y); 
     if(grit>.5){ float g=abs(fract(u.x*4.5)-.5); teeth*=smoothstep(.03,.07,g)*.25+.75; teeth*= .82+.18*smoothstep(.01,.03,abs(u.y-mix(lo,up,.5))); }
-    inside=mix(inside,vec3(1.,.98,.93),teeth*step(.12,op)); c=mix(lip,inside,in_*step(.03,op));
+    float gap=step(.09,abs(fract(u.x*3.6+.2)-.5)); inside=mix(inside,mix(vec3(.55,.42,.16),vec3(.74,.64,.36),step(.3,fract(u.x*1.9))),teeth*gap*step(.12,op)); c=mix(lip,inside,in_*step(.03,op));
     gl_FragColor=vec4(c*lit,a); }`,
 });
 
@@ -78,7 +83,7 @@ function furMat(h, len) {
   const M = mat({ vertexColors: true, roughness: 1, rim: 0.7 }); const base = M.onBeforeCompile;
   M.onBeforeCompile = s => { base(s); s.uniforms.uTime = shared.uTime;
     s.vertexShader = s.vertexShader.replace('#include <begin_vertex>\nvP=position;', `float fk=position.z<0.?1.:clamp((length((position.xy-vec2(0.,.74))*vec2(1.,1.05))-.36)*4.5,.22,1.); vec3 transformed=position+normal*${(h * len).toFixed(4)}*fk+vec3(sin(position.y*5.+position.x*3.)*.35,-1.,0.)*${(h * h * len * 0.55).toFixed(4)}*fk; vP=position;`);
-    s.fragmentShader = s.fragmentShader.replace('float ph=0.; diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);', `float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<${(0.18 + h * 0.62).toFixed(3)}) discard; diffuseColor.rgb*=${(0.62 + 0.5 * h).toFixed(3)};`);
+    s.fragmentShader = s.fragmentShader.replace('float ph=0.;', `float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<${(0.18 + h * 0.62).toFixed(3)}) discard; diffuseColor.rgb*=${(0.62 + 0.5 * h).toFixed(3)};`);
   };
   M.customProgramCacheKey = () => 'fur' + h; return M;
 }
@@ -88,7 +93,7 @@ function liteFur(len) {
   const M = mat({ vertexColors: true, roughness: 1, rim: 0.7 }); const base = M.onBeforeCompile;
   M.onBeforeCompile = s => { base(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fh; varying float vH;').replace('#include <begin_vertex>\nvP=position;', `float fk=position.z<0.?1.:clamp((length((position.xy-vec2(0.,.74))*vec2(1.,1.05))-.36)*4.5,.22,1.); vec3 transformed=position+normal*fh*${len.toFixed(3)}*fk+vec3(sin(position.y*5.+position.x*3.)*.35,-1.,0.)*fh*fh*${(len * 0.55).toFixed(4)}*fk; vP=position; vH=fh;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('float ph=0.; diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);', 'float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<.18+vH*.62) discard; diffuseColor.rgb*=.62+.5*vH;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('float ph=0.;', 'float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<.18+vH*.62) discard; diffuseColor.rgb*=.62+.5*vH;');
   };
   M.customProgramCacheKey = () => 'fur'; return M;
 }
@@ -96,7 +101,7 @@ function liteFur(len) {
 // ---------------------------------------------------------------- noodle limb
 class Limb {
   constructor(m, r0, r1) {
-    this.n = 9; this.k = 9; this.r0 = r0; this.r1 = r1; const g = this.g = new THREE.BufferGeometry(); const c = this.n * (this.k + 1);
+    this.n = 6; this.k = 5; this.r0 = r0; this.r1 = r1; const g = this.g = new THREE.BufferGeometry(); const c = this.n * (this.k + 1);
     this.p = new Float32Array(c * 3); this.nr = new Float32Array(c * 3); const ix = [];
     for (let i = 0; i < this.n - 1; i++) for (let j = 0; j < this.k; j++) { const a = i * (this.k + 1) + j, b = a + this.k + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nr, 3)); g.setIndex(ix);
@@ -184,8 +189,8 @@ export class Hero {
     // face
     const f = H.face, D = geo.userData.sdf, lid = new THREE.Color((id === 'tuppence' ? '#e59a18' : id === 'queenie' ? '#e9d3a6' : id === 'doublea' ? '#d96f10' : id === 'val' ? '#4a4075' : H.color));
     this.eyes = [];
-    const white = G('mwhite', () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.12, clearcoat: 1, emissive: '#b9c6ff', emissiveIntensity: 0.12 }));
-    const dark = G('mdark', () => new THREE.MeshPhysicalMaterial({ color: '#0d0714', roughness: 0.08, clearcoat: 1 })), spark = G('mspark', () => new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+    const white = G('mwhite', () => new THREE.MeshStandardMaterial({ map: canvasTex(64, 32, bloodshot), roughness: .35, emissive: '#8a7a40', emissiveIntensity: .1 }));
+    const dark = G('mdark', () => new THREE.MeshStandardMaterial({ color: '#0a0705', roughness: .3 })), spark = G('mspark', () => new THREE.MeshBasicMaterial({ color: '#ffffff' }));
     const lidM = mat({ color: lid, roughness: 0.7, rim: 0.4 }), browM = mat({ color: id === 'val' ? '#ffffff' : id === 'doublea' ? '#1a1d2b' : lid.clone().multiplyScalar(0.33), roughness: 0.8 });
     this.lidM = lidM;
     for (const s of [-1, 1]) {
@@ -204,7 +209,7 @@ export class Hero {
     for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) * f.mw, y = f.my + mp.getY(i) * mh; mp.setXYZ(i, x, y, (frontZ(D, x, y) ?? frontZ(D, x * 0.8, y) ?? 0.2) + 0.014 + (H.fur ? 0.045 : 0)); }
     this.mouthM = mouthMat(); this.mouth = new THREE.Mesh(mg, this.mouthM); this.mouth.renderOrder = 2; this.body.add(this.mouth);
     // limbs
-    const lm = mat({ color: H.limb, roughness: 0.75, rim: 0.7 }); const gm = this.gloveM = mat({ color: H.glove, vertexColors: true, roughness: 0.6, rim: 0.8 }), sm = mat({ color: H.shoe, vertexColors: true, pat: 'sole', c2: '#fbf6ff', roughness: 0.42, clearcoat: 0.5, rim: 0.7 });
+    const lm = mat({ color: H.limb, roughness: 0.75, rim: 0.7 }); const gm = this.gloveM = mat({ color: H.glove, vertexColors: true, roughness: 0.6, rim: 0.8 }), sm = this.shoeM = mat({ color: H.shoe, vertexColors: true, pat: 'sole', c2: '#fbf6ff', roughness: 0.42, clearcoat: 0.5, rim: 0.7 });
     this.arms = [new Limb(lm, 0.105, 0.075), new Limb(lm, 0.105, 0.075)]; this.legs = [new Limb(lm, 0.12, 0.095), new Limb(lm, 0.12, 0.095)];
     this.hands = [0, 1].map(i => { const g = new THREE.Group(); const m = new THREE.Mesh(glove('open'), gm); m.castShadow = true; m.scale.set(i ? -1.12 : 1.12, 1.12, 1.12); if (i) m.scale.x = -1.12; g.add(m); g.userData.m = m; return g; });
     this.feet = [0, 1].map(() => { const m = new THREE.Mesh(shoe(), sm); m.castShadow = true; m.scale.setScalar(1.08); return m; });
@@ -215,15 +220,19 @@ export class Hero {
     this.pose = 'idle'; this.poseT = 0; this.a = {}; this.speed = 0; this.runPhase = Math.random() * 6; this.face = { ...FACES.neutral }; this.faceName = 'neutral'; this.ft = 0;
     this.s = { x: new Float32Array(20), v: new Float32Array(20) }; this.s.x[1] = this.s.x[5] = 1; this.stiff = 190; this.damp = 17;
     this.blink = 2 + Math.random() * 3; this.lookAt = null; this.sac = [0, 0]; this.sacT = 0; this.talkT = 0; this.wind = 0; this.last = V(); this.creamed = [];
-    this.root.userData.hero = this; this.update(0.016);
-    for (let i = 0; i < 40; i++) this.update(0.016);
+    this.root.userData.hero = this; for (let i = 0; i < 40; i++) this.step(0.016);
   }
   act(pose, face, hold) { if (pose !== this.pose) { this.pose = pose; this.poseT = 0; } if (face) this.feel(face, hold); return this; }
   feel(f, hold = 0) { if (hold) { this.held = { f, t: hold }; } else this.faceName = f; return this; }
   squash(k = 0.6, v = -5) { this.s.x[1] = k; this.s.v[1] = v; return this; }
   say(sec) { this.talkT = sec; return this; }
   setName(n) { this.name = n; return this; }
+  /** Shot on twelves: the body holds each pose, trembles a little between them, and only the place it stands in is smooth. */
   update(dt) {
+    this.held12 = (this.held12 || 0) + Math.min(dt, .1); if (this.held12 < 1 / FPS) return; const n = Math.min(3, Math.ceil(this.held12 / .045)), d = this.held12 / n; this.held12 = 0; for (let i = 0; i < n; i++) this.step(d);
+    const b = this.pose === 'collapse' ? .4 : 1; this.boil = [(Math.random() - .5) * .035 * b, (Math.random() - .5) * .05 * b, (Math.random() - .5) * .03 * b]; this.body.rotation.x += this.boil[0]; this.body.rotation.z += this.boil[2]; this.body.rotation.y += this.boil[1];
+  }
+  step(dt) {
     dt = Math.min(dt, 0.05); const H = this.H, h = this.s, P = { by: 0, sq: 1, lx: 0, lz: 0, tw: 0, wide: 1, hl: [-(H.w + .26), H.sh - .34, .16], hr: [H.w + .26, H.sh - .34, .16], fl: [-.21, 0, .02], fr: [.21, 0, .02], fpl: 0, fpr: 0, gl: 'open', gr: 'open' };
     this.poseT += dt; this.runPhase += dt * (6 + this.speed * 1.9); POSES[this.pose](P, this, this.poseT);
     // body-space reach scales with how wide the character is
@@ -259,9 +268,12 @@ export class Hero {
     let op = f.op; if (this.talkT > 0) { this.talkT -= dt; op = Math.max(op * .4, .15 + .75 * abs(sin(this.poseT * 17) * sin(this.poseT * 7.3 + 1))); } const u = this.mouthM.uniforms; u.sm.value = f.sm; u.op.value = op; u.mw.value = f.mw; u.wob.value = f.wob; u.tg.value = Math.max(f.tg, this.talkT > 0 ? .7 : 0); u.skew.value = f.skew; u.grit.value = f.grit;
   }
   flash(v) { this.bodyMat.userData.u.uFlash.value = v; }
-  // whipped cream, applied generously
-  cream(n = 1) {
-    const D = this.geo.userData.sdf, H = this.H, M = G('mcream', () => mat({ color: '#fff6e6', roughness: .35, clearcoat: .4, rim: .5, emissive: '#fff0dc', emissiveIntensity: .12 }));
+  /** Boots, gloves, eyes: what is left when somebody bursts. */
+  spares() { const eye = G('spareeye', () => merge([[new THREE.IcosahedronGeometry(1, 1), '#d8cb9c'], [new THREE.SphereGeometry(.6, 7, 4), '#0a0705', at(0, 0, .5)], [new THREE.CylinderGeometry(.16, .1, 1.3, 5), '#8c1a18', at(0, 0, -1.4, Math.PI / 2)]])), em = G('sparem', () => mat({ vertexColors: true, roughness: .45, mute: 0 })); const l = []; for (let i = 0; i < 2; i++) { const e = new THREE.Mesh(eye, em), g = new THREE.Mesh(glove(i ? 'open' : 'point'), this.gloveM), f = new THREE.Mesh(this.feet[i].geometry, this.shoeM); e.scale.setScalar(this.H.face.eye); g.scale.setScalar(1.1); f.scale.setScalar(1.08); l.push(e, g, f); } for (const m of l) m.castShadow = true; return l; }
+  // canteen food or blood, applied generously
+  cream(n = 1, blood = false) {
+    if (this.creamed.length > 9) return () => false;
+    const D = this.geo.userData.sdf, H = this.H, M = blood ? G('mblood', () => mat({ color: '#8c0b08', roughness: .45, mute: 0 })) : G('mcream', () => mat({ color: '#8f6f3e', roughness: .5, mute: .2 }));
     const g = G('creamg', () => sculpt((x, y, z, c) => { c.add(S.ell(x, y, z, .42, .36, .14), 0, '#ffffff'); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .28 + .13 * sin(i * 7); c.add(S.sphere(x - cos(a) * r, y - sin(a) * r, z, .11 + .05 * sin(i * 3)), .08, '#ffffff'); } c.add(S.cap(x, y, z, -.18, -.2, 0, -.2, -.58, .01, .075, .05), .06, '#ffffff').add(S.cap(x, y, z, .16, -.2, 0, .17, -.48, .01, .07, .045), .06, '#ffffff').add(S.sphere(x + .05, y - .08, z - .1, .15), .08, '#ffffff'); }, [-.65, -.72, -.22, .65, .6, .3], .045));
     for (let i = 0; i < n; i++) { const x = (Math.random() - .5) * .75, y = H.face.y - .2 + (Math.random() - .5) * .6, m = new THREE.Mesh(g, M); m.position.set(x, y, (frontZ(D, x, y) ?? .3) + .05); m.rotation.z = Math.random() * .8 - .4; m.scale.setScalar(.001); m.userData.s = .62 + Math.random() * .25; m.castShadow = true; this.body.add(m); this.creamed.push(m); }
     let t = 0; const grow = dt => { t += dt; for (const m of this.creamed) { const s = m.userData.s, k = Math.min(1, t * 9); m.scale.setScalar(Math.max(m.scale.x, s * k * (1 + .25 * sin(Math.min(t * 9, 3.14))))); } return t < .5; }; return grow;

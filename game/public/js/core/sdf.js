@@ -3,6 +3,7 @@
 // shoe and cloud in RuckUs is sculpted with this at load time.
 import * as THREE from 'three';
 import { LITE } from './device.js';
+import { COARSE } from './grunge.js';
 
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -61,7 +62,8 @@ export class Clay {
 /** f(x,y,z,clay) builds clay and returns nothing; b = [minx,miny,minz,maxx,maxy,maxz].
  *  A phone models everything a little coarser, unless `exact` (faces and hands). */
 export function sculpt(f, b, cell = 0.05, exact = false) {
-  if (LITE) { if (!exact) cell *= cell < 0.07 ? 1.2 : 1.4; b = b.map((v, i) => i < 3 ? v - cell : v + cell); } // the extra rim keeps a coarser grid from clipping the shape
+  cell *= cell < .035 ? 1.35 : COARSE; b = b.map((v, i) => i < 3 ? v - cell : v + cell); // chunky on purpose
+  if (LITE) { if (!exact) cell *= 1.1; b = b.map((v, i) => i < 3 ? v - cell : v + cell); } // the extra rim keeps a coarser grid from clipping the shape
   const clay = new Clay();
   const D = (x, y, z) => { clay.start(); f(x, y, z, clay); return clay.d; };
   const nx = Math.ceil((b[3] - b[0]) / cell) + 1, ny = Math.ceil((b[4] - b[1]) / cell) + 1, nz = Math.ceil((b[5] - b[2]) / cell) + 1;

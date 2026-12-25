@@ -1,5 +1,7 @@
 # 09. Game feel, animation and sound
 
+> **Changed 2026-12-25 (Kurbo).** Music is oppressive industrial and effects are mechanical. Timing rules below still hold, including 12 poses a second. Where this page asks for a warm house band, the game has moved on.
+
 A survey of game-feel research splits the work into three jobs: **tuning** (does it behave predictably), **juicing** (does feedback show what matters) and **streamlining** (does the game act on what the player meant) ([Pichlmair and Johansen](https://arxiv.org/pdf/2011.09201)). Party games over-invest in the second. For RuckUs the third matters most, because the players are drunk on laughter and standing on one leg.
 
 ## 1. Principles
