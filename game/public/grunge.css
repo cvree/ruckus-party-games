@@ -1,0 +1,35 @@
+/* The factory skin. Loaded after style.css: colours live there, this file is what makes it look stamped, bolted and overdue for inspection. */
+@font-face{font-family:Typed;src:url(fonts/typed.woff2) format('woff2');font-display:block}
+:root{--ink:#14110d;--deep:#1b1814;--cream:#d9cdae;--sun:#e3a81b;--tom:#c22a1a;--tape:repeating-linear-gradient(-45deg,#e3a81b 0 .55em,#14110d .55em 1.1em);--rust:radial-gradient(circle at 12% 0,#7a3d1c66,#0000 34%),radial-gradient(circle at 88% 110%,#7a3d1c55,#0000 40%)}
+html,body{background:#1a1713}
+.out{-webkit-text-stroke:.14em var(--ink);text-shadow:0 .07em 0 var(--ink)}
+.big,.verb,.num,h1,.btn{letter-spacing:.005em;text-transform:uppercase}
+/* everything is a plate or a bit of paper: square corners, no jelly */
+.chip,.pill,.sub,.tag span,#clock,.btn,#who,#who button,#who input,#join,#logo small,#val p,.aw,#help,#help kbd,.sub kbd,.btn kbd,#cam,#cam canvas,#ask h2,.rowb .bar,.note,#back.k1,#back.k2 .qr,#load .bar,.pin>div,.gcard{border-radius:3px!important}
+.chip{transform:none;background:var(--rust),var(--deep);border:1px solid #4a4436;border-bottom:calc(var(--u)*.35) solid var(--c)}.chip>*,.chip img{transform:none}@keyframes chip{40%{transform:scale(1.2)}}
+.chip.me{background:#4a3a1c}
+.verb{animation:stamp .26s steps(4) both}@keyframes stamp{0%{transform:scale(2.4) rotate(-7deg);opacity:0}70%{transform:scale(.95) rotate(-2deg);opacity:1}100%{transform:scale(1) rotate(-2deg)}}
+.sub{font-family:Typed,Rubik,monospace;font-weight:400;background:var(--cream);color:var(--ink);box-shadow:0 .16em 0 rgba(8,6,3,.6)}
+#val img{image-rendering:pixelated;filter:none}#val p{font:400 calc(var(--u)*2)/1.24 Typed,Rubik,monospace;background:var(--cream);border-left:.55em solid;border-image:var(--tape) 30;box-shadow:0 .2em 0 rgba(8,6,3,.6)}
+.pill{background:var(--rust),var(--deep);border:1px solid #4a4436}#clock{background:#0b0a08;color:#e8402a;border:2px solid #4a4436;text-shadow:0 0 .3em #c22a1a}#clock.hot{background:#c22a1a;color:#14110d;text-shadow:none}
+.tag.me span{background:var(--sun)}.tag.me em{color:#8e1410}
+.btn{border:2px solid #14110d;box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 -.26em 0 rgba(20,10,0,.3),0 .2em 0 rgba(8,6,3,.7);background:var(--rust),var(--b,#e3a81b)}.btn.go{background:linear-gradient(var(--b,#e3a81b),var(--b,#e3a81b)) padding-box,var(--tape) border-box;border:.26em solid #0000}
+#gore{--b:#8e1410;--f:#e8d9b8}#gore.no{--b:#8b8a7c;--f:#14110d}
+.pgrid .gcard,.gcard{background-size:cover;image-rendering:pixelated}
+#logo small{background:var(--tape);color:var(--cream);padding:.5em}#logo small span{background:#14110d;padding:.3em .6em;display:block;font:400 .8em/1.1 Typed,monospace}
+#logo .u{animation:dying 6s infinite steps(1)}@keyframes dying{0%,71%,75%,79%,100%{transform:translate(.02em,-.1em) rotate(-5deg);filter:none}72%,77%{transform:translate(.02em,-.1em) rotate(-5deg);filter:brightness(.45)}}
+#rate{font:400 calc(var(--u)*1.25)/1.35 Typed,monospace;background:#1b1814d9;border-left:.4em solid #8e1410;padding:.5em .8em;color:#d9cdae;max-width:calc(var(--u)*50)}
+#join{background:var(--cream);box-shadow:0 0 0 .45em #14110d,0 0 0 .6em #e3a81b}#join #qr{background:#fff;padding:.4em}
+#board{background:linear-gradient(90deg,#14120ff2 0 46%,#14120f00 76%)}.rowb .bar{background:repeating-linear-gradient(90deg,#0000 0 1.6em,#14110d33 1.6em 1.75em),var(--c)}#wipe img{image-rendering:pixelated}
+.aw{font:400 calc(var(--u)*1.12)/1.25 Typed,monospace}.pin.bub>div,.pin.price>div{background:var(--cream)}.pin.bub>div::after{border-top-color:var(--cream)}
+#wipe{background:repeating-linear-gradient(-45deg,#e3a81b 0 9vh,#14110d 9vh 18vh)}#wipe img{filter:drop-shadow(0 0 0 #14110d)}
+#load{background:#1a1713;font:400 18px Typed,monospace}#load h1{transform:none}#load .bar{height:20px;border:2px solid #4a4436}#load .bar i{background:repeating-linear-gradient(-45deg,#e3a81b 0 10px,#14110d 10px 20px)}
+/* whatever hit the camera */
+.lens{filter:none;image-rendering:pixelated;opacity:.88;animation-timing-function:steps(28)}
+/* phones */
+body.phone{background:radial-gradient(circle at 10% 0,#7a3d1c55,#0000 40%),radial-gradient(circle at 95% 100%,#7a3d1c66,#0000 45%),linear-gradient(#14110d9e,#14110d9e),var(--pc,#2a2620)}body.console{background:#1a1713!important}
+#ph .btn,#ph input,#ph .grid button,.pad,#ph .two .btn,#ph .secret,#ph .btn.huge,#ph .move .btn,#ph .steps li,#ph .card,.lane,#ph .finder,#ph .mixer,#ph .top em,#ph .inks button,#ph .paper,#ph .meter,#ph .target i{border-radius:5px}
+#ph p,#ph .steps li{font-family:Typed,Rubik,monospace;font-weight:400}#ph img{image-rendering:pixelated}#ph .grid button{background:#00000059}#ph .grid .on{background:var(--cream)}#ph input{background:var(--cream)}
+#ph .btn.huge,#act{border-width:5px}.pad .kn{background:radial-gradient(circle at 50% 45%,#8b8a7c 0 30%,#4a4a42 32% 62%,#2b2a25 64%);box-shadow:0 8px 0 #0c0a0899;border:3px solid #14110d}.tk{background:#d9cdae}.tb{border:4px solid #14110d}
+#turn{background:#1a1713!important}
+@media(prefers-reduced-motion:reduce){#logo .u{animation:none}}

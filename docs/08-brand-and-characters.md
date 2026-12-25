@@ -1,5 +1,7 @@
 # 08. Brand, worlds and characters
 
+> **Changed 2026-12-25 (Kurbo).** The playable game now looks and sounds like a rusted factory on an early PlayStation, for adults, with cartoon gore that can be switched off. The characters are the same lost things, who are now staff, and Val is the floor manager. Where this page describes a soft, bright couch world, the game in `game/` has moved on. The rules for the new look are in `CLAUDE.md`.
+
 ## 1. What good entertainment brands do
 
 These are my observations from general knowledge, not cited research.

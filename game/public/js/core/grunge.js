@@ -13,6 +13,7 @@ export const GRUNGE = `vec3 grunge(vec3 c,vec3 p,float m){ float l=dot(c,vec3(.2
  vec3 cold=mix(l*vec3(.86,1.,.9),c,.3), warm=mix(l*vec3(1.35,.95,.55),c,.72); vec3 k=mix(c,mix(cold,warm,w)*.62,m);
  float a=ns(p*.9+3.),b=ns(p*2.7),d=ns(p*vec3(3.1,.55,3.1)+7.); float dirt=smoothstep(.35,.85,a*.55+b*.45), rust=smoothstep(.62,.8,d*.65+a*.35);
  k*=mix(1.,.5+.62*(1.-dirt),.35+.6*m); k=mix(k,(l*.5+.05)*vec3(.62,.24,.08),rust*(.1+.55*m)); return k*(.93+.14*ns(p*9.)); }`;
-export const FACET = '\nnormal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));';
+/** A sliver of a triangle has no facing. Without the guard it is not a number, and the bloom smears one bad pixel over the whole picture. */
+export const FACET = '\n{ vec3 fN=cross(dFdx(vViewPosition)*1e3,dFdy(vViewPosition)*1e3); float fL=dot(fN,fN); normal=fL>1e-12?fN*inversesqrt(fL):vec3(0.,0.,1.); }';
 /** Fewer sides on everything round. */
 export const sides = (n, most = 10) => Math.max(3, Math.min(n, most));

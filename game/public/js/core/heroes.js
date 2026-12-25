@@ -45,7 +45,7 @@ const stick = (r, h, m) => mesh(new THREE.CapsuleGeometry(r, h, 6, 14), m);
 // w: half width at shoulder, sh: shoulder height, top: hat height, face: eyes+mouth layout
 export const HEROES = {
   lefty: {
-    name: 'Lefty', title: 'One mitten. Boundless hope.', color: '#f2402c', ink: '#fff', glove: '#fff1d4', shoe: '#2d6bff', limb: '#c92f20',
+    name: 'Lefty', title: 'One mitten. No next of kin.', color: '#f2402c', ink: '#fff', glove: '#fff1d4', shoe: '#2d6bff', limb: '#c92f20',
     face: { y: 0.98, eye: 0.215, gap: 0.235, my: 0.63, mw: 0.33 }, sh: 0.62, w: 0.56, top: 1.72, voice: 1.15,
     mat: () => mat({ vertexColors: true, roughness: 0.92, sheen: 0.7, sheenRoughness: 0.5, sheenColor: '#ff9a80', pat: 'knit', p: [5.6, 6.6, 0, 0], bump: 0.022, rim: 0.75 }),
     body: (x, y, z, c) => {
@@ -57,7 +57,7 @@ export const HEROES = {
     gear: g => { g.add(goggles('#ffc233', '#3a2c22', 1.36, 0.505, 0.4, 1.02)); g.children[0].children[1].scale.set(1, 0.78, 1.5); const s = scarf('#ffbe1f', 0.33, 0.47); s.scale.set(1, 1, 0.85); g.add(s); },
   },
   tuppence: {
-    name: 'Tuppence', title: 'Worth a fortune. Ask her.', color: '#ff5fa8', ink: '#fff', glove: '#ffffff', shoe: '#ff4f9e', limb: '#c97a16',
+    name: 'Tuppence', title: 'Cheap. Will deny it.', color: '#ff5fa8', ink: '#fff', glove: '#ffffff', shoe: '#ff4f9e', limb: '#c97a16',
     face: { y: 1.02, eye: 0.21, gap: 0.24, my: 0.64, mw: 0.34 }, sh: 0.62, w: 0.6, top: 1.62, voice: 1.35,
     mat: () => mat({ vertexColors: true, roughness: 0.27, metalness: 0.82, clearcoat: 0.6, pat: 'scuff', bump: 0.012, rim: 0.7 }),
     body: (x, y, z, c) => {
@@ -75,7 +75,7 @@ export const HEROES = {
     },
   },
   queenie: {
-    name: 'Queenie', title: 'There has been an error.', color: '#8a4dff', ink: '#fff', glove: '#f4e7ff', shoe: '#8a4dff', limb: '#d9c39a',
+    name: 'Queenie', title: 'Royalty. Has reported you to HR.', color: '#8a4dff', ink: '#fff', glove: '#f4e7ff', shoe: '#8a4dff', limb: '#d9c39a',
     face: { y: 1.27, eye: 0.185, gap: 0.2, my: 0.98, mw: 0.25 }, sh: 0.6, w: 0.37, top: 1.75, voice: 1.0,
     mat: () => mat({ vertexColors: true, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.25, pat: 'scuff', bump: 0.006, rim: 0.6 }),
     body: (x, y, z, c) => {
@@ -97,7 +97,7 @@ export const HEROES = {
     },
   },
   argyle: {
-    name: 'Argyle', title: 'Elegant. Exhausted. Smells faintly.', color: '#12b56a', ink: '#fff', glove: '#ffe3ee', shoe: '#ff6fa3', limb: '#0d8d53',
+    name: 'Argyle', title: 'Elegant. Exhausted. Crusty.', color: '#12b56a', ink: '#fff', glove: '#ffe3ee', shoe: '#ff6fa3', limb: '#0d8d53',
     face: { y: 1.12, eye: 0.19, gap: 0.2, my: 0.8, mw: 0.25, lid: 0.32 }, sh: 0.6, w: 0.42, top: 1.75, voice: 0.8,
     mat: () => mat({ vertexColors: true, roughness: 0.9, sheen: 0.6, sheenColor: '#9fffd0', pat: 'argyle', p: [5, 1.75, 0.2, 0.68], c2: '#ff6fa3', bump: 0.012, rim: 0.7 }),
     body: (x, y, z, c) => {
@@ -112,7 +112,7 @@ export const HEROES = {
     },
   },
   bunn: {
-    name: 'Bunn', title: 'Terrified of everything, then feral.', color: '#b9a4ff', ink: '#2a1b57', glove: '#ffffff', shoe: '#ffb01f', limb: '#8f7ad6', fur: true,
+    name: 'Bunn', title: 'Medicated. Barely.', color: '#b9a4ff', ink: '#2a1b57', glove: '#ffffff', shoe: '#ffb01f', limb: '#8f7ad6', fur: true,
     face: { y: 0.92, eye: 0.235, gap: 0.255, my: 0.55, mw: 0.27 }, sh: 0.52, w: 0.62, top: 1.55, voice: 1.6,
     mat: () => mat({ vertexColors: true, roughness: 1, rim: 0.9 }),
     body: (x, y, z, c) => {
@@ -128,7 +128,7 @@ export const HEROES = {
     },
   },
   keith: {
-    name: 'Keith', title: 'Extremely confident. Opens nothing.', color: '#2a7bff', ink: '#fff', glove: '#ffe08a', shoe: '#ff7a1a', limb: '#1b55c4',
+    name: 'Keith', title: 'Extremely confident. Fits nothing.', color: '#2a7bff', ink: '#fff', glove: '#ffe08a', shoe: '#ff7a1a', limb: '#1b55c4',
     face: { y: 1.06, eye: 0.195, gap: 0.21, my: 0.74, mw: 0.28 }, sh: 0.5, w: 0.44, top: 1.85, voice: 0.7,
     mat: () => mat({ vertexColors: true, roughness: 0.3, metalness: 0.45, clearcoat: 0.8, clearcoatRoughness: 0.2, pat: 'scuff', bump: 0.014, rim: 0.8 }),
     body: (x, y, z, c) => {
@@ -148,7 +148,7 @@ export const HEROES = {
     },
   },
   doublea: {
-    name: 'Double-A', title: '100% or 3%. Never between.', color: '#ff8a1f', ink: '#2a1300', glove: '#caff3d', shoe: '#262a3d', limb: '#3b3f57',
+    name: 'Double-A', title: 'Wired or dead. Never between.', color: '#ff8a1f', ink: '#2a1300', glove: '#caff3d', shoe: '#262a3d', limb: '#3b3f57',
     face: { y: 1.02, eye: 0.2, gap: 0.215, my: 0.69, mw: 0.29 }, sh: 0.55, w: 0.49, top: 1.62, voice: 0.95,
     mat: () => mat({ vertexColors: true, roughness: 0.3, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12, rim: 0.7 }),
     body: (x, y, z, c) => {
@@ -165,7 +165,7 @@ export const HEROES = {
     },
   },
   crisp: {
-    name: 'Crisp', title: 'Fragile. Dramatic. Delicious.', color: '#ffd21f', ink: '#3a2300', glove: '#ffffff', shoe: '#0fb7c9', limb: '#d99412',
+    name: 'Crisp', title: 'Fragile. Hungover. Delicious.', color: '#ffd21f', ink: '#3a2300', glove: '#ffffff', shoe: '#0fb7c9', limb: '#d99412',
     face: { y: 0.92, eye: 0.205, gap: 0.225, my: 0.58, mw: 0.3 }, sh: 0.45, w: 0.5, top: 1.6, voice: 1.25,
     mat: () => mat({ vertexColors: true, roughness: 0.62, pat: 'chip', c2: '#e2391b', bump: 0.02, rim: 0.65 }),
     body: (x, y, z, c) => {
@@ -182,7 +182,7 @@ export const HEROES = {
     },
   },
   val: {
-    name: 'Val Volume', title: 'Your host. Still in charge.', color: '#3a3357', ink: '#fff', glove: '#ffffff', shoe: '#1d1830', limb: '#2b2645', host: true,
+    name: 'Val Volume', title: 'Floor manager. Has seen things.', color: '#3a3357', ink: '#fff', glove: '#ffffff', shoe: '#1d1830', limb: '#2b2645', host: true,
     face: { y: 1.32, eye: 0.17, gap: 0.185, my: 1.0, mw: 0.25 }, sh: 0.72, w: 0.4, top: 1.85, voice: 0.6,
     mat: () => mat({ vertexColors: true, roughness: 0.35, clearcoat: 0.6, rim: 0.8 }),
     body: (x, y, z, c) => {

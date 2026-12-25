@@ -83,7 +83,7 @@ if (LITE) {
   #elif defined( SHADOWMAP_TYPE_VSM )`);
   // the studio reflections, averaged over each half of the sky (worked out from Engine.env)
   sub('envmap_physical_pars_fragment', '#ifdef USE_ENVMAP', `#ifdef USE_ENVMAP
-   vec3 fill(vec3 n){ vec3 q=n*n; return q.x*(n.x>0.?${v3(.436, .455, .685)}:${v3(.657, .528, .68)})+q.y*(n.y>0.?${v3(.574, .743, .957)}:${v3(.275, .153, .418)})+q.z*(n.z>0.?${v3(.626, .543, .664)}:${v3(.442, .398, .598)}); }`);
+   vec3 fill(vec3 n){ vec3 q=n*n; return q.x*(n.x>0.?${v3(.32, .28, .2)}:${v3(.24, .27, .22)})+q.y*(n.y>0.?${v3(.4, .43, .35)}:${v3(.13, .09, .055)})+q.z*(n.z>0.?${v3(.36, .33, .25)}:${v3(.22, .18, .13)}); }`);
   sub('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );', 'vec3 envMapColor=fill(worldNormal);');
   sub('envmap_physical_pars_fragment', 'PI * envMapColor.rgb', 'PI * envMapColor');
   sub('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );', 'if(roughness>.68) return fill(reflectVec)*envMapIntensity; vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );');

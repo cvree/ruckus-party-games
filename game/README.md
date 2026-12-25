@@ -1,14 +1,16 @@
 # RuckUs, the playable game
 
+For adults: cartoon gore, bad language and dark jokes. **Gore** on the title screen swaps the blood for stuffing, and the choice is remembered on that device. The language stays.
+
 ## Play it on a TV, no laptop
 
 Open **https://cvree.github.io/ruckus-party-games/** on an iPhone.
 
 1. Tap **Put it on the TV**. Swipe down from the top right corner, tap Screen Mirroring and pick the TV. Come back and turn the phone sideways.
 2. Friends scan the code on the TV with their own phones, or open the same address and type the four letters.
-3. Tap **Start the party**. Two to eight people, no robots. If you are alone, robots fill the seats.
+3. Tap **Start the shift**. Two to eight people, no robots. If you are alone, robots fill the seats.
 
-Somebody's phone died, or they left? The party carries on and their seat, character and points are kept. Opening the page again puts them back, on the same phone or another one: tap your character on the join screen. People who arrive late start with the next game. If the phone on the TV reloads, tap **Carry on the party**.
+Somebody's phone died, or they left? The party carries on and their seat, character and points are kept. Opening the page again puts them back, on the same phone or another one: tap your character on the join screen. People who arrive late start with the next game. If the phone on the TV reloads, tap **Carry on the shift**.
 
 The phone on the TV is also a controller: tilt it or use your thumbs, depending on the game. Everything on its screen is on the TV, so it never gets a secret role when friends are playing. If it is a spare phone, tap "Playing on this phone" to make it just the screen.
 
@@ -47,7 +49,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Top Heavy | Lean it left and right | Balance a growing pile on your head. Last one upright wins. | A D or mouse |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
-"Play now" picks a varied night from the list, with the scores between games and a finale. After any game you can ask for a rematch.
+"Clock in" picks a varied night from the list, with the scores between games and a finale. After any game you can ask for a rematch.
 
 **Scoring.** First to last is worth 10, 8, 6, 5, 4, 3, 2, 1, and The Last Cushion is worth double. In One Pie Each a hit is worth 3, and the dodgers get 8 and 4. Public Enemy pays the villain for hearts taken and the runners for time survived. There is no betting and no predicting. The couch votes only where the vote is the game (Fetch!, Unqualified Champions), and nobody can vote for themselves.
 
@@ -72,4 +74,4 @@ Not tested: a phone as the Room Cam with a real person in view, the motion senso
 
 The judge in `public/data/` was trained for this game on [Google's Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), made available by Google under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The drawings themselves are not included.
 
-three.js (MIT), MediaPipe Tasks Vision and its pose model (Apache 2.0), Trystero (MIT), qrcode-generator (MIT), Bowlby One and Rubik fonts (SIL OFL). Licences for three.js and MediaPipe are next to the code in `public/vendor/`.
+three.js (MIT), MediaPipe Tasks Vision and its pose model (Apache 2.0), Trystero (MIT), qrcode-generator (MIT), Saira Stencil One and Rubik fonts (SIL OFL), Special Elite font (Apache 2.0). Licences for three.js and MediaPipe are next to the code in `public/vendor/`, and for the fonts in `public/fonts/`.
