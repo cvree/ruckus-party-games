@@ -29,11 +29,16 @@ function features(id, sdf) {
   const g = new THREE.Group(); H.gear(g); g.updateMatrixWorld(true); g.traverse(o => { if (o.isMesh && !o.userData.cape) l.push([o.geometry, o.material.color, o.matrixWorld]); });
   const m = merge(l), c = m.attributes.color.array; for (let i = 0; i < c.length; i++) c[i] = Math.min(1, c[i]); return m;
 }
+/** The numbers plan() needs, read off the model itself, so a character can be changed without telling this game. */
+export function measure(hero) {
+  const f = hero.H.face, D = hero.geo.userData.sdf, cheek = (f.y + f.my) / 2 - .04, reach = (x, y) => { let d = 0; while (d < 1.4 && D(d * x, (x ? cheek : f.y) + d * y, 0) < 0) d += .01; return d; }, r = v => Math.round(v * 100) / 100;
+  return [f.y, f.eye, f.gap, f.my, f.mw, r(Math.min(2, Math.max(f.y + f.eye * 1.15 + .16, f.y + reach(0, 1) - .08))), r(Math.min(.7, Math.max(f.gap + .14, Math.min(reach(1, 0), reach(-1, 0)) - .02)))];
+}
 const parts = (id, hero) => cache[id] ||= [hero.geo, features(id, hero.geo.userData.sdf)];
 
 export class FaceHead {
   constructor(id, hero, { bouncy = 1 } = {}) {
-    this.id = id; this.P = plan(id); this.root = new THREE.Group(); this.root.userData.noBatch = 1; this.goal = new Float32Array(16); this.u = new Float32Array(16); this.v = new Float32Array(16); this.c = new Float32Array(16); this.bouncy = bouncy; this.held = 0;
+    this.id = id; this.P = plan(cache['n' + id] ||= measure(hero)); this.root = new THREE.Group(); this.root.userData.noBatch = 1; this.goal = new Float32Array(16); this.u = new Float32Array(16); this.v = new Float32Array(16); this.c = new Float32Array(16); this.bouncy = bouncy; this.held = 0;
     this.meshes = parts(id, hero).map((g, i) => { // the numbers that change belong to this head, the rest is shared by all of them
       const q = new THREE.BufferGeometry(), pos = g.attributes.position.array; for (const k of ['normal', 'color']) q.setAttribute(k, g.attributes[k]); q.setAttribute('aRest', g.attributes.position); q.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos), 3).setUsage(THREE.DynamicDrawUsage)); q.setIndex(g.index);
       const m = new THREE.Mesh(q, rubber(i ? mat({ vertexColors: true, roughness: .6, rim: .5, mute: .15, tx: 13 }) : HEROES[id].mat())); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.noBatch = 1; this.root.add(m); return m;

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { glow } from '../core/materials.js';
 import { clamp, lerp } from '../core/sdf.js';
+import { CAST } from '../core/heroes.js';
 import { G, put, gold, steel, sign, text } from '../core/set.js';
 import { C } from '../core/grunge.js';
 import { FaceHead } from '../core/facehead.js';
@@ -11,7 +12,7 @@ import { pick, shuffle } from '../show.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RUST = { color: '#8c4a2a', roughness: .9, metalness: .3, rim: .3 }, IRON = { color: '#4c4a52', roughness: .6, metalness: .6, rim: .35 };
 // each round: seconds to look, seconds to pull, and how many points of the face the accident moved
-const ROUNDS = [{ look: 5, sec: 20, n: 5 }, { look: 4.5, sec: 22, n: 8 }], OPEN = 11.5, SHUT = 4.55, BIG = 2.45;
+const ROUNDS = [{ look: 5, sec: 30, n: 5 }, { look: 4.5, sec: 30, n: 8 }], OPEN = 11.5, SHUT = 4.55, BIG = 2.45;
 const STAGE = [0, 2.55, -.4]; // where the badge photo stands
 const BLURB = { 'A+': 'Payroll cannot tell the difference', A: 'Their mother would let you in', B: 'Fine, if nobody looks twice', C: 'It will do. It will have to', D: 'That is a different person', F: 'Burn it' };
 
@@ -42,11 +43,13 @@ export class Face {
 
   // ---------------------------------------------------------------- the game
   async play() {
-    const { S, P } = this; for (const p of P) { p.fv = 0; p.fvs = []; } const who = shuffle(P.map(p => p.heroId)); // only ever somebody who is really here
-    await S.intro({ name: 'Face Value', how: 'Learn the face in the photo. Then stretch yours to match, from memory.', song: 'sneak', mood: 'gold', c: C.hazard, set: () => { S.W.solo(true); this.model(who[0]); this.seat(); S.E.shot([0, 6, 22], [0, 4.7, 0], 38, 1.2, true); S.E.shadowSize(13); } });
-    for (const [i, r] of ROUNDS.entries()) await this.round(r, who[i % who.length], i);
+    const { S, P } = this; for (const p of P) { p.fv = 0; p.fvs = []; } let id = this.next();
+    await S.intro({ name: 'Face Value', how: 'Learn the face in the photo. Then stretch yours to match, from memory.', song: 'sneak', mood: 'gold', c: C.hazard, set: () => { S.W.solo(true); this.model(id); this.seat(); S.E.shot([0, 6, 22], [0, 4.7, 0], 38, 1.2, true); S.E.shadowSize(13); } });
+    for (const [i, r] of ROUNDS.entries()) { if (i) id = this.next(); await this.round(r, id, i); }
     await this.end();
   }
+  /** Any of the cast, playing or not, except whoever it was last time, even if that was in an earlier game or before a reload. */
+  next() { let last = ''; try { last = localStorage.ruckusFace || ''; } catch { /* private mode */ } const id = pick(CAST.filter(h => h !== (Face.last || last))); Face.last = id; try { localStorage.ruckusFace = id; } catch { /* private mode */ } return id; }
   seat() { const { S } = this; for (const s of this.spots) { S.put(s.p, s.hx, s.hy, s.hz, .5); s.p.hero.root.scale.setScalar(.62); s.p.hero.act('idle', 'happy'); s.p.low = 1; S.ui.tag(s.p, s.p.name, s.p.fv ? Math.round(s.p.fv) : ''); } }
   wide(k = 2.4) { this.S.E.shot([0, 5.3, 19.4], [0, 4.75, 0], 38, k); }
   async round(r, id, i) {
@@ -54,7 +57,7 @@ export class Face {
     // look
     S.look('Learn that face', 'It will not be there for long'); S.E.shot([0, 5.4, 13.2], [0, 5.15, 0], 38, 4); S.E.dimG = .25; await S.wait(.6); this.photo.bouncy = 1; this.photo.pull(this.want); S.A.play('squish'); S.A.play('photo'); S.E.flash(.35); S.val_(i ? pick([`This is ${name}. ${name} fell in something.`, `${name}, after the audit.`]) : pick([`Staff photo. ${name}, after the incident.`, `${name} sneezed near the big press. Take a good look.`])); const ck = S.ui.clock(); S.ui.panel(S.ui.stat('Learn this face', `${i + 1}/${ROUNDS.length}`), ck); let end = S.now + r.look; await S.until(() => { ck.set(end - S.now); return S.now >= end; });
     // gone
-    this.dropG = SHUT; S.E.dimG = 0; S.A.play('press'); await S.wait(.28); S.A.play('slam'); S.A.play('clang'); S.E.shake(.5); this.wide(3); S.ui.slam('FIX IT', 'From memory', { t: 1.1, c: C.red }); S.A.play('whistle'); this.on = 1; this.rush = null; for (const p of P) { p.hero.act('mirror', 'effort'); if (p.bot || p.donor) this.robot(p, r); else S.screen(p, { k: 'face', x: this.x, who: id }); } S.ui.help(S.local ? S.touch ? 'Drag the yellow points' : '[mouse] drag the yellow points' : '');
+    this.dropG = SHUT; S.E.dimG = 0; S.A.play('press'); await S.wait(.28); S.A.play('slam'); S.A.play('clang'); S.E.shake(.5); this.wide(3); S.ui.slam('FIX IT', 'From memory', { t: 1.1, c: C.red }); S.A.play('whistle'); this.on = 1; this.rush = null; for (const p of P) { p.hero.act('mirror', 'effort'); if (p.bot || p.donor) this.robot(p, r); else S.screen(p, { k: 'face', x: this.x, who: id, f: this.photo.P.n }); } S.ui.help(S.local ? S.touch ? 'Drag the yellow points' : '[mouse] drag the yellow points' : '');
     const done = S.ui.stat('Done', `0/${P.length}`), c2 = S.ui.clock(); S.ui.panel(S.ui.stat('Face', `${i + 1}/${ROUNDS.length}`), done, c2); end = S.now + r.sec; await S.until(() => { const n = P.filter(p => p.done || p.away).length; done.set(`${n}/${P.length}`); c2.set(end - S.now); if (P.every(p => p.done || p.away || p.bot || p.donor) && end - S.now > 2) { end = S.now + 2; this.rush?.(); } return S.now >= end; });
     await S.wait(.25); this.on = 0; S.ui.panel(); S.ui.help(''); S.A.play('horn'); S.look('Tools down', 'Look up!'); for (const p of P) p.hero.act('hold', 'scared'); await S.wait(.7); await this.reveal(i);
   }
