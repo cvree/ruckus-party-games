@@ -1,9 +1,11 @@
-// Stylised physically-based materials: bold colour, soft bevel light, a rim
-// glow on every edge, and procedural fabric/metal/crisp detail.
+// Dirty materials: flat faces, chunky texels, muted colour, a sick light on every
+// edge, and procedural fabric/metal/crisp detail. The recipe is in grunge.js.
+// Options worth knowing: tx is texels per unit, mute 0..1 is how filthy and faded.
 import * as THREE from 'three';
 import { LITE } from './device.js';
+import { ps1, SNAP, GRUNGE, FACET, texel } from './grunge.js';
 
-export const shared = { uTime: { value: 0 }, uRim: { value: new THREE.Color('#bfe6ff') }, uRimPow: { value: 1 } };
+export const shared = { uTime: { value: 0 }, uRim: { value: new THREE.Color('#b9c49a') }, uRimPow: { value: 1 } };
 
 const PAT = {
   none: 'return c;',
@@ -11,7 +13,7 @@ const PAT = {
     float s=sin(6.2831*(v+w*1.1)); h=(1.-smoothstep(.30,.5,w))*(.62+.38*s); 
     return c*(.74+.34*h);`,
   argyle: `float a=atan(p.x,p.z)/6.2831*uP.x; float v=p.y*uP.y; vec2 q=vec2(a,v); vec2 f=fract(q)-.5; float d=abs(f.x)+abs(f.y);
-    float e=fwidth(d)*1.2; vec3 k=mix(uC2,c,smoothstep(.5-e,.5+e,d)); if(p.y<uP.z||p.y>uP.w) k=c;
+    float e=(fwidth(d)*1.2+1e-4); vec3 k=mix(uC2,c,smoothstep(.5-e,.5+e,d)); if(p.y<uP.z||p.y>uP.w) k=c;
     float l1=abs(fract(a+v+.5)-.5), l2=abs(fract(a-v+.5)-.5); float ln=min(l1,l2); 
     float dash=step(.35,fract((a-v)*4.))*step(ln,.022); if(p.y>uP.z&&p.y<uP.w) k=mix(k,vec3(1.,.95,.8),dash);
     float r=sin(atan(p.x,p.z)*42.); h=.5+.5*r; return k*(.86+.14*h);`,
@@ -24,40 +26,36 @@ const PAT = {
   sole: `return dot(c,vec3(1.))<.012?uC2:c;`,
   velvet: `float n=ns(p*uP.y)*.6+ns(p*uP.y*2.7)*.4; h=n*.6; return c*(.80+.36*n);`,
   wood: `float g=sin((p.x*uP.x+ns(p*vec3(1.5,1.,9.)*uP.y)*5.)*3.); h=.5+.3*g; return c*(.9+.12*g);`,
-  stage: `float r=length(p.xz); float a=atan(p.x,p.z); float seg=a/6.2831*uP.x; float e=fwidth(seg);
-    float st=smoothstep(.25-e,.25+e,abs(fract(seg)-.5)); vec3 k=mix(c,uC2,st);
-    float star=cos(a*5.)*.5+.5; float sr=mix(1.05,2.3,pow(star,1.4)); float fe=fwidth(r)*1.5;
-    float ring=smoothstep(uP.y-fe,uP.y,r)-smoothstep(uP.y+.22,uP.y+.22+fe,r); k=mix(k,uC3,ring);
-    float disc=1.-smoothstep(3.0-fe,3.0,r); k=mix(k,uC3,disc); float dd=1.-smoothstep(2.78-fe,2.78,r); k=mix(k,c*.8,dd); k=mix(k,uC3,1.-smoothstep(sr-fe,sr,r));
-    float n=ns(p*2.3)*.5+ns(p*7.)*.5; float w=sin(p.x*70.)*sin(p.z*70.); h=.5+.25*w; 
-    float sti=smoothstep(.06,.03,abs(r-(uP.y-.18)))*step(.4,fract(a*22.)); k=mix(k,vec3(1.,.97,.85),sti*.9);
-    return k*(.88+.2*n);`,
+  stage: `float r=length(p.xz), a=atan(p.x,p.z); vec2 q=p.xz*1.6; vec2 f=fract(q+.5*floor(q.yx))-.5; float tread=step(abs(f.x+f.y),.13)*step(abs(f.x-f.y),.42);
+    vec3 k=c*(.86+.3*tread); float plate=min(abs(fract(p.x/4.6+.5)-.5),abs(fract(p.z/4.6+.5)-.5)); k*=mix(.45,1.,smoothstep(.0,.014,plate));
+    float haz=step(.5,fract((a*r*.42+r*.6))); float ring=step(uP.y,r)*step(r,uP.y+.95); k=mix(k,mix(uC3,uC2,haz),ring); k*=1.-.75*step(abs(r-uP.y),.05);
+    float drain=1.-step(1.15,r); k=mix(k,vec3(.012)+.09*step(.5,fract(p.x*3.2)),drain); k=mix(k,c*.45,step(1.15,r)*step(r,1.34));
+    float st=smoothstep(.55,.75,ns(p*.62+11.)*.7+ns(p*2.1)*.3); h=0.; return mix(k,k*vec3(.5,.36,.3),st*.8);`,
 };
 
 export function mat(o = {}) {
   if (LITE) return liteMat(o);
-  const { pat = 'none', p = [6, 6, 0, 1], c2 = '#ffffff', c3 = '#ffffff', bump = 0, rim = 0.55, sat = 1, ...rest } = o;
-  const M = new THREE.MeshPhysicalMaterial({ roughness: 0.6, metalness: 0, ...rest });
-  M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim }, uFlash: { value: 0 } };
+  const { pat = 'none', p = [6, 6, 0, 1], c2 = '#ffffff', c3 = '#ffffff', rim = 0.55, sat, bump, clearcoat, clearcoatRoughness, sheen, sheenColor, sheenRoughness, tx = 9, mute = 1, ...rest } = o;
+  const M = new THREE.MeshStandardMaterial({ metalness: 0, ...rest, roughness: Math.max(.45, rest.roughness ?? .6) });
+  M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim * .4 }, uFlash: { value: 0 } };
   M.onBeforeCompile = s => {
-    Object.assign(s.uniforms, M.userData.u, shared);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;');
+    Object.assign(s.uniforms, M.userData.u, shared, ps1);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; uniform vec2 uSnap;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;').replace('#include <project_vertex>', '#include <project_vertex>' + SNAP);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim; uniform float uRimK,uFlash,uTime,uRimPow;
 float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
-vec3 pat(vec3 p,vec3 c,inout float h){${PAT[pat]}}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat ph=0.; diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${bump ? `{ vec3 sp=-vViewPosition; vec3 sx=dFdx(sp), sy=dFdy(sp); vec2 dh=vec2(dFdx(ph),dFdy(ph))*${bump.toFixed(4)}; float fade=1.-smoothstep(.2,.9,fwidth(ph));
- vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2)*fade; normal=normalize(abs(dt)*normal-gr); }` : ''}`)
+vec3 pat(vec3 p,vec3 c,inout float h){${PAT[pat]}}
+${GRUNGE}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat ph=0.; { vec3 tp=${texel(tx)}; diffuseColor.rgb=grunge(pat(tp,diffuseColor.rgb,ph),tp,${mute.toFixed(2)}); }`)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>' + FACET)
       .replace('#include <opaque_fragment>', `{ vec3 V=normalize(vViewPosition); float fr=pow(1.-clamp(dot(normal,V),0.,1.),2.6);
  vec3 wn=inverseTransformDirection(normal,viewMatrix); outgoingLight+=mix(uRim,diffuseColor.rgb*2.,.35)*fr*uRimK*uRimPow*smoothstep(-.35,.7,wn.y);
- outgoingLight+=diffuseColor.rgb*.10*(1.-smoothstep(-.6,.6,wn.y)); outgoingLight=mix(outgoingLight,vec3(2.2),uFlash); }
+ outgoingLight+=diffuseColor.rgb*.10*(1.-smoothstep(-.6,.6,wn.y)); outgoingLight=mix(outgoingLight,vec3(1.7,.3,.2),uFlash); }
 #include <opaque_fragment>`);
   };
-  M.customProgramCacheKey = () => pat + bump;
+  M.customProgramCacheKey = () => pat + tx + '/' + mute;
   return M;
 }
 
@@ -85,44 +83,44 @@ if (LITE) {
   #elif defined( SHADOWMAP_TYPE_VSM )`);
   // the studio reflections, averaged over each half of the sky (worked out from Engine.env)
   sub('envmap_physical_pars_fragment', '#ifdef USE_ENVMAP', `#ifdef USE_ENVMAP
-   vec3 fill(vec3 n){ vec3 q=n*n; return q.x*(n.x>0.?${v3(.436, .455, .685)}:${v3(.657, .528, .68)})+q.y*(n.y>0.?${v3(.574, .743, .957)}:${v3(.275, .153, .418)})+q.z*(n.z>0.?${v3(.626, .543, .664)}:${v3(.442, .398, .598)}); }`);
+   vec3 fill(vec3 n){ vec3 q=n*n; return q.x*(n.x>0.?${v3(.32, .28, .2)}:${v3(.24, .27, .22)})+q.y*(n.y>0.?${v3(.4, .43, .35)}:${v3(.13, .09, .055)})+q.z*(n.z>0.?${v3(.36, .33, .25)}:${v3(.22, .18, .13)}); }`);
   sub('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );', 'vec3 envMapColor=fill(worldNormal);');
   sub('envmap_physical_pars_fragment', 'PI * envMapColor.rgb', 'PI * envMapColor');
   sub('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );', 'if(roughness>.68) return fill(reflectVec)*envMapIntensity; vec4 envMapColor = textureCubeUV( envMap, reflectVec, roughness );');
   sub('cube_uv_reflection_fragment', 'float mipF = fract( mip );', 'mip=floor(mip+.5); float mipF=0.;');
 }
 function liteMat({ skin = 0, ub = false, ...o } = {}) {
-  const { pat = 'none', p = [6, 6, 0, 1], c2 = '#ffffff', c3 = '#ffffff', bump = 0, rim = 0.55, sat, clearcoat = 0, clearcoatRoughness = 0.15, sheen = 0, sheenColor, sheenRoughness, ...rest } = o;
-  const M = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0, ...rest }); if (clearcoat) { const k = clearcoat * 0.75 * (1 - M.metalness * 0.7); M.roughness = M.roughness * (1 - k) + Math.max(0.14, clearcoatRoughness) * k; }
-  const u = M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim + sheen * 0.3 }, uFlash: { value: 0 } }; M.userData.o = o; M.userData.key = JSON.stringify({ ...o, color: 0, emissive: 0, emissiveIntensity: 0 });
+  const { pat = 'none', p = [6, 6, 0, 1], c2 = '#ffffff', c3 = '#ffffff', bump, rim = 0.55, sat, clearcoat, clearcoatRoughness, sheen, sheenColor, sheenRoughness, tx = 9, mute = 1, ...rest } = o;
+  const M = new THREE.MeshStandardMaterial({ metalness: 0, ...rest, roughness: Math.max(.45, rest.roughness ?? .6) });
+  const u = M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim * .4 }, uFlash: { value: 0 } }; M.userData.o = o; M.userData.key = JSON.stringify({ ...o, color: 0, emissive: 0, emissiveIntensity: 0 });
   if (skin) Object.assign(u, { uPart: { value: new Float32Array(skin * 16) }, uL: { value: new Float32Array(48) }, uLook: { value: new THREE.Matrix3() }, uPu: { value: 1 } }); if (ub) M.vertexColors = true;
   M.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u, shared, lite.u); const V = (a, b) => { s.vertexShader = s.vertexShader.replace(a, b); }, F = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, b); };
-    const sole = pat === 'sole' && M.vertexColors; V('#include <common>', `#include <common>\nvarying vec3 vP;${sole ? ' varying float vS;' : ''}${ub ? (skin ? lite.skin(skin) + ' varying float vK;' : 'attribute vec4 aM;') + ' varying vec4 vM;' : ''}`);
+    Object.assign(s.uniforms, u, shared, lite.u, ps1); const V = (a, b) => { s.vertexShader = s.vertexShader.replace(a, b); }, F = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, b); };
+    const sole = pat === 'sole' && M.vertexColors; V('#include <common>', `#include <common>\nvarying vec3 vP; uniform vec2 uSnap;${sole ? ' varying float vS;' : ''}${ub ? (skin ? lite.skin(skin) + ' varying float vK;' : 'attribute vec4 aM;') + ' varying vec4 vM;' : ''}`);
+    V('#include <project_vertex>', '#include <project_vertex>' + SNAP); F('#include <normal_fragment_begin>', '#include <normal_fragment_begin>' + FACET);
     if (skin) { V('#include <beginnormal_vertex>', 'sk(); vec3 objectNormal=skNormal();'); V('#include <begin_vertex>', 'vec3 transformed=(skM*vec4(skP,1.)).xyz; vP=position; vM=aM*vec4(1.,1.,2.,4.); vK=aP.y;'); } else V('#include <begin_vertex>', `#include <begin_vertex>\nvP=position;${ub ? ' vM=aM*vec4(1.,1.,2.,4.);' : ''}${sole ? ' vS=color.r;' : ''}`);
     F('#include <common>', `#include <common>
 varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim,uSpotP,uSpotD; uniform float uRimK,uFlash,uTime,uRimPow,uSpotI,uBackI; uniform sampler2D uN;${sole ? ' varying float vS;' : ''}${ub ? ' varying vec4 vM;' : ''}${skin ? ' varying float vK; uniform mat3 uLook; uniform float uPu;' : ''}
 float ns(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); vec2 r=textureLod(uN,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.,0.).rg; return mix(r.x,r.y,f.z); }
-vec3 pat(vec3 p,vec3 c,inout float h){${sole ? 'return mix(uC2,c/max(vS,.2),smoothstep(.3,.6,vS));' : PAT[pat]}}`);
+vec3 pat(vec3 p,vec3 c,inout float h){${sole ? 'return mix(uC2,c/max(vS,.2),smoothstep(.3,.6,vS));' : PAT[pat]}}
+${GRUNGE}`);
     if (skin) F('#include <color_fragment>', `#include <color_fragment>
-float ph=0.; vec3 gE=vec3(0.), lk=normalize(vP)*uLook; float lr=length(lk.xy), lw=fwidth(lr)+.004;
-if(vK>.5&&vK<1.5) diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);
-else if(vK>2.5&&vK<3.5){ float e=lk.z>0.?1.-smoothstep(.59*uPu-lw,.59*uPu+lw,lr):0.; diffuseColor.rgb=mix(vec3(1.),vec3(.004,.002,.007),e); gE=vec3(.058,.069,.12)*(1.-e);
+float ph=0.; vec3 tp=${texel(tx)}, gE=vec3(0.), lk=normalize(vP)*uLook; float lr=length(lk.xy), lw=fwidth(lr)+.004;
+if(vK>.5&&vK<1.5) diffuseColor.rgb=pat(tp,diffuseColor.rgb,ph); if(vK<2.5||vK>3.5) diffuseColor.rgb=grunge(diffuseColor.rgb,tp,${mute.toFixed(2)});
+if(vK>2.5&&vK<3.5){ float e=lk.z>0.?1.-smoothstep(.59*uPu-lw,.59*uPu+lw,lr):0.; float vein=smoothstep(.62,.7,ns(lk*vec3(7.,7.,3.)))*smoothstep(.6,.95,lr); diffuseColor.rgb=mix(mix(vec3(.72,.66,.44),vec3(.5,.05,.03),vein),vec3(.004,.002,.002),e); gE=vec3(.05,.045,.025)*(1.-e);
  float g=min(length(lk-vec3(.2571,.2855,.9233))-.17,length(lk-vec3(-.2184,-.2697,.9379))-.09); gE+=1.-smoothstep(-lw,lw,g); }
 else if(vK>5.5){ vec3 q=vP*9.; float n=ns(vP*6.); diffuseColor.rgb*=(.94+.05*sin(q.x*6.2831)*sin((q.y+q.z)*6.2831)+.03*sin((q.x+q.y)*6.2831))*(.93+.14*n); }`);
-    else F('#include <color_fragment>', '#include <color_fragment>\nfloat ph=0.; diffuseColor.rgb=pat(vP,diffuseColor.rgb,ph);');
+    else F('#include <color_fragment>', `#include <color_fragment>\nfloat ph=0.; { vec3 tp=${texel(tx)}; diffuseColor.rgb=grunge(pat(tp,diffuseColor.rgb,ph),tp,${mute.toFixed(2)}); }`);
     if (ub) { F('#include <roughnessmap_fragment>', 'float roughnessFactor=vM.x;'); F('#include <metalnessmap_fragment>', 'float metalnessFactor=vM.y;'); F('#include <emissivemap_fragment>', `totalEmissiveRadiance+=diffuseColor.rgb*vM.w${skin ? '+gE' : ''};`); }
-    if (bump) F('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{ vec3 sp=-vViewPosition; vec3 sx=dFdx(sp), sy=dFdy(sp); vec2 dh=vec2(dFdx(ph),dFdy(ph))*${bump.toFixed(4)}; float fade=1.-smoothstep(.2,.9,fwidth(ph)); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2)*fade; normal=normalize(abs(dt)*normal-gr); }`);
     F('#include <opaque_fragment>', `{ vec3 V=normalize(vViewPosition); float fr=1.-clamp(dot(normal,V),0.,1.); fr=pow(fr,2.6); vec3 wn=inverseTransformDirection(normal,viewMatrix), wv=(vec4(vViewPosition,0.)*viewMatrix).xyz, kd=diffuseColor.rgb*(1.-metalnessFactor);
  const vec3 BL=${v3(.4332, .4873, -.7581)}; float nb=max(dot(wn,BL),0.), nh=max(dot(wn,normalize(BL+normalize(wv))),0.), a4=max(roughnessFactor*roughnessFactor,.05); a4*=a4; float dd=nh*nh*(a4-1.)+1.; vec3 f0=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);
- outgoingLight+=vec3(.191,.578,1.)*uBackI*nb*(kd*.3183+f0*min(a4/(dd*dd)*.08,4.));
+ outgoingLight+=vec3(1.,.3,.07)*uBackI*nb*(kd*.3183+f0*min(a4/(dd*dd)*.08,4.));
  if(uSpotI>.01){ vec3 tl=normalize(uSpotP-cameraPosition+wv); outgoingLight+=vec3(1.,.896,.631)*uSpotI*smoothstep(.9713,.9928,dot(-tl,uSpotD))*max(dot(wn,tl),0.)*(kd*.3183+f0*.12); }
  outgoingLight+=mix(uRim,diffuseColor.rgb*2.,.35)*fr*${ub ? 'vM.z' : 'uRimK'}*uRimPow*smoothstep(-.35,.7,wn.y);
- outgoingLight+=diffuseColor.rgb*.10*(1.-smoothstep(-.6,.6,wn.y)); outgoingLight=mix(outgoingLight,vec3(2.2),uFlash); }
+ outgoingLight+=diffuseColor.rgb*.10*(1.-smoothstep(-.6,.6,wn.y)); outgoingLight=mix(outgoingLight,vec3(1.7,.3,.2),uFlash); }
 #include <opaque_fragment>`);
   };
-  M.customProgramCacheKey = () => 'L' + pat + bump + (ub ? 'u' : '') + skin; return M;
+  M.customProgramCacheKey = () => 'L' + pat + tx + '/' + mute + (ub ? 'u' : '') + skin; return M;
 }
 /** A phone-tier material whose colour, shine and glow come from the geometry. */
 export const uber = o => { const { color, emissive, emissiveIntensity, metalness, roughness, clearcoat, sheen, ...q } = o; return liteMat({ ...q, ub: true }); };
