@@ -37,12 +37,12 @@ const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
 export class Show {
   constructor() {
-    this.players = []; this.bench = []; this.timers = []; this.waits = []; this.game = null; this.phase = 'boot'; this.gain = new Map(); this.used = new Set(); this.keys = {}; this.mouse = { x: 0, y: 0, down: false, on: false }; this.now = 0; this.netT = 0;
+    this.players = []; this.bench = []; this.timers = []; this.waits = []; this.game = null; this.phase = 'boot'; this.gain = new Map(); this.used = new Set(); this.keys = {}; this.mouse = { x: 0, y: 0, down: false, on: false }; this.now = 0; this.netT = 0; this.deaths = 0; try { this.gore = localStorage.ruckusGore !== 'off'; } catch { this.gore = true; }
   }
   async init(progress = () => {}) {
     const step = async k => { progress(k); await new Promise(r => setTimeout(r)); };
     await Promise.all([document.fonts.load('40px Bowl')].map(p => p.catch(() => 0))); await step(.15);
-    this.E = new Engine($('c')); this.E.env(); await step(.25); this.W = new World(this.E); await step(.5); this.fx = new FX(this.E.scene); this.A = new Audio(); this.ui = new UI(this); this.pad = new Pad(this); this.picker = new Picker(this); this.seats = new Seats(this);
+    this.E = new Engine($('c')); this.E.env(); await step(.25); this.W = new World(this.E); await step(.5); this.fx = new FX(this.E.scene); this.fx.gory = this.gore; this.A = new Audio(); this.ui = new UI(this); this.pad = new Pad(this); this.picker = new Picker(this); this.seats = new Seats(this);
     this.heroes = {}; let i = 0; for (const id of [...CAST, 'val']) { const h = this.heroes[id] = new Hero(id); h.root.visible = false; this.E.scene.add(h.root); await step(.5 + .45 * ++i / 9); } this.val = this.heroes.val; this.val.groundY = 0; this.input();
     this.E.r.compile(this.E.scene, this.E.cam); progress(1);
   }
@@ -105,8 +105,17 @@ export class Show {
   val_(t, face_ = 'happy') { clearTimeout(this.vt); this.ui.val(t); const d = Math.max(1.5, t.length * .052); this.val.say(d * .8); this.A.babble(t, .72); const id = this.vid = {}; this.after(d + 1.1, () => { if (this.vid === id) this.ui.val(''); }, true); return d; }
   async line(t, extra = .35) { await this.wait(this.val_(t) + extra, true); }
   give(p, n) { if (!n) return; p.score += n; this.gain.set(p, (this.gain.get(p) || 0) + n); this.ui.chips(this.players, !$('chips').classList.contains('off')); }
+  /** The gore switch. Off means stuffing instead of blood, everywhere, and it is remembered. */
+  setGore(on) { this.gore = this.fx.gory = !!on; if (!on) { this.fx.mop(); for (const k in this.heroes) this.heroes[k].clean(); } try { localStorage.ruckusGore = on ? 'on' : 'off'; } catch { /* private mode */ } }
+  /** Somebody dies, for now. They burst where they stand and stay gone until S.put, or until the game shows them again.
+   *  burst false: only a wound. y: height of the ground, null if there is none. k: how much of a mess. */
+  splat(p, { burst = true, y, k = 1 } = {}) {
+    const h = p.hero || p, X = h.root.position, s = h.root.scale.x, f = y === undefined ? h.groundY ?? X.y : y, Y = X.y + .8 * s; this.fx.gore(X.x, Y, X.z, (burst ? 44 : 16) * k | 0, burst ? 7 : 4.5, f);
+    if (!burst) { this.A.play('squish'); if (this.gore) this.fx.job(h.cream(1, true)); if (f !== null) this.fx.pool(X.x, f, X.z, 1.1 * s); return; }
+    this.fx.gibs(X.x, Y, X.z, h.color, 13 * k | 0, 7, f); this.fx.parts(h, f); if (f !== null) for (let i = 0; i < 3; i++) this.fx.pool(X.x + (Math.random() - .5) * 1.8 * i, f, X.z + (Math.random() - .5) * 1.6 * i, (2.6 - i * .6) * Math.max(.8, s)); this.A.play('gib'); this.E.shake(.45); h.root.visible = false; this.W.count(++this.deaths); if (this.gore && Math.random() < .4) this.ui.lens(1);
+  }
   put(p, x, y, z, ry = 0) { const h = p.hero || p; h.root.visible = true; h.root.position.set(x, y, z); h.root.rotation.set(0, ry, 0); h.root.scale.setScalar(1); h.tilt.rotation.set(0, 0, 0); h.tilt.position.y = h.pivot; h.groundY = y; h.speed = 0; h.a = {}; h.lookAt = null; h.hideBlob = false; h.last.set(x, y, z); return h; }
-  reset() { this.E.roll = this.E.rollV = 0; this.W.solo(false); this.W.seats = this.W.full; this.E.dimG = 0; this.E.spotGoal = 0; this.E.focusG = 0; this.E.slowT = 0; this.E.slow = 1; this.E.shadowSize(12); this.E.sun.target.position.set(0, 0, 0); this.W.hypeG = .3; this.W.crowd.visible = true; this.W.stageG.visible = true; this.A.duck(false); this.A.speed(1); for (const p of this.players) { p.hero.root.visible = false; p.hero.act('idle', 'neutral'); p.hero.stiff = 190; p.axis.x = p.axis.y = 0; p.hero.flash(0); } this.val.root.visible = false; this.ui.untag(); this.ui.unpin(); this.ui.panel(); this.ui.unask(); this.ui.unslam(); this.ui.help(''); }
+  reset() { this.fx.mop(); this.E.pure = 0; for (const p of this.players) p.hero.clean(); this.E.roll = this.E.rollV = 0; this.W.solo(false); this.W.seats = this.W.full; this.E.dimG = 0; this.E.spotGoal = 0; this.E.focusG = 0; this.E.slowT = 0; this.E.slow = 1; this.E.shadowSize(12); this.E.sun.target.position.set(0, 0, 0); this.W.hypeG = .3; this.W.crowd.visible = true; this.W.stageG.visible = true; this.A.duck(false); this.A.speed(1); for (const p of this.players) { p.hero.root.visible = false; p.hero.act('idle', 'neutral'); p.hero.stiff = 190; p.axis.x = p.axis.y = 0; p.hero.flash(0); } this.val.root.visible = false; this.ui.untag(); this.ui.unpin(); this.ui.panel(); this.ui.unask(); this.ui.unslam(); this.ui.help(''); }
   valAt(x, z, ry = 0, y = 0) { this.put(this.val, x, y, z, ry); this.val.act('talk', 'happy'); }
   // Everyone chooses once. Somebody without a private screen (their phone is the camera, or is on the TV) borrows a friend's phone when the friend has finished.
   async ask(ps, q, optsFor, { sec = 10, bot = () => null, msg = 'Locked. Look up!', panel = true, kind = 'choose', more = () => ({}), secret = true, on = () => {} } = {}) {
@@ -150,7 +159,7 @@ export class Show {
   }
   setStart() { const n = this.humans.some(p => p.tok) ? this.humans.length : 0; const b = $('go'); b.textContent = n > 1 ? `Start the party (${n})` : 'Play now'; $('wait').textContent = n > 1 ? n > 7 ? 'Full house' : 'Room for more' : 'Scan to join'; }
   async title() {
-    this.phase = 'title'; this.game = null; this.reset(); this.W.signM.visible = false; this.ui.unboard(); $('awards').hidden = true; this.ui.clearChips(); this.ui.chips([], false); this.W.setMood('day'); this.seats.home(); for (const p of [...this.players]) if (p.bot) this.drop(p); else { p.score = 0; p.landed = false; p.stats = Object.fromEntries(STATS.map(k => [k, 0])); p.hero.clean(); this.screen(p, this.lob); }
+    this.phase = 'title'; this.game = null; this.W.count(this.deaths = 0); this.reset(); this.W.signM.visible = false; this.ui.unboard(); $('awards').hidden = true; this.ui.clearChips(); this.ui.chips([], false); this.W.setMood('day'); this.seats.home(); for (const p of [...this.players]) if (p.bot) this.drop(p); else { p.score = 0; p.landed = false; p.stats = Object.fromEntries(STATS.map(k => [k, 0])); p.hero.clean(); this.screen(p, this.lob); }
     if (!this.humans.length) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.arrived = false; this.W.seats = this.W.seatU.value = 0; this.W.hypeG = .15; this.E.dim = .92; this.E.shot([-.9, 3.4, 17], [-.9, 2.9, 0], 34, 2, true); this.E.shot([-.9, 3, 14.6], [-.9, 2.75, 0], 34, .7); this.A.song('lobby'); this.lobby(); this.menu(); $('title').classList.remove('more'); $('more').textContent = 'More'; this.after(this.humans.some(p => !p.local) ? .1 : 1.5, () => { if (this.phase === 'title') { this.arrived = true; this.lobby(); } }, true); $('title').classList.remove('off'); this.used.clear();
     const mode = await new Promise(r => { this.go = m => { this.go = null; r(m); }; }); $('title').classList.add('off'); this.A.play('select'); return mode;
   }

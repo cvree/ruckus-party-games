@@ -1,9 +1,10 @@
 // The cast: things that fell down the back of the couch.
 import * as THREE from 'three';
 import { sculpt as clay, S, smooth, clamp } from './sdf.js';
-import { mat, glow } from './materials.js';
+import { mat as dirty, glow } from './materials.js';
 import { LITE } from './device.js';
 
+const mat = o => dirty({ mute: .22, tx: 13, ...o }); // the staff stay brighter than the building, so you can find yourself
 const sculpt = LITE ? (f, b, cell) => clay(f, b, cell * 1.18, true) : clay;
 const { sphere, ell, cap, box, cyl, torus, torusY } = S;
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; return o; };

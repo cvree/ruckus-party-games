@@ -65,7 +65,7 @@ export class HeroSkin {
     };
     walk(h.body); h.feet.forEach(f => { put(f, both, 2, f.geometry, { ...look(f.material), sole: f.material.userData.u.uC2.value }); seen.push(f); });
     // limbs: t, cos, sin; bent in the vertex shader
-    const lg = new THREE.BufferGeometry(), lp = [], li = [], R = 8, L = 9; for (let i = 0; i <= L; i++) for (let j = 0; j <= R; j++) { const a = j / R * 6.28318; lp.push(i / L, Math.cos(a), Math.sin(a)); if (i < L && j < R) { const q = i * (R + 1) + j; li.push(q, q + 1, q + R + 1, q + R + 1, q + 1, q + R + 2); } } lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(lp, 3)); lg.setIndex(li);
+    const lg = new THREE.BufferGeometry(), lp = [], li = [], R = 5, L = 5; for (let i = 0; i <= L; i++) for (let j = 0; j <= R; j++) { const a = j / R * 6.28318; lp.push(i / L, Math.cos(a), Math.sin(a)); if (i < L && j < R) { const q = i * (R + 1) + j; li.push(q, q + 1, q + R + 1, q + R + 1, q + 1, q + R + 2); } } lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(lp, 3)); lg.setIndex(li);
     this.limbs = [...h.arms, ...h.legs]; this.limbs.forEach((l, i) => { cl.add(lg, null, look(l.mesh.material), i, 5, both); seen.push(l.mesh); });
     // hands: every glove shape is in the buffer, the index picks one
     this.gi = h.hands.map((hd, i) => { const m = hd.userData.m, o = new Map(); for (const g of gloves) { const ix = []; put(m, ix, 0, g); o.set(g, ix); } seen.push(m); return o; }); const max = this.gmax = Math.max(...gloves.map(g => g.index.count));
@@ -156,7 +156,7 @@ export class Pace {
 // ---------------------------------------------------------------- the renderer side
 export class LiteView {
   constructor(e, grade) {
-    this.e = e; const r = this.r = e.r; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 2, resolveDepthBuffer: false }); this.bloom = new Bloom(); this.black = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.black.needsUpdate = true;
+    this.e = e; const r = this.r = e.r; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 }); this.bloom = new Bloom(); this.black = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.black.needsUpdate = true;
     this.mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(grade.uniforms), vertexShader: grade.vertexShader, fragmentShader: grade.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse,tB;').replace('c*=exposure', 'c+=texture2D(tB,vUv).rgb*.156; c*=exposure'), depthTest: false, depthWrite: false }); this.u = this.mat.uniforms; this.u.tB = { value: this.black }; this.u.tDiffuse.value = this.rt.texture; this.q = new FullScreenQuad(this.mat);
     r.shadowMap.autoUpdate = false; e.scene.matrixWorldAutoUpdate = false; this.batch = new Batcher(e.scene); this.n = 0; let l = 0; try { l = +sessionStorage.rk_step || 0; } catch { /* private mode */ } this.pace = new Pace(clamp(l, 0, STEPS.length - 1));
   }
