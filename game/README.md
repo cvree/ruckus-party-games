@@ -28,7 +28,7 @@ Only names, characters and button presses travel. They are encrypted with a key 
 
 Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm start` in this folder, then open http://localhost:4321 in Chrome or Edge. This also works without internet, because the laptop passes the messages itself. If phones cannot connect, allow Node.js through the laptop's firewall. `PORT` changes the port and `PUBLIC_URL` the address in the code.
 
-## The nine games
+## The ten games
 
 "Pick a game" shows them all, what the room can play right now, and exactly what is missing when it cannot.
 
@@ -41,6 +41,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
 | Unqualified Champions | Draw, or type what it is | One person draws, everyone else guesses. A faster guess is worth more, and the artist earns from every right answer. | mouse, letters |
 | Property Damage | Joystick and SMASH | Smash the floor out from under each other. One fall and you are out. Last one standing wins the floor, best of three. Fell? Drop pianos through theirs. | WASD, space |
+| Face Value | Drag eight points on a face | Learn a stretched staff photo. It goes away. Pull the same face into shape from memory, twice. Marked out of 100. | mouse |
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
@@ -55,6 +56,8 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 **The judge.** Unqualified Champions has an AI that looks at the drawing and shouts wrong guesses. When somebody plays alone it also decides when the robots get it, for the words it knows; for the others they get lucky after a while. It is a small image classifier that runs inside the page on the phone that shows the game. There is no key, no server and no cost, and a drawing is never sent anywhere to be judged. It knows 141 things and compares each drawing with the word. On drawings from its own dataset that it had not seen, its first guess was right 74% of the time. It has not been tried on real players' drawings yet.
 
 **Motion.** Tilting is for the simple games, where it is the only thing to do. Games that also need a button use a joystick under the left thumb and a button under the right. An iPhone asks once for permission to read how it is being moved. Saying no is fine: every game also works by dragging a thumb, and "Joystick instead" switches at any time. "Re-centre" makes the way you hold the phone now the new middle. Nothing asks you to swing or shake the phone.
+
+**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Both are measured against doing nothing, so an untouched face is always 0 and a perfect one is 100. The face is always somebody who is in the game. The sums are in `public/js/core/warp.js`.
 
 ## Room Cam
 
