@@ -1,5 +1,6 @@
 // The special controllers: sealing a secret, holding your nerve, drawing, matching a colour, being the camera.
 import { Phone, el, img } from './phone.js';
+import { plan, solve, bend, hold, pack } from './core/warp.js';
 const clamp = (v, a = -1, b = 1) => Math.min(b, Math.max(a, v)), R = Phone.prototype, now = () => performance.now();
 const ICON = {
   case: '<rect x="-70" y="-34" width="140" height="92" rx="14" fill="#8a4a24"/><path d="M-26-34v-18q0-12 12-12h28q12 0 12 12v18" fill="none" stroke="#5b2d12" stroke-width="12"/><path d="M-70 4h140" stroke="#5b2d12" stroke-width="8"/><rect x="-14" y="-8" width="28" height="24" rx="5" fill="#ffc21f"/>',
@@ -62,6 +63,26 @@ R.s_guess = function (s, r) {
   const type = e => { if (this.live !== me) return removeEventListener('keydown', type); if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), v = /^[a-z]$/.test(k) ? k : k === 'backspace' ? '<' : k === 'enter' && !e.repeat ? '!' : ''; if (v) { e.preventDefault(); key(v); } }; addEventListener('keydown', type); r.append(box, say, kb); draw();
 };
 
+// ---------------------------------------------------------------- Face Value: eight points, one face, no photo
+/** The pictures in img/face-*.webp show this much of the character, in the units they are modelled in: from x -1.3 to 1.3 and from y -0.3 to 2.3. */
+const SEEN = 2.6, LOW = -.3, MESH = 13;
+R.s_face = function (s, r) {
+  if (this.fv?.x !== s.x) this.fv = { x: s.x, u: new Float32Array(16) }; const F = this.fv, P = plan(s.who), c = el('canvas', 'paper face'), g = c.getContext('2d'), pic = new Image(), W = 600, half = 1.2, k = W / 2 / half, X = x => W / 2 + x * k, Y = y => W / 2 - (y - P.mid) * k, me = this.live = {}; let id = null, on = -1, from = null, sent = 0, late = 0, due = 0; c.width = c.height = W;
+  heads({ q: 'Drag the points to match the photo' }, r);
+  const paint = () => { // the picture, cut into triangles and laid over the stretched skin
+    due = 0; if (this.live !== me) return; g.clearRect(0, 0, W, W); const C = solve(P, F.u), d = [0, 0], at = []; for (let j = 0; j <= MESH; j++) for (let i = 0; i <= MESH; i++) { const x = (i / MESH - .5) * SEEN, y = LOW + (1 - j / MESH) * SEEN; bend(P, C, x, y, d); at.push([X(x + d[0]), Y(y + d[1])]); }
+    if (pic.naturalWidth) { g.imageSmoothingEnabled = false; const q = pic.naturalWidth / MESH, tri = (a, b, e, sx, sy, up) => { // a is the square corner of the triangle, b is one step along x from it, e one step along y
+      const ux = (b[0] - a[0]) / q * up, uy = (b[1] - a[1]) / q * up, vx = (e[0] - a[0]) / q * up, vy = (e[1] - a[1]) / q * up, mx = (a[0] + b[0] + e[0]) / 3, my = (a[1] + b[1] + e[1]) / 3; g.save(); g.beginPath(); for (const p of [a, b, e]) { const l = Math.hypot(p[0] - mx, p[1] - my) || 1; g.lineTo(p[0] + (p[0] - mx) / l * 1.2, p[1] + (p[1] - my) / l * 1.2); } g.clip(); g.transform(ux, uy, vx, vy, a[0] - ux * sx - vx * sy, a[1] - uy * sx - vy * sy); g.drawImage(pic, 0, 0); g.restore(); };
+      for (let j = 0; j < MESH; j++) for (let i = 0; i < MESH; i++) { const n = j * (MESH + 1) + i, m = n + MESH + 1; tri(at[n], at[n + 1], at[m], i * q, j * q, 1); tri(at[m + 1], at[m], at[n + 1], (i + 1) * q, (j + 1) * q, -1); } }
+    P.at.forEach(([x, y], i) => { const px = X(x + F.u[i * 2]), py = Y(y + F.u[i * 2 + 1]), b = i === on; g.beginPath(); g.arc(px, py, b ? 25 : 18, 0, 7); g.fillStyle = b ? '#fff' : '#e3a81b'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#14110d'; g.stroke(); });
+  };
+  const soon = () => { if (!due) due = requestAnimationFrame(paint); }, save = () => { clearTimeout(late); late = 0; sent = now(); this.st.art = `${s.x}|${pack(F.u)}`; this.push(); }, live = () => { if (now() - sent > 110) save(); else if (!late) late = setTimeout(() => { if (this.live === me) save(); }, 110); };
+  const pt = e => { const b = c.getBoundingClientRect(); return [((e.clientX - b.left) / b.width * W - W / 2) / k, P.mid - ((e.clientY - b.top) / b.height * W - W / 2) / k]; };
+  c.onpointerdown = e => { if (id !== null) return; const p = pt(e); let far = .42; P.at.forEach(([x, y], i) => { const l = Math.hypot(x + F.u[i * 2] - p[0], y + F.u[i * 2 + 1] - p[1]); if (l < far) { far = l; on = i; } }); if (on < 0) return; e.preventDefault(); id = e.pointerId; try { c.setPointerCapture(id); } catch { /* synthetic */ } from = [p[0] - F.u[on * 2], p[1] - F.u[on * 2 + 1]]; navigator.vibrate?.(10); soon(); };
+  c.onpointermove = e => { if (e.pointerId !== id) return; const p = pt(e); hold(F.u, on, p[0] - from[0], p[1] - from[1]); soon(); live(); }; c.onpointerup = c.onpointercancel = e => { if (e.pointerId !== id) return; id = null; on = -1; soon(); save(); };
+  const bar = el('div', 'inks two'), un = el('button', 'tool', 'Start over'), ok = el('button', 'tool go', 'Done'); un.onclick = () => { F.u.fill(0); soon(); save(); }; ok.onclick = () => { save(); this.act('done'); }; bar.append(un, ok); r.append(c, bar); pic.onload = soon; pic.src = `img/face-${s.who}.webp`; paint(); // nothing is sent until something is pulled, so a phone that comes back does not wipe its own work
+};
+
 // ---------------------------------------------------------------- Fetch!: point me at something that colour
 const lab = (r, g, b) => { const f = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; r = f(r); g = f(g); b = f(b); const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459085 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
 /** How alike two colours look, 0 to 100 (OKLab; hue counts for more than brightness, because rooms are dark). */
@@ -87,7 +108,7 @@ R.beCam = async function () {
 };
 for (const k of ['s_cards', 's_choose', 's_move', 's_stick', 's_hunt', 's_text']) wrap(k);
 /** The same controllers, laid over the game, for whoever is playing on the screen everybody can see. */
-const OVER = new Set(['cards', 'draw', 'guess', 'hunt', 'text', 'heckle']);
+const OVER = new Set(['cards', 'draw', 'face', 'guess', 'hunt', 'text', 'heckle']);
 export class Pad {
   constructor(S) { this.S = S; const me = this.p = Object.create(Phone.prototype), r = this.r = document.getElementById('ph'); Object.assign(me, { r, st: {}, last: null, mo: { ok: false, use() {}, centre() {}, get: () => [0, 0] }, act: (k, v) => { S.A.play('tick'); S.act(S.local, k, v); }, push: () => { if (S.local) S.local.art = me.st.art; }, axis() {}, beep: () => S.A.play('tick'), tint() {} }); this.key = ''; }
   show(s) { const on = OVER.has(s.k) && this.S.game, k = on ? JSON.stringify({ ...s, v: 0 }) : ''; if (k === this.key) return; this.key = k; const me = this.p; me.live = null; me.off?.(); me.off = null; this.r.replaceChildren(); this.r.hidden = !on; document.body.classList.toggle('padded', !!on); this.r.dataset.k = on ? s.k : ''; if (!on) { me.st = {}; return; } if (!s.pass) me.passed = null; const b = document.createElement('div'); b.className = 'top'; this.r.append(b); me['s_' + s.k]({ h: this.S.local.heroId, ...s }, this.r); }
