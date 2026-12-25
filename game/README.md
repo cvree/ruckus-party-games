@@ -39,7 +39,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
 | Unqualified Champions | Draw with six inks | One prompt, 35 seconds, best drawing wins. The couch votes. With one or two people a small AI judge picks the most accurate. | mouse |
-| Property Damage | Joystick and JUMP | Every tile you touch falls a moment later. Keep moving, five storeys down. Out? Aim and drop pianos. | WASD, space |
+| Property Damage | Joystick and SMASH | Smash the floor out from under each other. One fall and you are out. Last one standing wins the floor, best of three. Fell? Drop pianos through theirs. | WASD, space |
 | Don't Drop Gerald | Tilt it like a tray | Roll your own meatball into as many bells as you can. | mouse or WASD |
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | One Pie Each | Point it at the TV and tap THROW, or lean to dodge | Two people dodge, everyone else throws. | aim and click, or A D S |
