@@ -1,0 +1,55 @@
+5.4s console ready
+5.7s online true
+5.8s https://cvree.github.io/ruckus-party-games/#NNNK
+6.5s Ana found the party 446 ms after opening the link
+7.1s Ana is in
+7.8s Bo found the party 439 ms after opening the link
+8.7s Bo is in
+21.2s Ana steered right and the wheel followed
+33.3s drew 43 frames in 4 s (this machine is not a phone)
+33.4s route direct,direct
+33.4s phase game Lefty,Ana,Bo
+37.1s finders game stick
+39.9s trust game cards
+41.7s flinch game flinch
+43.9s enemy game stick
+46.1s fetch game hunt
+47.9s champs game draw
+50.9s damage game stick
+53.7s face game face
+53.7s console connections
+  0:0.0s new
+  0:0.0s mine udp 2113937151 35955 typ host generation 0 ufrag mim+ network-cost 999
+  0:0.1s mine udp 1677729535 45080 typ srflx raddr ip rport 0 generation 0 ufrag mim+ network-cost 999
+  remote answer with 0 candidates
+  0:0.2s ice checking
+  0:0.2s conn connecting
+  0:0.2s ice connected
+  0:0.2s conn connected
+  8:0.0s new
+  remote offer with 0 candidates
+  8:0.0s ice checking
+  8:0.0s conn connecting
+  8:0.0s mine udp 2113937151 57483 typ host generation 0 ufrag +ZlK network-cost 999
+  8:0.0s mine udp 1677729535 45083 typ srflx raddr ip rport 0 generation 0 ufrag +ZlK network-cost 999
+  8:0.1s ice connected
+  8:0.1s conn connected
+53.7s Ana connections
+  0:0.0s new
+  remote offer with 0 candidates
+  0:0.0s mine udp 2113937151 44131 typ host generation 0 ufrag ugNY network-cost 999
+  0:0.0s mine udp 1677729535 45081 typ srflx raddr ip rport 0 generation 0 ufrag ugNY network-cost 999
+  0:0.1s ice checking
+  0:0.1s conn connecting
+  0:0.1s ice connected
+  0:0.1s conn connected
+53.7s Bo connections
+  0:0.0s new
+  0:0.0s mine udp 2113937151 55537 typ host generation 0 ufrag iD2A network-cost 999
+  0:0.0s mine udp 1677729535 45082 typ srflx raddr ip rport 0 generation 0 ufrag iD2A network-cost 999
+  remote answer with 0 candidates
+  0:0.3s ice checking
+  0:0.3s conn connecting
+  0:0.3s ice connected
+  0:0.3s conn connected
+53.9s ALL OK
