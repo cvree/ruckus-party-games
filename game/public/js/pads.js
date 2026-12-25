@@ -18,11 +18,11 @@ const wrap = k => { const f = R[k]; R[k] = function (s, r) { if (!s.pass || this
 
 // ---------------------------------------------------------------- Trust Issues: hold a card down to seal it
 R.s_cards = function (s, r) {
-  heads({ q: s.clue || s.q }, r); const g = el('div', 'cards'), done = []; let ins = 0, bi = null; const f = (b, o) => { let t = 0, id = 0; const stop = () => { cancelAnimationFrame(id); id = 0; b.style.setProperty('--k', 0); };
-    const go = e => { e?.preventDefault(); if (id || this.sealed) return; t = now(); const tick = () => { const k = (now() - t) / 650; b.style.setProperty('--k', Math.min(1, k)); if (k >= 1) { id = 0; navigator.vibrate?.(40); this.act('pick', [o.id, ins]); r.replaceChildren(); const m = el('div', 'mid'), w = el('div', 'wax'); w.append(img('val')); m.append(w, el('h1', 'out', 'Sealed'), el('p', '', 'Now look innocent.')); r.append(m); } else id = requestAnimationFrame(tick); }; tick(); };
+  heads({ q: s.q }, r); const g = el('div', 'cards'), done = []; const f = (b, o) => { let t = 0, id = 0; const stop = () => { cancelAnimationFrame(id); id = 0; b.style.setProperty('--k', 0); };
+    const go = e => { e?.preventDefault(); if (id || this.sealed) return; t = now(); const tick = () => { const k = (now() - t) / 650; b.style.setProperty('--k', Math.min(1, k)); if (k >= 1) { id = 0; navigator.vibrate?.(40); this.act('pick', o.id); r.replaceChildren(); const m = el('div', 'mid'), w = el('div', 'wax'); w.append(img('val')); m.append(w, el('h1', 'out', 'Sealed'), el('p', '', 'Now look innocent.')); r.append(m); } else id = requestAnimationFrame(tick); }; tick(); };
     b.onpointerdown = go; b.onpointerup = b.onpointercancel = b.onpointerleave = stop; b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) go(e); }; b.onkeyup = stop; };
-  for (const o of s.opts) { const b = el('button', 'card' + (o.id === 'door' ? ' exit' : '')); b.dataset.o = o.id; b.append(icon(o.id), el('b', '', o.n), el('span', '', o.v)); if (o.x) b.append(el('i', '', o.x)); f(b, o); g.append(b); done.push(b); }
-  r.append(g); if (s.ins) { bi = el('button', 'btn ins', 'Use my insurance'); bi.onclick = () => { ins = ins ? 0 : 1; bi.classList.toggle('on', !!ins); bi.textContent = ins ? 'Insured: 100 back if it blows' : 'Use my insurance'; this.beep(); }; r.append(bi); } r.append(el('p', 'tiny', 'Hold a card to seal it'));
+  for (const o of s.opts) { const b = el('button', 'card' + (o.id === 'door' ? ' exit' : '')); b.dataset.o = o.id; b.append(icon(o.id), el('b', '', o.n), el('span', '', o.v)); f(b, o); g.append(b); done.push(b); }
+  r.append(g); r.append(el('p', 'tiny', 'Hold a card to seal it'));
 };
 
 // ---------------------------------------------------------------- Don't Flinch: the time is taken here, on the phone, not when the message lands

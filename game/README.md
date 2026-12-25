@@ -26,16 +26,17 @@ Only names, characters and button presses travel. They are encrypted with a key 
 
 Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm start` in this folder, then open http://localhost:4321 in Chrome or Edge. This also works without internet, because the laptop passes the messages itself. If phones cannot connect, allow Node.js through the laptop's firewall. `PORT` changes the port and `PUBLIC_URL` the address in the code.
 
-## The thirteen games
+## The fourteen games
 
 "Pick a game" shows them all, what the room can play right now, and exactly what is missing when it cannot.
 
 | Game | On the phone | What happens | Keyboard |
 |---|---|---|---|
-| Trust Issues | Sealed cards, held down to lock | Everyone grabs a prize in secret. Same pick as somebody else and nobody gets it. | click |
+| Finders Keepers | Joystick, nothing else | Grab loot and carry it home on your head. The best things are farthest out, more loot makes you slower, and the vacuum comes four times. | WASD or mouse |
+| Trust Issues | Sealed cards, held down to lock | Everyone grabs a prize in secret. Same pick as somebody else and nobody gets it. Three rounds, the last one doubles. | click |
 | Don't Flinch | Hold the button, then let go | A duel that lies to you. Everyone else heckles. | hold and let go of space |
 | Panic Room | Tap a lane, hold DUCK | Ten disasters, three lanes, one of them upside down. | A D, space |
-| Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball. | mouse, space, E |
+| Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
 | Unqualified Champions | Draw with six inks | One prompt, everybody draws it, best drawing wins. The couch votes. With one or two people a small AI judge picks the most accurate. | mouse |
 | Property Damage | Joystick and JUMP | Every tile you touch falls a moment later. Keep moving, five storeys down. | WASD, space |
@@ -64,7 +65,7 @@ A spare phone can do it too: join, tap "Use this phone as the Room Cam" and stan
 
 ## What has and has not been tested
 
-Tested: whole parties with robots, simulated phones that send real tilt readings, joining with no server, reload, late joining, a sleeping phone, and Room Cam with a prepared video clip. All thirteen games were played to the end with two and with three simulated people and no robots, and whole parties by one person with robots. Simulated phones dropped out, came back, moved to another phone, stepped out and joined late in the middle of a party, everybody dropped at once, and the TV phone reloaded. `.github/workflows/live-check.yml` plays the live site in Chrome's and Safari's engines after each release.
+Tested: whole parties with robots, simulated phones that send real tilt readings, joining with no server, reload, late joining, a sleeping phone, and Room Cam with a prepared video clip. All fourteen games were played to the end with two and with three simulated people and no robots, and whole parties by one person with robots. Simulated phones dropped out, came back, moved to another phone, stepped out and joined late in the middle of a party, everybody dropped at once, and the TV phone reloaded. `.github/workflows/live-check.yml` plays the live site in Chrome's and Safari's engines after each release.
 Not tested: a phone as the Room Cam with a real person in view, the motion sensors of a real phone, a real Roku or AirPlay, delay between phone and TV, frame rate on real graphics hardware, or real people.
 
 ## Third-party code
