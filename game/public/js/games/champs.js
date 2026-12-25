@@ -1,7 +1,8 @@
 // UNQUALIFIED CHAMPIONS. One person draws, everybody else types what it is. The faster you get it, the more it pays, and the artist earns from every right answer.
 import * as THREE from 'three';
 import { clamp, lerp } from '../core/sdf.js';
-import { G, put, gold, steel, sign, text } from '../core/set.js';
+import { G, put, steel, sign, text } from '../core/set.js';
+import { C as PAL } from '../core/grunge.js';
 import { merge, at } from '../core/geo.js';
 import { el } from '../ui.js';
 import { pick, shuffle } from '../show.js';
@@ -36,7 +37,7 @@ function unpack(s) { // somebody else's phone sent this, so believe nothing
 }
 function paint(g, l, k = 1, N = 400) { let left = Math.ceil(l.reduce((n, s) => n + s[2].length, 0) * k); g.clearRect(0, 0, N, N); g.lineCap = g.lineJoin = 'round'; for (const [c, w, p] of l) { if (left <= 0) break; const q = p.slice(0, left); left -= p.length; g.globalCompositeOperation = c === 6 ? 'destination-out' : 'source-over'; g.strokeStyle = INKS[c] || '#000'; g.lineWidth = [14, 30, 62][w] * N / 600; g.beginPath(); q.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * N / 100, y * N / 100)); if (q.length === 1) g.lineTo(q[0][0] * N / 100 + .1, q[0][1] * N / 100); g.stroke(); } g.globalCompositeOperation = 'source-over'; }
 const cnv = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }, tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-const glove = () => GEO ||= merge([[G.ball(.42, 24), '#ffffff', at(0, 0, 0)], [G.ball(.2, 16), '#ffffff', at(.3, .06, .16)], [G.cyl(.27, .33, .34, 20), '#fff4dc', at(0, -.46, 0)], [G.torus(.3, .05), '#24104f', at(0, -.36, 0, Math.PI / 2)]]);
+const glove = () => GEO ||= merge([[G.ball(.42, 24), '#ffffff', at(0, 0, 0)], [G.ball(.2, 16), '#ffffff', at(.3, .06, .16)], [G.cyl(.27, .33, .34, 20), '#fff4dc', at(0, -.46, 0)], [G.torus(.3, .05), PAL.ink, at(0, -.36, 0, Math.PI / 2)]]);
 /** A drawing, cut out of a cardboard box and given gloves. */
 class Fighter {
   constructor(l, name, col) {
@@ -70,14 +71,14 @@ export class Champs {
     this.robot();
   }
   robot() { // one careful owner, no training in art
-    const r = this.bot = new THREE.Group(), b = this.bb = new THREE.Group(); r.userData.noBatch = 1; r.add(b); this.g.add(r); r.visible = false; r.position.set(11, 4, 0); put(b, G.box(1.7, 1.35, 1.1, .22), { color: '#ff8a2b', roughness: .3, clearcoat: 1, rim: .8 }); put(b, G.box(1.42, 1.05, .1, .12), '#24104f', 0, 0, .54); this.face = sign(b, 1.3, .94, () => {}, 0, 0, .61); this.fc = this.face.material.map.image.getContext('2d');
+    const r = this.bot = new THREE.Group(), b = this.bb = new THREE.Group(); r.userData.noBatch = 1; r.add(b); this.g.add(r); r.visible = false; r.position.set(11, 4, 0); put(b, G.box(1.7, 1.35, 1.1, .22), { color: PAL.hazard, roughness: .3, clearcoat: 1, rim: .8 }); put(b, G.box(1.42, 1.05, .1, .12), PAL.ink, 0, 0, .54); this.face = sign(b, 1.3, .94, () => {}, 0, 0, .61); this.fc = this.face.material.map.image.getContext('2d');
     const W = { color: '#fffaf0', roughness: .9, rim: .6 }; for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; put(b, G.ball(.27, 14), W, Math.cos(a) * .86, .5 + Math.sin(a) * .42, .12); } for (const s of [-1, 1]) for (let j = 0; j < 3; j++) put(b, G.ball(.23 - j * .02, 14), W, s * .98, .22 - j * .34, .12); for (let j = 0; j < 4; j++) put(b, G.ball(.22, 14), W, (j - 1.5) * .34, .82, .36);
     put(b, G.cone(.34, .5, 24), steel, 0, -.86, 0, Math.PI); this.arm = new THREE.Group(); this.arm.position.set(1.02, -.3, .3); b.add(this.arm); put(this.arm, G.cyl(.05, .05, .9, 10), WOOD, 0, .4, 0); put(this.arm, G.cyl(.2, .2, .6, 20), WOOD, 0, .85, 0, 0, 0, Math.PI / 2); this.mood('idle');
   }
-  mood(m) { if (this.md === m) return; this.md = m; const c = this.fc; if (!c) return; const w = c.canvas.width, h = c.canvas.height; c.fillStyle = '#0d2b4d'; c.fillRect(0, 0, w, h); c.fillStyle = c.strokeStyle = { love: '#ff7fb6', no: '#ff6a4a' }[m] || '#7df5ff'; c.lineWidth = 9; c.lineCap = c.lineJoin = 'round'; for (const s of [-1, 1]) { const x = w / 2 + s * 36, y = h * .42; c.beginPath(); if (m === 'love') { c.moveTo(x, y + 20); c.bezierCurveTo(x - 34, y - 6, x - 14, y - 28, x, y - 8); c.bezierCurveTo(x + 14, y - 28, x + 34, y - 6, x, y + 20); c.fill(); } else if (m === 'scan') { c.moveTo(x - 17, y); c.lineTo(x + 17, y); c.stroke(); } else if (m === 'no') { c.moveTo(x - s * 16, y + 8); c.lineTo(x + s * 14, y - 12); c.moveTo(x, y + 14); c.lineTo(x + .1, y + 14); c.stroke(); } else { c.ellipse(x, y, 11, 16, 0, 0, 7); c.fill(); } } c.beginPath(); if (m === 'no') c.arc(w / 2, h * .9, 22, 3.5, 5.9); else if (m === 'scan') { c.moveTo(w / 2 - 14, h * .76); c.lineTo(w / 2 + 14, h * .76); } else c.arc(w / 2, h * .62, 22, .4, 2.7); c.stroke(); this.face.material.map.needsUpdate = true; }
+  mood(m) { if (this.md === m) return; this.md = m; const c = this.fc; if (!c) return; const w = c.canvas.width, h = c.canvas.height; c.fillStyle = PAL.dark; c.fillRect(0, 0, w, h); c.fillStyle = c.strokeStyle = { love: PAL.hazard, no: '#d8402c' }[m] || '#c9cf9a'; c.lineWidth = 9; c.lineCap = c.lineJoin = 'round'; for (const s of [-1, 1]) { const x = w / 2 + s * 36, y = h * .42; c.beginPath(); if (m === 'love') { c.moveTo(x, y + 20); c.bezierCurveTo(x - 34, y - 6, x - 14, y - 28, x, y - 8); c.bezierCurveTo(x + 14, y - 28, x + 34, y - 6, x, y + 20); c.fill(); } else if (m === 'scan') { c.moveTo(x - 17, y); c.lineTo(x + 17, y); c.stroke(); } else if (m === 'no') { c.moveTo(x - s * 16, y + 8); c.lineTo(x + s * 14, y - 12); c.moveTo(x, y + 14); c.lineTo(x + .1, y + 14); c.stroke(); } else { c.ellipse(x, y, 11, 16, 0, 0, 7); c.fill(); } } c.beginPath(); if (m === 'no') c.arc(w / 2, h * .9, 22, 3.5, 5.9); else if (m === 'scan') { c.moveTo(w / 2 - 14, h * .76); c.lineTo(w / 2 + 14, h * .76); } else c.arc(w / 2, h * .62, 22, .4, 2.7); c.stroke(); this.face.material.map.needsUpdate = true; }
   // ---------------------------------------------------------------- the board
-  blank(big = '', small = '') { const c = this.cv.getContext('2d'); this.l = []; this.seen = 0; c.fillStyle = '#d9cdae'; c.fillRect(0, 0, 640, 640); if (big) { text(c, small, 320, 220, 44, '#7a3c1c', { max: 560 }); text(c, big, 320, 320, 110, '#b3261a', { max: 580 }); } this.tx.needsUpdate = true; }
-  paint() { const c = this.cv.getContext('2d'), n = this.l.reduce((a, s) => a + s[2].length, 0); paint(this.ink.getContext('2d'), this.l, n ? this.seen / n : 0, 640); c.fillStyle = '#d9cdae'; c.fillRect(0, 0, 640, 640); c.drawImage(this.ink, 0, 0); this.tx.needsUpdate = true; }
+  blank(big = '', small = '') { const c = this.cv.getContext('2d'); this.l = []; this.seen = 0; c.fillStyle = PAL.paper; c.fillRect(0, 0, 640, 640); if (big) { text(c, small, 320, 220, 44, '#7a3c1c', { max: 560 }); text(c, big, 320, 320, 110, PAL.red, { max: 580 }); } this.tx.needsUpdate = true; }
+  paint() { const c = this.cv.getContext('2d'), n = this.l.reduce((a, s) => a + s[2].length, 0); paint(this.ink.getContext('2d'), this.l, n ? this.seen / n : 0, 640); c.fillStyle = PAL.paper; c.fillRect(0, 0, 640, 640); c.drawImage(this.ink, 0, 0); this.tx.needsUpdate = true; }
   /** Somebody says something out loud. */
   say(p, t, cls = '', s = 2.2) { const k = 'say' + p.no, id = p.sayId = {}; this.S.ui.pin(k, () => { const h = p.hero.headWorld(V()); h.y += p.hero.root.position.y > 5 ? -1.3 : 1.15; return h; }, 'bub ' + cls, el('span', '', t)); this.S.after(s, () => { if (p.sayId === id) this.S.ui.unpin(k); }); }
   seat(d) { const { S } = this; let i = 0; for (const p of S.players) { const [x, y] = p === d ? EASEL : SHELF[i++ % 7]; S.put(p, x, y, -1.2, -x * .03); p.hero.act(p === d ? 'think' : 'idle', 'happy'); this.score(p); } }
@@ -85,23 +86,29 @@ export class Champs {
   // ---------------------------------------------------------------- one evening of art
   async play() {
     const { S } = this, H = S.players.filter(p => !p.bot && !p.away), alone = H.length < 2, bots = shuffle(S.players.filter(p => p.bot)).slice(0, 3); this.alone = alone; for (const p of S.players) this.pts.set(p, 0);
-    await S.intro({ name: 'Unqualified Champions', how: 'One draws. Everyone else guesses. Fast guesses pay more.', song: 'sneak', mood: 'gold', c: '#ff4a35', set: () => { S.W.solo(true); this.seat(); S.E.shot([0, 5.1, 15], [0, 4.75, 0], 38, 1, true); S.E.shadowSize(13); } });
+    await S.intro({ name: 'Unqualified Champions', how: 'One draws. Everyone else guesses. Fast guesses pay more.', song: 'sneak', mood: 'gold', c: PAL.red, set: () => { S.W.solo(true); this.seat(); S.E.shot([0, 5.1, 15], [0, 4.75, 0], 38, 1, true); S.E.shadowSize(13); } });
     const Q = shuffle(H), turns = alone ? [Q[0], bots[0], Q[0], bots[1]].filter(Boolean) : Q.length < 4 ? [...Q, ...Q] : Q; for (const [i, d] of turns.entries()) if (S.players.includes(d) && !d.away && !d.donor) await this.turn(d, i);
     await this.end();
   }
   fresh(list, n = 1) { const U = this.S.drawn ||= new Set(), l = shuffle(list); let a = l.filter(w => !U.has(w)); if (a.length < n) { for (const w of list) U.delete(w); a = l; } return a.slice(0, n); }
   /** One of each, or two safe ones when the blood is switched off. */
-  offer() { const gore = this.S.gore !== false; return [...this.fresh(SAFE, gore ? 1 : 2).map(w => [w, '#fff4dc']), ...this.fresh(RUDE).map(w => [w, '#ff7fb6']), ...(gore ? this.fresh(GORY).map(w => [w, '#ff4a35', '#ffffff']) : [])]; }
+  offer() { const gore = this.S.gore !== false; return [...this.fresh(SAFE, gore ? 1 : 2).map(w => [w, PAL.paper]), ...this.fresh(RUDE).map(w => [w, PAL.hazard]), ...(gore ? this.fresh(GORY).map(w => [w, PAL.red, '#ffffff']) : [])]; }
   async word(d) { // the phone on the TV has no secrets, so its owner picks on a borrowed one
     const { S } = this; if (d.bot) { await S.wait(1.4); return this.fresh(Object.keys(DOODLES))[0]; } const o = this.offer(), shy = S.shy(d), v = (await S.ask([d], `${d.name} picks a word`, () => o.map(([w, c, f]) => ({ id: w, t: w, c, f })), { sec: 9, msg: 'Get ready to guess' })).get(d); return v || (shy ? null : o[0][0]);
   }
   async turn(d, i) {
-    const { S } = this, n = S.players.length; S.ui.unpin(); this.bot.visible = false; this.d = null; this.seat(d); this.blank(d.name.toUpperCase(), 'Now drawing'); S.look(`${d.name} is up`, 'Get your thumbs ready', S.players.filter(p => p !== d)); S.A.play('drum');
+    const { S } = this, n = S.players.length; S.ui.unpin(); this.bot.visible = false; this.d = null; this.seat(d); this.blank(d.name.toUpperCase(), 'Now drawing'); S.look(`${d.name} is up`, 'Get your thumbs ready', S.players.filter(p => p !== d)); S.A.play('drum'); const G1 = S.rank(S.players, p => this.pts.get(p) || 0)[0]; if (i && G1.length === 1 && G1[0] !== this.led) { this.led = G1[0]; S.val_(pick([`${this.led.name} is in front now. Unearned, but in front.`, `${this.led.name} takes the lead. Do not let it near a gallery.`])); }
     const w = await this.word(d); if (!w || d.away) { S.val_(`${d.name} never picked a word. Brave. Moving on.`); return S.wait(1.6); }
-    (S.drawn ||= new Set()).add(w); this.d = d; this.w = w; this.id = `c${this.no}t${i}`; this.shown = new Set(); this.got = new Map(); this.heard = new Set(); this.close = new Map(); this.sec = n > 4 ? 45 : 55; this.beg = S.now; this.stop = S.now + this.sec; this.next = S.now + 9; this.blank(); this.doodle = d.bot ? shaky(DOODLES[w](), 9 - d.skill * 5) : null; this.on = 1;
+    (S.drawn ||= new Set()).add(w); this.d = d; this.w = w; this.id = `c${this.no}t${i}`; this.shown = new Set(); this.got = new Map(); this.heard = new Set(); this.close = new Map(); this.rush = this.lone = 0; this.sec = n > 4 ? 45 : 55; this.beg = S.now; this.stop = S.now + this.sec; this.next = S.now + 9; this.blank(); this.doodle = d.bot ? shaky(DOODLES[w](), 9 - d.skill * 5) : null; this.on = 1;
     S.screen(d, { k: 'draw', x: this.id, q: S.shy(d) ? 'Draw your word. Say nothing.' : `Draw: ${w}` }); for (const p of this.rest()) this.pad(p); d.hero.act('think', 'sly'); S.A.play('whistle'); if (!i) S.val_(d.bot ? 'Type what you see. Fast pays more.' : 'No letters, no numbers, no talking. Go.');
     const row = this.row = el('div', 'blanks'), ck = S.ui.clock(); this.blanks(); S.ui.panel(row, ck);
-    await S.until(() => { ck.set(this.stop - S.now); this.hint(); return S.now >= this.stop || d.left || this.rest().every(p => this.got.has(p)); }); await this.reveal(d);
+    await S.until(() => { ck.set(this.stop - S.now); this.hint(); this.push(); return S.now >= this.stop || d.left || this.rest().every(p => this.got.has(p)); }); await this.reveal(d);
+  }
+  /** The end of a turn gets louder: ten seconds to go, or everybody waiting for one person. */
+  push() {
+    const { S } = this, R = this.rest(), L = R.filter(p => !this.got.has(p)), left = this.stop - S.now; if (!L.length) return;
+    if (!this.lone && R.length > 2 && L.length === 1 && left > 4) { this.lone = 1; L[0].hero.feel('scared', 3); S.val_(pick([`Everybody has it except ${L[0].name}. Nobody say anything. Just stare.`, `${L[0].name}, it is only you now. We can wait. We would rather not.`])); }
+    if (!this.rush && left < 10) { this.rush = 1; S.A.speed(1.14); this.d.hero.feel('scared', 3); if (!this.lone) S.val_(pick(['Ten seconds. Type something. Type anything.', 'Ten seconds. Panic is also a strategy.'])); }
   }
   /** Everybody who can still guess. */
   rest() { return this.S.players.filter(p => p !== this.d && !p.left && !p.donor); }
@@ -109,21 +116,21 @@ export class Champs {
   pad(p) { if (!p.bot && !this.got.has(p)) this.S.screen(p, { k: 'guess', x: this.id, m: this.mask(), c: this.close.get(p) || '', shy: this.S.shy(p) ? 1 : 0 }); }
   blanks() { this.row.replaceChildren(...this.mask().split(' ').map(q => { const s = el('span'); s.append(...[...q].map(c => el('b', c === '_' ? '' : 'on', c === '_' ? '' : c))); return s; })); }
   hint() { // letters turn up as the money runs out
-    const n = bare(this.w).length, max = n < 5 ? 1 : n < 9 ? 2 : 3, k = (this.S.now - this.beg) / this.sec; if (this.shown.size >= max || k < .4 + this.shown.size * .18) return; const l = [...this.w].map((c, i) => i).filter(i => this.w[i] !== ' ' && !this.shown.has(i)); this.shown.add(pick(l)); this.S.A.play('pling', 1.2); this.blanks(); for (const p of this.rest()) this.pad(p);
+    const n = bare(this.w).length, max = n < 5 ? 1 : n < 9 ? 2 : 3, k = (this.S.now - this.beg) / this.sec; if (this.shown.size >= max || k < .4 + this.shown.size * .18) return; const l = [...this.w].map((c, i) => i).filter(i => this.w[i] !== ' ' && !this.shown.has(i)); this.shown.add(pick(l)); this.S.A.play('lock'); this.blanks(); for (const p of this.rest()) this.pad(p);
   }
   /** 500 for an instant answer, 100 at the bell. */
   worth() { return Math.round((100 + 400 * clamp((this.stop - this.S.now) / this.sec, 0, 1)) / 10) * 10; }
   act(p, kind, v) {
     if (kind !== 'guess' || !this.on || p === this.d || this.got.has(p)) return; const g = bare(v); if (g.length < 2) return; const { S } = this, r = check(g, this.w, !p.bot && S.shy(p));
-    if (r === 'yes') { const n = this.worth(); this.got.set(p, n); this.pts.set(p, (this.pts.get(p) || 0) + n); this.score(p); this.say(p, `GOT IT +${n}`, 'yes', 3); if (!p.bot) S.screen(p, { k: 'look', msg: `+${n}`, sub: this.got.size > 1 ? 'Got it. Keep a straight face.' : 'First! Keep a straight face.' }); S.A.play('pling', 1 + this.got.size * .12); S.A.play('cheer', .5); p.hero.act('cheer', 'joy'); p.hero.squash(.6, 3); const h = p.hero.headWorld(V()); S.fx.stars(h.x, h.y, h.z + .5, 10, p.color, 4); return; }
+    if (r === 'yes') { const n = this.worth(); this.got.set(p, n); this.pts.set(p, (this.pts.get(p) || 0) + n); this.score(p); const first = this.got.size === 1, d = this.d; this.say(p, `${first ? 'FIRST' : 'GOT IT'} +${n}`, 'yes', 3); if (!p.bot) S.screen(p, { k: 'look', msg: `+${n}`, sub: this.got.size > 1 ? 'Got it. Keep a straight face.' : 'First! Keep a straight face.' }); S.reward(p, 'right', { k: Math.max(0, 5 - this.got.size) }); S.after(.4, () => { if (this.on && this.d === d) { S.reward(d, 'get', { k: this.got.size - 1 }); d.hero.squash(.75, 3); } }); for (const q of this.rest()) if (!this.got.has(q)) q.hero.feel(first ? 'shock' : 'betrayed', 1.2); p.hero.act('cheer', 'joy'); p.hero.squash(.6, 3); const h = p.hero.headWorld(V()); S.fx.stars(h.x, h.y, h.z + .5, 10, p.color, 4); return; }
     if (r === 'close') { this.close.set(p, g); this.pad(p); this.say(p, 'So close!', 'near', 1.8); S.A.play('boing', 1.3); return; } // never out loud: a near miss would give it away
     this.say(p, g + '?'); this.heard.add(g); S.A.play('bonk', .9 + Math.random() * .4); p.hero.feel(pick(['shock', 'sly', 'sad']), 1);
   }
   async reveal(d) {
-    const { S } = this, R = this.rest(), n = this.got.size, w = this.w; this.on = 0; S.ui.panel(); S.A.play('bell'); S.look('Look up!', `It was: ${w}`); if (this.doodle) { this.l = this.doodle; this.seen = 1e9; this.paint(); }
+    const { S } = this, R = this.rest(), n = this.got.size, w = this.w; this.on = 0; S.A.speed(1); S.ui.panel(); S.A.play('bell'); S.look('Look up!', `It was: ${w}`); if (this.doodle) { this.l = this.doodle; this.seen = 1e9; this.paint(); }
     const pay = R.length ? Math.round([...this.got.values()].reduce((a, b) => a + b, 0) / Math.max(R.length, n) / 20) * 10 : 0; if (pay) { this.pts.set(d, (this.pts.get(d) || 0) + pay); this.score(d); this.say(d, `+${pay} for the art`, 'yes', 3); } else if (R.length) { d.stats.ink++; S.after(.9, () => S.splat?.(d)); } // half of what the room earned, on average
     if (this.l.length && pay >= (this.best.get(d)?.pay ?? -1)) this.best.set(d, { l: this.l, pay }); d.hero.act(n ? 'flex' : 'sulk', n ? 'smug' : 'betrayed'); for (const p of R) if (!this.got.has(p)) p.hero.act('shrug', 'betrayed'); const a = [...this.got.keys()][0];
-    S.ui.slam(w.toUpperCase(), !n ? pick(FLOP) : n > 1 && n === R.length ? pick(GOOD) : `${a.name} got it first`, { t: 2.8, size: 'lo', c: n ? '#ffc21f' : '#ff4a35' }); S.A.play(n ? 'win' : 'aww'); await S.wait(n ? 3 : 3.4);
+    S.ui.slam(w.toUpperCase(), !n ? pick(FLOP) : n > 1 && n === R.length ? pick(GOOD) : `${a.name} got it first`, { t: 2.8, size: 'lo', c: n ? PAL.hazard : PAL.red }); if (!n) S.A.play('aww'); if (pay) S.after(.5, () => S.reward(d, 'bank')); await S.wait(n ? 3 : 3.4);
   }
   /** The winner's best drawing climbs down off the board to share the credit. */
   async end() {
@@ -150,5 +157,5 @@ export class Champs {
     const b = this.bot; if (b.visible && this.to) { b.position.lerp(this.to, 1 - Math.exp(-dt * 5)); this.bb.position.y = Math.sin(t * 3) * .12; this.bb.rotation.y = Math.sin(t * 1.4) * .2 - .2; } this.b.rotation.z = Math.sin(t * .7) * .004; this.f?.update(dt, 1);
   }
   gone() { /* rest() stops waiting for them, and a missing artist ends the turn */ }
-  dispose() { this.tx.dispose(); this.f?.free(); this.S.E.scene.remove(this.g); this.S.W.solo(false); for (const p of this.S.players) p.hero.lookAt = null; }
+  dispose() { this.S.A.speed(1); this.tx.dispose(); this.f?.free(); this.S.E.scene.remove(this.g); this.S.W.solo(false); for (const p of this.S.players) p.hero.lookAt = null; }
 }

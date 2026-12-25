@@ -7,7 +7,7 @@ let pw; try { pw = await import('playwright'); } catch { pw = createRequire(proc
 const { chromium } = pw.default || pw, OUT = path.join(import.meta.dirname, '../public/img'), URL_ = process.env.URL || 'http://localhost:4321/', only = process.argv.slice(2);
 const HEROES = ['lefty', 'keith', 'queenie', 'argyle', 'bunn', 'doublea', 'crisp', 'tuppence', 'val'];
 // game: [seconds in, seed]. Change the seconds if a picture caught a dull moment
-const CARDS = { finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, cushion: 10, champs: 14, damage: 12 };
+const CARDS = { finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, cushion: 10, champs: 30, damage: 12 };
 const want = id => !only.length || only.includes(id), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const open = async (width, height) => { const p = await b.newPage({ viewport: { width, height } }); await p.addInitScript(() => { window.TEST = 1; }); await p.goto(URL_); await p.waitForFunction(() => window.S?.go, null, { timeout: 90000 }); await p.evaluate(() => { const S = window.S; window.adv = async s => { for (let t = 0; t < s; t += .05) { S.frame(.05, false); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); } }; document.getElementById('hud').style.display = 'none'; S.E.steady = 1; }); return p; };
 const save = (name, url) => { fs.writeFileSync(path.join(OUT, name), Buffer.from(url.split(',')[1], 'base64')); console.log(name); };
