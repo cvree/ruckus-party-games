@@ -37,8 +37,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Don't Flinch | Hold the button, then let go | Everybody holds on while a theatre lies to them. Go too soon or go last and your own button punches you. Out? Heckle. Last one standing wins. | hold and let go of space |
 | Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
-| Unqualified Champions | Draw, or type what it is | One person draws, everyone else guesses. A faster guess is worth more, and the artist earns from every right answer. | mouse, letters |
-| Property Damage | Joystick and JUMP | Every tile you touch falls a moment later. Keep moving, five storeys down. Out? Aim and drop pianos. | WASD, space |
+| Property Damage | Joystick and SMASH | Smash the floor out from under each other. One fall and you are out. Last one standing wins the floor, best of three. Fell? Drop pianos through theirs. | WASD, space |
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
