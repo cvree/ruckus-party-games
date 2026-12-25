@@ -1,0 +1,9 @@
+6.9s iPhone 17 Pro, iOS 26.2
+131.0s simulator is up
+175.0s driver http://[::1]:9515
+216.8s FAILED Error: session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+    at W (file:///private/tmp/t/iphone.mjs:6:245)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///private/tmp/t/iphone.mjs:10:13 
+221.0s errors 0
+221.1s NOT OK

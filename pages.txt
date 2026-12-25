@@ -1,0 +1,7 @@
+  "status": "built",
+  "html_url": "https://cvree.github.io/ruckus-party-games/",
+  "build_type": "legacy",
+    "branch": "gh-pages",
+    "path": "/"
+website answered 200 after 1 tries
+<title>RuckUs Party Games</title>
