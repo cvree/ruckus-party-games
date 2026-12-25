@@ -28,5 +28,6 @@ TV party game with phones as controllers and a volunteered phone as a body-track
 - `public/js/phone.js` is the controller. The TV sends each phone one small `screen` object; both sides always send their whole state, so a reload just works.
 - `core/tracker.js` turns camera frames into joints on the device that sees them and drops the frame; `js/roomcam.js` applies them. A spare phone can be the camera and its owner keeps their seat.
 - Fetch! sends one coarse color, never a frame. Drawings travel as bounded strokes and are checked again in `champs.js`.
-- Characters are sculpted in code (`core/heroes.js`, `core/sdf.js`) and all sound is synthesised (`core/audio.js`). Everything is original. Keep it that way.
+- Characters are sculpted in code (`core/heroes.js`, `core/sdf.js`) and nothing is borrowed. Keep it that way.
+- Sound (`core/audio.js`): synthesised, with the owner's own recorded sounds (2026-12-25) layered on top from `public/snd/bank.mp3`, cut by `tools/sounds.py`. Call `S.A.play(name)`; `SCENES` swaps a sound for a better one in a particular game. Every sound must still work without the file. Big hits `pump` the music down. Every character has a note (`NOTES` in `core/meta.js`), used by their phone's taps and their landing.
 - Look: Overwatch and Fortnite level of finish, chunky, saturated, exaggerated. The owner judges by eye, so look at screenshots before calling something done.

@@ -1,5 +1,5 @@
 // The controller. One control at a time, and most of the time it says: look up.
-import { HEROES, CAST } from './core/meta.js';
+import { HEROES, CAST, NOTES } from './core/meta.js';
 import { connect } from './core/net.js';
 import { Motion } from './core/motion.js';
 export const el = (t, c = '', x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -17,7 +17,8 @@ export class Phone {
   push() { const t = performance.now(); this.st.c = this.ck ? [Math.round(t * 10) / 10, this.ck[0], this.ck[1]] : null; this.st.mo = this.mo.ok && !this.thumb ? 1 : 0; this.st.eye = navigator.mediaDevices?.getUserMedia ? 1 : 0; this.net?.send(this.st); }
   act(kind, v) { this.st.acts = [...this.st.acts.slice(-5), [++this.seq, kind, v]]; this.push(); navigator.vibrate?.(18); this.beep(); }
   axis(x, y) { const a = this.st.ax; if (Math.abs(a[0] - x) < .012 && Math.abs(a[1] - y) < .012 && (x || y)) return; this.st.ax = [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; this.moved = 1; }
-  beep() { try { const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)()), o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(420, A.currentTime); o.frequency.exponentialRampToValueAtTime(900, A.currentTime + .07); g.gain.setValueAtTime(.12, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + .1); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + .11); } catch { /* no audio */ } }
+  /** A tap plays your character's own note, the same one the TV gives you when you land. iPhones cannot buzz, so this is their buzz. */
+  beep() { try { const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)()), t = A.currentTime, f = 440 * 2 ** ((NOTES[CAST.indexOf(this.hero)] - 57) / 12); for (const [k, v, d] of [[1, .13, .16], [2.01, .04, .07]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f * k * .7, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .025); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .01); } } catch { /* no audio */ } }
   tint(c) { document.body.style.setProperty('--pc', c); }
   msg(a, b = '') { this.r.replaceChildren(); const m = el('div', 'mid'); m.append(el('h1', 'out', a)); if (b) m.append(el('p', '', b)); this.r.append(m); }
   joinUI() {
