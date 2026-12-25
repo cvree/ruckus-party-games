@@ -84,7 +84,7 @@ export class Show {
   screen(p, s) { p.screen = s; this.dirty = true; if (p.local) this.pad?.show(s); }
   screens(ps, f) { for (const p of ps) this.screen(p, typeof f === 'function' ? f(p) : f); }
   look(msg = 'Look up!', sub = '', ps = this.players) { this.screens(ps, { k: 'look', msg, sub }); }
-  publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < (this.quick ? 180 : 1500)) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.everyone) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight is the limit. It is a fire regulation. Shout abuse instead.' }; this.net.send({ host: 1, ck: performance.now(), ph: this.phase, taken: this.everyone.filter(p => !p.bot && (p.tok || this.phase !== 'title')).map(p => p.heroId), gone: this.seats.gone(), s }); }
+  publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < (this.quick ? 180 : 1500)) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.everyone) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score, fx: p.fx }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight is the limit. It is a fire regulation. Shout abuse instead.' }; this.net.send({ host: 1, ck: performance.now(), ph: this.phase, taken: this.everyone.filter(p => !p.bot && (p.tok || this.phase !== 'title')).map(p => p.heroId), gone: this.seats.gone(), s }); }
 
   // ---------------------------------------------------------------- the person at the laptop
   input() {
@@ -100,6 +100,9 @@ export class Show {
   val_(t, face_ = 'happy') { clearTimeout(this.vt); this.ui.val(t); const d = Math.max(1.5, t.length * .052); this.val.say(d * .8); this.A.babble(t, .72); const id = this.vid = {}; this.after(d + 1.1, () => { if (this.vid === id) this.ui.val(''); }, true); return d; }
   async line(t, extra = .35) { await this.wait(this.val_(t) + extra, true); }
   give(p, n) { if (!n) return; p.score += n; this.gain.set(p, (this.gain.get(p) || 0) + n); this.ui.chips(this.players, !$('chips').classList.contains('off')); }
+  /** Somebody did something good: their own sound on the TV and on their phone, and a word over their head. kind: see core/prize.js.
+   *  k climbs, for a run of the same thing. Only ever call it for the person who earned it. */
+  reward(p, kind, { txt = '', k = 0 } = {}) { this.A.prize(kind, CAST.indexOf(p.heroId), k); if (p.tok) { p.fx = [(p.fx?.[0] || 0) + 1, kind, k]; this.dirty = true; } if (txt) this.ui.pop(p, txt); }
   /** The gore switch. Off means stuffing instead of blood, everywhere, and it is remembered. */
   setGore(on) { this.gore = this.fx.gory = !!on; if (!on) { this.fx.mop(); for (const k in this.heroes) this.heroes[k].clean(); } try { localStorage.ruckusGore = on ? 'on' : 'off'; } catch { /* private mode */ } }
   /** Somebody dies, for now. They burst where they stand and stay gone until S.put, or until the game shows them again.

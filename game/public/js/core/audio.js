@@ -2,6 +2,7 @@
 // Recorded sounds are layered over synthesised ones, so if the file has not arrived yet the game still sounds complete.
 import { BANK } from './bank.js';
 import { NOTES } from './meta.js';
+import { PRIZES, climb } from './prize.js';
 const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const note = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return 12 * (+m[3] + 1) + N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
@@ -52,6 +53,11 @@ export class Audio {
   pump(to = .4, hold = .25) { const g = this.mg?.gain; if (!g) return; const t = this.t; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .012); g.setTargetAtTime(1, t + hold, .22); }
   /** Somebody's own little tune: on landing and on winning. */
   tune(i, win) { if (!this.x) return; const n = NOTES.length, a = NOTES[(i + n) % n], t = this.t + .01; (win ? [0, 7, 12, 16] : [0, 7, 12]).forEach((m, k) => { this.tone(hz(a + m), t + k * .085, .34, { type: 'triangle', v: .2 }); this.rec('ding', { r: 2 ** ((a + m - 72) / 12), j: 0, at: k * .085, v: .5 }); }); }
+  /** A reward, in the key of whoever earned it (i is their place in CAST). See prize.js. */
+  prize(kind, i, k = 0) {
+    const Z = PRIZES[kind]; if (!this.x || !Z) return; const n = NOTES.length, a = NOTES[(i + n) % n] + climb(k), t = this.t + .008;
+    for (const [m, at, d] of Z.n) { this.tone(hz(a + m), t + at, d + .1, { type: 'triangle', v: .2 }); this.rec('ding', { r: 2 ** ((a + m - 72) / 12), j: 0, at, v: .5 }); }
+  }
   tone(f, t, d, { type = 'sine', v = .3, to = 0, a = .005, out = this.sfx, lp = 0, vib = 0, curve = 0 } = {}) { if (!this.x) return; const x = this.x, o = x.createOscillator(), g = x.createGain(); o.type = type; o.frequency.setValueAtTime(Math.max(20, f), t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d * (curve || 1)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + d); let n = o; if (lp) { const l = x.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; l.Q.value = 2; n.connect(l); n = l; } n.connect(g).connect(out); if (vib) { const lo = x.createOscillator(), lg = x.createGain(); lo.frequency.value = 6.2; lg.gain.value = f * vib; lo.connect(lg).connect(o.frequency); lo.start(t); lo.stop(t + d); } o.start(t); o.stop(t + d + .02); }
   noise(t, d, { v = .3, f = 1000, to = 0, q = 1, type = 'bandpass', a = .003, out = this.sfx } = {}) { if (!this.x) return; const x = this.x, s = x.createBufferSource(); s.buffer = this.nb; s.loop = true; const b = x.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); const g = x.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d + .02); }
   get t() { return this.at ?? this.x?.currentTime ?? 0; } // at: a clock of its own, for recording the game to a file

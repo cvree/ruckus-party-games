@@ -33,3 +33,5 @@ body.phone{background:radial-gradient(circle at 10% 0,#7a3d1c55,#0000 40%),radia
 #ph .btn.huge,#act{border-width:5px}.pad .kn{background:radial-gradient(circle at 50% 45%,#8b8a7c 0 30%,#4a4a42 32% 62%,#2b2a25 64%);box-shadow:0 8px 0 #0c0a0899;border:3px solid #14110d}.tk{background:#d9cdae}.tb{border:4px solid #14110d}
 #turn{background:#1a1713!important}
 @media(prefers-reduced-motion:reduce){#logo .u{animation:none}}
+/* a reward, jumping off somebody's head */
+.pin.pop b{display:block;font:400 calc(var(--u)*2.6)/1 Bowl;color:var(--c);-webkit-text-stroke:.16em var(--ink);paint-order:stroke;white-space:nowrap;animation:popup 1s steps(12) both}@keyframes popup{0%{transform:translateY(.6em) scale(.3)}14%{transform:translateY(-.2em) scale(1.35)}26%{transform:scale(1)}80%{transform:translateY(-.7em);opacity:1}100%{transform:translateY(-1.1em);opacity:0}}

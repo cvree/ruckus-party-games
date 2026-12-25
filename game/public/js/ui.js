@@ -17,6 +17,8 @@ export class UI {
   /** A label stuck to a place in the world. at() returns the place, or null to hide it. */
   pin(key, at, cls, ...kids) { this.unpin(key); const d = el('div', 'pin ' + cls), b = el('div'); b.append(...kids); d.append(b); $('tags').append(d); this.pins.set(key, { d, at }); return b; }
   unpin(key) { if (key === undefined) { for (const k of [...this.pins.keys()]) this.unpin(k); return; } this.pins.get(key)?.d.remove(); this.pins.delete(key); }
+  /** A word that jumps off somebody's head: +3, SAFE, GOT ONE. */
+  pop(p, txt) { const key = 'pop' + p.no, v = this.S.E.pos.clone(), id = p.popId = {}; this.pin(key, () => { p.hero.headWorld(v); v.y += .9; return v; }, 'pop', el('b', '', txt)).style.setProperty('--c', p.color); this.S.after(1, () => { if (p.popId === id) this.unpin(key); }, true); }
   slam(txt, sub = '', { c = '#e3a81b', size = '', t = 1.6 } = {}) {
     this.unslam(); if (size === 'lo') this.val(''); const s = $('slam'); s.className = size; const v = el('div', 'verb out ' + (size || (txt.length > 24 ? 'sm' : txt.length > 11 ? 'md' : '')), txt); v.style.setProperty('--v', c); s.append(v); if (sub) { const u = el('div', 'sub'); if (typeof sub === 'string') u.textContent = sub; else u.append(...sub); s.append(u); } const k = this.slamN = {}; if (t) this.S.after(t, () => { if (this.slamN === k) this.unslam(); });
   }
