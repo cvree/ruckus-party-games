@@ -11,7 +11,7 @@ export class Seats {
   lost(p, out) { // the connection went quiet, or they pressed "Step out"
     if (p.away) { p.out ||= !!out; return; } p.away = true; p.out = !!out; p.awayT = 0; p.told = p.left = false; p.axis.x = p.axis.y = p.to[0] = p.to[1] = 0; p.btn = false; p.ask = null; p.pu = null; this.S.dirty = true; if (out) this.tell(p);
   }
-  tell(p) { p.told = true; p.hero.feel('asleep', 999); this.S.ui.note(p, p.out ? `${p.name} stepped out` : `${p.name} dropped out`, 'Seat and points saved'); this.S.A.play('down', 1.2); this.mark(p); }
+  tell(p) { p.told = true; p.hero.feel('asleep', 999); this.S.ui.note(p, p.out ? `${p.name} stepped out` : `${p.name} dropped out`, 'Seat and points saved'); this.S.A.play('glitch'); this.mark(p); }
   back(p) {
     const { S } = this, told = p.told; p.away = p.out = p.told = false; p.awayT = 0; S.dirty = true; p.hero.feel('joy', 1.5); this.mark(p); if (told) { S.ui.note(p, `${p.name} is back`, S.bench.includes(p) ? 'In from the next game' : 'Same seat, same points'); S.A.play('boing'); }
     if (S.phase === 'game' && (S.bench.includes(p) || p.left)) S.screen(p, { k: 'look', msg: 'Welcome back', sub: 'Your points are safe. You are in from the next game.' }); p.left = false; if (S.paused) { S.paused = false; this.card(0); }
