@@ -23,8 +23,8 @@ for k, (a, d, db, warm) in CUTS.items():
   h = int(.2 * SR); pw = np.convolve(s ** 2, np.ones(h) / h, 'same' if len(s) > h else 'full'); s = s * 10 ** (db / 20) / np.sqrt(pw.max())
   s = np.where(np.abs(s) > .6, np.sign(s) * (.6 + .35 * np.tanh((np.abs(s) - .6) / .35)), s)
   i, o = int(.002 * SR), int(min(.12, d * .25) * SR); s[:i] *= np.linspace(0, 1, i); s[-o:] *= np.linspace(1, 0, o) ** 1.5
-  bank[k] = [round(n / SR - at, 4), round(len(s) / SR, 3)]; gap = np.zeros(int(.12 * SR)); out += [s, gap]; n += len(s) + len(gap)
+  bank[k] = [round(n / SR - at, 4), round(len(s) / SR, 3), round(a, 1)]; gap = np.zeros(int(.12 * SR)); out += [s, gap]; n += len(s) + len(gap)
 y = (np.concatenate(out) * 32767).astype('<i2')
 p = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '112k', '-map_metadata', '-1', os.path.join(PUB, 'snd', 'bank.mp3')], input=y.tobytes()); p.check_returncode()
-open(os.path.join(PUB, 'js', 'core', 'bank.js'), 'w').write('// Made by tools/sounds.py: where each sound sits in snd/bank.mp3, in seconds after the click at the start.\nexport const BANK = ' + json.dumps(bank) + ';\n')
+open(os.path.join(PUB, 'js', 'core', 'bank.js'), 'w').write('// Made by tools/sounds.py: where each sound sits in snd/bank.mp3, in seconds after the click at the start, how long it is, and where it was in the reel.\nexport const BANK = ' + json.dumps(bank) + ';\n')
 print(len(bank), 'sounds', round(n / SR, 1), 's')
