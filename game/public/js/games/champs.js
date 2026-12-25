@@ -89,7 +89,7 @@ export class Champs {
     const Q = shuffle(H), turns = alone ? [Q[0], bots[0], Q[0], bots[1]].filter(Boolean) : Q.length < 4 ? [...Q, ...Q] : Q; for (const [i, d] of turns.entries()) if (S.players.includes(d) && !d.away && !d.donor) await this.turn(d, i);
     await this.end();
   }
-  fresh(list, n = 1) { const U = this.S.used, l = shuffle(list); let a = l.filter(w => !U.has(w)); if (a.length < n) { for (const w of list) U.delete(w); a = l; } return a.slice(0, n); }
+  fresh(list, n = 1) { const U = this.S.drawn ||= new Set(), l = shuffle(list); let a = l.filter(w => !U.has(w)); if (a.length < n) { for (const w of list) U.delete(w); a = l; } return a.slice(0, n); }
   /** One of each, or two safe ones when the blood is switched off. */
   offer() { const gore = this.S.gore !== false; return [...this.fresh(SAFE, gore ? 1 : 2).map(w => [w, '#fff4dc']), ...this.fresh(RUDE).map(w => [w, '#ff7fb6']), ...(gore ? this.fresh(GORY).map(w => [w, '#ff4a35', '#ffffff']) : [])]; }
   async word(d) { // the phone on the TV has no secrets, so its owner picks on a borrowed one
@@ -98,7 +98,7 @@ export class Champs {
   async turn(d, i) {
     const { S } = this, n = S.players.length; S.ui.unpin(); this.bot.visible = false; this.d = null; this.seat(d); this.blank(d.name.toUpperCase(), 'Now drawing'); S.look(`${d.name} is up`, 'Get your thumbs ready', S.players.filter(p => p !== d)); S.A.play('drum');
     const w = await this.word(d); if (!w || d.away) { S.val_(`${d.name} never picked a word. Brave. Moving on.`); return S.wait(1.6); }
-    S.used.add(w); this.d = d; this.w = w; this.id = `c${this.no}t${i}`; this.shown = new Set(); this.got = new Map(); this.heard = new Set(); this.close = new Map(); this.sec = n > 4 ? 45 : 55; this.beg = S.now; this.stop = S.now + this.sec; this.next = S.now + 9; this.blank(); this.doodle = d.bot ? shaky(DOODLES[w](), 9 - d.skill * 5) : null; this.on = 1;
+    (S.drawn ||= new Set()).add(w); this.d = d; this.w = w; this.id = `c${this.no}t${i}`; this.shown = new Set(); this.got = new Map(); this.heard = new Set(); this.close = new Map(); this.sec = n > 4 ? 45 : 55; this.beg = S.now; this.stop = S.now + this.sec; this.next = S.now + 9; this.blank(); this.doodle = d.bot ? shaky(DOODLES[w](), 9 - d.skill * 5) : null; this.on = 1;
     S.screen(d, { k: 'draw', x: this.id, q: S.shy(d) ? 'Draw your word. Say nothing.' : `Draw: ${w}` }); for (const p of this.rest()) this.pad(p); d.hero.act('think', 'sly'); S.A.play('whistle'); if (!i) S.val_(d.bot ? 'Type what you see. Fast pays more.' : 'No letters, no numbers, no talking. Go.');
     const row = this.row = el('div', 'blanks'), ck = S.ui.clock(); this.blanks(); S.ui.panel(row, ck);
     await S.until(() => { ck.set(this.stop - S.now); this.hint(); return S.now >= this.stop || d.left || this.rest().every(p => this.got.has(p)); }); await this.reveal(d);
