@@ -34,7 +34,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 |---|---|---|---|
 | Finders Keepers | Joystick, nothing else | Grab loot and carry it home on your head. The best things are farthest out, more loot makes you slower, and the vacuum comes four times. | WASD or mouse |
 | Trust Issues | Sealed cards, held down to lock | Everyone grabs a prize in secret. Same pick as somebody else and nobody gets it. Three rounds, the last one doubles. | click |
-| Don't Flinch | Hold the button, then let go | A duel that lies to you. Everyone else heckles. | hold and let go of space |
+| Don't Flinch | Hold the button, then let go | Everybody holds on while a theatre lies to them. Go too soon or go last and your own button punches you. Out? Heckle. Last one standing wins. | hold and let go of space |
 | Panic Room | Tap a lane, hold DUCK | Ten disasters, three lanes, one of them upside down. Out? Throw bananas from the catwalk. | A D, space |
 | Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
