@@ -61,7 +61,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 
 ## Room Cam
 
-Press Room Cam on the title screen and allow the camera. One person then plays with their body: lean, duck, and raise a hand to press the button. It was built around One Pie Each, which has been cut, so it now does most in Public Enemy, where the villain can play this way. Frames are read inside the page, turned into joints and thrown away. Nothing is recorded or sent. MediaPipe's own usage logger is switched off in the bundled copy.
+Press Room Cam under the list of games and allow the camera. It says so on the screen if the browser refuses or there is no camera. One person then plays with their body: lean, duck, and raise a hand to press the button. It was built around One Pie Each, which has been cut, so it now does most in Public Enemy, where the villain can play this way. Frames are read inside the page, turned into joints and thrown away. Nothing is recorded or sent. MediaPipe's own usage logger is switched off in the bundled copy.
 
 A spare phone can do it too: join, tap "Use this phone as the Room Cam" and stand it under the TV. It turns what it sees into joints itself and sends only those. Whoever gave up their phone keeps their seat and borrows a friend's when there is something secret to choose.
 

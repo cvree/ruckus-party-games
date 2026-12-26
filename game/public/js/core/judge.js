@@ -26,7 +26,7 @@ export function guess(px) {
 }
 let cv; // strokes are drawn the way the training pictures were: fitted to the page, one thin line
 function shrink(l) {
-  const ink = l.filter(s => s[0] < 6), P = ink.flatMap(s => s[2]); if (P.length < 2) return null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const s = 255 / Math.max(x1 - x0, y1 - y0, 4);
+  const ink = l.filter(s => s[0] !== 6), P = ink.flatMap(s => s[2]); if (P.length < 2) return null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const s = 255 / Math.max(x1 - x0, y1 - y0, 4);
   cv ||= Object.assign(document.createElement('canvas'), { width: 28, height: 28 }); const g = cv.getContext('2d', { willReadFrequently: true }), k = 28 / 304; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 28, 28); g.setTransform(k, 0, 0, k, 14, 14); g.lineCap = g.lineJoin = 'round'; const X = (x0 + x1) / 2, Y = (y0 + y1) / 2;
   for (const [c, w, p] of l) { g.globalCompositeOperation = c === 6 ? 'destination-out' : 'source-over'; g.lineWidth = c === 6 ? [2.3, 5, 10.3][w] * s : 16; g.beginPath(); p.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - X) * s, (y - Y) * s)); if (p.length === 1) g.lineTo((p[0][0] - X) * s + 1, (p[0][1] - Y) * s); g.stroke(); }
   const d = g.getImageData(0, 0, 28, 28).data, o = new Float32Array(784); for (let i = 0; i < 784; i++) o[i] = d[i * 4 + 3] / 255; return o;

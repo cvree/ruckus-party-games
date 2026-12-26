@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { Engine, V3 } from './core/engine.js';
 import { World } from './core/world.js';
 import { mat } from './core/materials.js';
-import { Hero } from './core/hero.js';
+import { Hero, gloves } from './core/hero.js';
+import { LITE } from './core/device.js';
 import { HEROES, CAST } from './core/heroes.js';
 import { FX } from './core/fx.js';
 import { Audio } from './core/audio.js';
@@ -41,7 +42,15 @@ export class Show {
     await Promise.all([document.fonts.load('40px Bowl'), document.fonts.load('20px Typed')].map(p => p.catch(() => 0))); await step(.15);
     this.E = new Engine($('c')); this.E.env(); await step(.25); this.W = new World(this.E); await step(.5); this.fx = new FX(this.E.scene); this.fx.gory = this.gore; this.A = new Audio(); this.ui = new UI(this); this.pad = new Pad(this); this.picker = new Picker(this); this.seats = new Seats(this);
     this.heroes = {}; let i = 0; for (const id of [...CAST, 'val']) { const h = this.heroes[id] = new Hero(id); h.root.visible = false; this.E.scene.add(h.root); await step(.5 + .45 * ++i / 9); } this.val = this.heroes.val; this.val.groundY = 0; this.input();
-    this.E.r.compile(this.E.scene, this.E.cam); progress(1);
+    this.E.r.compile(this.E.scene, this.E.cam); await step(.97); this.warm(); progress(1);
+  }
+  /** Everything that turns up without warning in the middle of a game (blood, loose eyeballs, fists, rings, the walk to the EXIT) is made
+   *  and drawn once now, behind the loading screen, because making it later is a hitch somebody notices. */
+  warm() {
+    const { E, fx } = this, hs = Object.values(this.heroes), h = hs[0]; this.ui.lens(0); gloves(); const bits = h.spares(); this.track ||= new Track(this); if (LITE) { E.keep(); return; }
+    const was = E.scene.children.map(o => [o, o.visible]), n = fx.pools.count; for (const b of [true, false]) h.cream(1, b); for (const o of bits) { o.position.y = 1; E.scene.add(o); } for (const up of [true, false]) fx.ring(0, 1, 0, '#ffffff', 2, .5, up);
+    for (const o of E.scene.children) if (!o.isLight) o.visible = true; hs.forEach((q, i) => q.root.position.set(i - 4, 0, 0)); fx.pools.count = 1; E.shot([0, 4, 20], [0, 2, 0], 40, 3, true); E.update(.016); E.composer.render(.016); E.keep();
+    for (const o of bits) E.scene.remove(o); h.clean(); fx.update(9); fx.pools.count = n; for (const [o, v] of was) o.visible = v; for (const q of hs) q.root.position.set(0, 0, 0); E.r.setRenderTarget(null); E.r.clear(); // nobody should see that
   }
   // ---------------------------------------------------------------- time
   after(s, f, real) { this.timers.push({ t: s, f, real }); }
@@ -145,7 +154,7 @@ export class Show {
   async files(list, t = 4.2) { if (!list.length) return; this.ui.awards(list.slice(0, 4)); this.A.play('pop'); await this.wait(t); $('awards').hidden = true; $('awards').replaceChildren(); }
   valOff() { this.val.root.visible = false; }
   async intro({ name, verb, how, song, mood = 'day', c = '#e3a81b', set }) {
-    await this.ui.wipe(pick(this.players).heroId, () => { this.reset(); this.ui.unboard(); this.ui.chips(this.players); this.W.setMood(mood); set(); }); this.A.song(song); this.A.scene = ''; this.A.play('hit'); this.A.scene = this.gid || ''; this.ui.slam(name, how, { t: 2.7, c }); await this.wait(2.8); this.verb = verb;
+    await this.ui.wipe(pick(this.players).heroId, () => { this.reset(); this.ui.unboard(); this.ui.chips(this.players); this.W.setMood(mood); set(); this.E.warm(); }); this.A.song(song); this.A.scene = ''; this.A.play('hit'); this.A.scene = this.gid || ''; this.ui.slam(name, how, { t: 2.7, c }); await this.wait(2.8); this.verb = verb;
   }
   async countdown(verb) { for (const n of ['3', '2', '1']) { this.ui.slam(n, '', { t: .52, c: '#d9cdae' }); this.A.play('count', +n); await this.wait(.58); } this.ui.slam(verb, '', { t: .9, c: '#c22a1a' }); this.A.play('whistle'); this.A.play('cheer', .6); }
   /** The end of a game: groups are best first. Points, a close look at the winner, and one line about why. */
@@ -191,7 +200,7 @@ export class Show {
     if (last) { this.A.song(null); this.A.play('horn'); this.W.setMood('storm'); this.E.dimG = .72; this.E.shake(.5); this.ui.slam('LAST SHIFT', id === 'cushion' ? 'This one pays double' : 'After this, somebody leaves', { t: 1.5, size: 'hi', c: '#c22a1a' }); await this.wait(1.5); }
     let k = 0, was = 0; const T = last ? .7 : 1.25; await new Promise(res => this.fx.job(dt => { k = Math.min(1, k + dt / T); const c = turn(k); if (c !== was) { was = c; this.A.play('clink', .8); } if (k < 1) return true; res(); return false; })); this.A.play('slam'); this.A.play('clang', .8); this.E.shake(.5); await this.wait(last ? .75 : .7);
   }
-  async run(id) { this.gid = this.A.scene = id; for (const p of this.players) p.h3 = p.lobT = 0; /* nothing carries over from the last game */ const g = this.game = new GAMES[id](this); try { await g.play(); } finally { this.look(); this.quick = false; this.gid = this.A.scene = ''; g.dispose?.(); this.game = null; this.ui.unask(); this.ui.help(''); } }
+  async run(id) { this.gid = this.A.scene = id; $('hud').dataset.g = id; /* Val moves out of the way: see style.css */ for (const p of this.players) p.h3 = p.lobT = 0; /* nothing carries over from the last game */ const g = this.game = new GAMES[id](this); try { await g.play(); } finally { this.look(); this.quick = false; this.gid = this.A.scene = ''; this.ui.val(''); delete $('hud').dataset.g; g.dispose?.(); this.game = null; this.ui.unask(); this.ui.help(''); } }
   async party(mode) {
     this.phase = 'game'; this.W.signM.visible = true; this.gain.clear(); const Q = this.seats; if (mode === 'carry') Q.restore(); await Q.settle(); this.ui.chips(this.players);
     if (mode !== 'full' && mode !== 'carry') { for (let k = 1; ; k++) { await this.run(mode); await this.board('day', k / (k + 3)); if (!await this.rematch(mode)) return; await Q.settle(); } }
