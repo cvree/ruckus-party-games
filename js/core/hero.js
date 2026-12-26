@@ -30,6 +30,8 @@ const glove = kind => G('glove' + kind, () => sculpt((x, y, z, c) => {
   });
   c.add(S.torusY(x, y - 0.015, z, 0.105, 0.058), 0.02, '#dfe4f5');
 }, [-0.42, -0.12, -0.24, 0.42, 0.68, 0.24], LITE ? 0.038 : 0.03, true));
+/** All four hands, as shapes. */
+export const gloves = () => Object.keys(GLOVES).map(glove);
 const shoe = () => G('shoe', () => sculpt((x, y, z, c) => {
   c.add(S.ell(x, y - 0.11, z - 0.13, 0.17, 0.14, 0.25), 0, '#ffffff').add(S.ell(x, y - 0.17, z + 0.03, 0.135, 0.17, 0.145), 0.08, '#ffffff');
   c.sub(y + 0.005, 0.02); c.add(S.box(x, y - 0.035, z - 0.09, 0.18, 0.05, 0.31, 0.05), 0.012, '#000000');

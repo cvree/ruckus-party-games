@@ -219,3 +219,19 @@ body.padded:has(#ph[data-k=face]) #val{display:none}
 #vol input::-webkit-slider-runnable-track{height:calc(var(--u)*.8);background:linear-gradient(90deg,var(--sun) var(--v,100%),#4a4538 var(--v,100%))}#vol input::-moz-range-track{height:calc(var(--u)*.8);background:linear-gradient(90deg,var(--sun) var(--v,100%),#4a4538 var(--v,100%))}
 #vol input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--u)*1.6);height:calc(var(--u)*2.8);margin-top:calc(var(--u)*-1);background:#d9cdae;border:calc(var(--u)*.25) solid #14110d;border-radius:0}#vol input::-moz-range-thumb{width:calc(var(--u)*1.3);height:calc(var(--u)*2.4);background:#d9cdae;border:calc(var(--u)*.25) solid #14110d;border-radius:0}
 #vol input:focus-visible{outline:.2em solid var(--sun)}body.console #vol{font-size:calc(var(--u)*1.8)}
+/* the strip along the bottom of the title screen */
+#vol input{width:calc(var(--u)*14)}
+/* close enough to see what kind of evening each of them is having */
+#who button{width:calc(var(--u)*4.5);height:calc(var(--u)*4.5);place-content:start center}#who button img{height:calc(var(--u)*6.7);margin-top:calc(var(--u)*-.35)}#who input{width:calc(var(--u)*12);font-size:calc(var(--u)*1.5)}body.console #who button img{height:calc(var(--u)*7.4)}
+#dock{align-items:stretch!important}#dock .btn{font-size:calc(var(--u)*1.5)}
+/* Room Cam talks over the game list too, where its button is. The black picture only shows once there is something in it */
+#cam{pointer-events:none;z-index:6}#cam.wait{left:50%;right:auto;bottom:calc(var(--u)*9);width:calc(var(--u)*44);transform:translateX(-50%);padding:calc(var(--u)*1.6);font-size:calc(var(--u)*1.8);line-height:1.35;background:var(--cream);color:var(--ink);box-shadow:0 0 0 calc(var(--u)*.3) var(--ink),0 0 0 calc(var(--u)*.6) var(--sun)}#cam.wait canvas{display:none}
+/* While a game is on, Val talks from the top left, under the scores, in a smaller voice. The bottom of the screen is where people play.
+   In the drawing game the top left is people on shelves, so there the free corner is under them. */
+#hud[data-g] #val{left:calc(var(--u)*1.6);right:auto;bottom:auto;top:calc(var(--u)*6.4);max-width:calc(var(--u)*30);align-items:flex-start;transform-origin:0 0;z-index:1}
+#hud[data-g] #val img{height:calc(var(--u)*6.6);margin-right:calc(var(--u)*-.6)}#hud[data-g] #val p{font-size:calc(var(--u)*1.4);padding:.6em .8em;margin:0}
+#hud[data-g=champs] #val{top:auto;bottom:calc(var(--u)*1.6);align-items:flex-end}
+/* a full tin of colours */
+#ph .tin{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}#ph .tin button{height:34px;border-width:3px;border-color:#00000059;min-width:0}#ph .tin .on{border-color:#fff;outline:3px solid var(--sun);transform:scale(1.1);z-index:1}
+@media(orientation:landscape){body.phone #ph:has(.paper) .inks.tin:not(.two){grid-template-columns:repeat(8,1fr)}body.phone #ph:has(.paper) .inks.tin:not(.two) button{height:clamp(30px,11vh,40px)}}
+body.padded:not(.phone) #ph[data-k=draw] .tin{grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*.5);width:calc(var(--u)*26)}body.padded:not(.phone) #ph[data-k=draw] .tin button{height:calc(var(--u)*3.9)}body.padded:not(.phone) #ph[data-k=draw]:has(.tin) .secret{bottom:calc(var(--u)*19.8);width:calc(var(--u)*26)}
