@@ -41,7 +41,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
 | Unqualified Champions | Draw, or type what it is | One person draws, everyone else guesses. A faster guess is worth more, and the artist earns from every right answer. | mouse, letters |
 | Property Damage | Joystick and SMASH | Smash the floor out from under each other. One fall and you are out. Last one standing wins the floor, best of three. Fell? Drop pianos through theirs. | WASD, space |
-| Face Value | Drag eight points on a face | Learn a stretched staff photo. It goes away. Pull the same face into shape from memory, twice. Marked out of 100. | mouse |
+| Face Value | Drag eight points on a face | A staff photo of somebody badly stretched. Pull your copy into the same shape in 30 seconds, twice. Marked out of 100. | mouse |
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
@@ -57,7 +57,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 
 **Motion.** Tilting is for the simple games, where it is the only thing to do. Games that also need a button use a joystick under the left thumb and a button under the right. An iPhone asks once for permission to read how it is being moved. Saying no is fine: every game also works by dragging a thumb, and "Joystick instead" switches at any time. "Re-centre" makes the way you hold the phone now the new middle. Nothing asks you to swing or shake the phone.
 
-**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Both are measured against doing nothing, so an untouched face is always 0 and a perfect one is 100. The face can be any of the eight characters, playing or not, but never the same one twice running. The sums are in `public/js/core/warp.js`.
+**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Small slips cost little and the mark falls off gently, but an untouched face is always 0. The face can be any of the eight characters, never the same one twice running, and the first one is never somebody a person is playing. The sums are in `public/js/core/warp.js`.
 
 ## Room Cam
 

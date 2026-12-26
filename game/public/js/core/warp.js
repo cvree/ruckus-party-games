@@ -28,14 +28,14 @@ export function solve(P, pull, out = new Float32Array(16)) { for (let i = 0; i <
 export function bend(P, c, x, y, out = [0, 0]) { let u = 0, v = 0; for (let i = 0; i < 8; i++) { const k = near(x - P.at[i][0], y - P.at[i][1]); u += k * c[i * 2]; v += k * c[i * 2 + 1]; } out[0] = u; out[1] = v; return out; }
 
 // ---------------------------------------------------------------- marking
-/** 0 to 100, to one decimal: how much of the damage was copied.
+/** 0 to 100, to one decimal: how close the copy is.
  *  Two opinions. 60% is what it looks like: the distance between the two faces at every place people look, eyes and mouth counting most.
- *  40% is the work: how far each grab point is from where it should be. Both are measured against doing nothing at all, so an
- *  untouched face is exactly 0, a perfect one is 100, and making it worse than it was is 0 as well. Nobody's finger is perfect, so the last hair's breadth is free. */
+ *  40% is the work: how far each grab point is from where it should be. A finger is not a ruler, so small slips cost little and the
+ *  mark falls off gently instead of dropping to nothing. An untouched face is still exactly 0: you have to have done some pulling to be marked for it. */
 export function grade(P, want, got) {
-  const a = solve(P, want), b = solve(P, got), p = [0, 0], q = [0, 0]; let e = 0, all = 0; for (const [x, y, w] of P.see) { bend(P, a, x, y, p); bend(P, b, x, y, q); e += w * ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2); all += w * (p[0] ** 2 + p[1] ** 2); }
-  let f = 0, far = 0; for (let i = 0; i < 16; i += 2) { f += Math.hypot(want[i] - got[i], want[i + 1] - got[i + 1]); far += Math.hypot(want[i], want[i + 1]); }
-  if (!far) return 0; const left = .6 * Math.sqrt(e / all) + .4 * f / far; return Math.round(1000 * Math.pow(clamp(1 - (left - .03) / .97, 0, 1), .85)) / 10;
+  const a = solve(P, want), b = solve(P, got), p = [0, 0], q = [0, 0]; let e = 0, all = 0; for (const [x, y, w] of P.see) { bend(P, a, x, y, p); bend(P, b, x, y, q); e += w * ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2); all += w; }
+  let off = 0, far = 0, done = 0; for (let i = 0; i < 16; i += 2) { off += Math.hypot(want[i] - got[i], want[i + 1] - got[i + 1]) / 8; far += Math.hypot(want[i], want[i + 1]); done += Math.hypot(got[i], got[i + 1]); }
+  if (!far) return 0; const miss = .6 * Math.sqrt(e / all) + .4 * off; return Math.round(1000 * Math.exp(-(((Math.max(0, miss - .012)) / .215) ** 1.35)) * clamp(done / far * 2, 0, 1)) / 10;
 }
 export const MARKS = [[95, 'A+', 'Identical'], [87, 'A', 'Nearly them'], [75, 'B', 'A close cousin'], [60, 'C', 'In poor light, yes'], [42, 'D', 'Somebody else'], [0, 'F', 'What is that']], mark = v => MARKS.find(m => v >= m[0]);
 /** How far off each grab point is, 0 is perfect. */
