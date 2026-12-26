@@ -76,7 +76,13 @@ export class Engine {
     this.flashV *= Math.exp(-raw * 7); this.focusV = lerp(this.focusV, this.focusG, 1 - Math.exp(-raw * 8)); this.dim = lerp(this.dim, this.dimG, 1 - Math.exp(-raw * 4)); this.u.flash.value = this.flashV; this.u.focus.value = this.focusV; const L = 1 - this.dim * 0.82; const N = this.nextFl = (this.nextFl ?? 6) - raw; if (N < 0) { this.nextFl = 5 + Math.random() * 9; this.fl = 1; } this.fl = Math.max(0, (this.fl || 0) - raw * 2.4); const fk = this.steady ? 1 : 1 - .3 * Math.sin(Math.min(1, this.fl * 1.2) * Math.PI); /* the lights are not well: one soft dip now and then, never a strobe */ this.fk = fk; this.u.sat.value = this.pure ? 1.1 : .95; this.u.grit.value = this.pure ? .2 : 1; this.sun.intensity = 3.4 * L * (this.sunK ?? 1) * fk; this.hemi.intensity = 1.05 * L; this.back.intensity = 1.7 * (1 - this.dim * 0.5); this.scene.environmentIntensity = 0.75 * (1 - this.dim * 0.7); this.scene.backgroundIntensity = L; this.u.vig.value = 0.42 + this.dim * 0.5; shared.uRimPow.value = 1 - this.dim * 0.25;
     this.spot.intensity = lerp(this.spot.intensity, this.spotGoal, 1 - Math.exp(-raw * 6)); this.sun.position.copy(this.sun.target.position).add(this.sunDir);
   }
+  /** three.js throws a shader away with the last thing that used it, and then has to build it again the next time. That was a hitch
+   *  with every shockwave ring. There are about a hundred, so they are all kept. */
+  keep() { const l = this.r.info.programs; if (l.length === this.kept) return; for (const p of l) if (!p.kept) { p.kept = true; p.usedTimes++; } this.kept = l.length; }
+  /** Get the shaders of everything in the scene ready, hidden things too. Only worth calling while something covers the screen. */
+  warm() { if (!LITE) this.r.compile(this.scene, this.cam); this.keep(); }
   render(raw) {
+    this.keep();
     if (LITE) { const p = this.lite.pace; if (!this.lockQ && p.tick(raw)) { this.q = p.step[0]; this.resize(); try { if (p.probe === null) sessionStorage.rk_step = p.l; } catch { /* private mode */ } } this.lite.render(); return; }
     // keep it smooth: drop resolution, not frames
     this.acc += raw; this.fr = (this.fr || 0) + 1; if (this.acc > 2.5 && !this.lockQ) { const fps = this.fr / this.acc; if (fps < 40 && this.q > 0.5) { this.q = Math.max(0.5, this.q - 0.15); this.resize(); } else if (fps > 57 && this.q < 1 && !this.settled) { this.q = Math.min(1, this.q + 0.08); this.settled = this.q >= 1 || fps < 59; this.resize(); } this.acc = 0; this.fr = 0; }
