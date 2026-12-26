@@ -73,7 +73,7 @@ export class Show {
       else p = this.seats.late(d, name);
       if (!p) { (this.full || (this.full = new Set())).add(d.tok); return; } this.full?.delete(d.tok); p.seq = 0; this.dirty = true;
     }
-    if (p.away) this.seats.back(p); p.seen = this.now; p.mo = !!d.mo; p.eye = !!d.eye; if (typeof d.art === 'string') p.art = d.art.slice(0, 7000); this.clock(p, d.c);
+    if (p.away) this.seats.back(p); p.seen = this.now; p.mo = !!d.mo; p.eye = !!d.eye; if (typeof d.art === 'string') p.art = d.art.slice(0, 7000); if (typeof d.cu === 'string') p.cu = d.cu.slice(0, 60); this.clock(p, d.c);
     if (d.cam && typeof d.cam === 'object') { if (!p.donor) { p.donor = true; this.val_(`${p.name} has given up their phone. ${p.name} still plays, with their whole body. Avert your eyes.`); this.dirty = true; if (this.phase === 'title') this.picker?.draw(); } import('./roomcam.js').then(({ RoomCam }) => { if (p.donor) (this.cam ||= new RoomCam(this)).remote(p, d.cam); }); return; } if (p.donor) { p.donor = false; p.hup = false; if (this.cam?.owner === p) this.cam.stop(); this.dirty = true; } if (Array.isArray(d.ax)) { p.to[0] = clamp(+d.ax[0] || 0, -1, 1); p.to[1] = clamp(+d.ax[1] || 0, -1, 1); } p.btn = !!d.dn;
     if (Array.isArray(d.acts)) for (const a of d.acts) { if (!Array.isArray(a) || !(a[0] > p.seq)) continue; p.seq = a[0]; this.act(p, a[1], a[2]); }
   }
