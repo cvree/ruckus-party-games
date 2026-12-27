@@ -17,6 +17,7 @@ else {
     { let v = 100; try { const s = localStorage.ruckusVol; if (s !== undefined && s !== '' && Number.isFinite(+s)) v = +s; } catch { /* private mode */ } vol(v); } dial.oninput = () => { S.A.start(); vol(+dial.value); }; dial.onchange = () => { S.A.play('select'); dial.blur(); };
     $('full').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); $('full').blur(); }; document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; }); if (HAND) $('camb').hidden = true; if (HAND || !document.documentElement.requestFullscreen) $('full').hidden = true;
     $('camb').onclick = async () => { const { RoomCam } = await import('./roomcam.js'); (S.cam ||= new RoomCam(S)).toggle(); };
+    const { Notes } = await import('./notes.js'); S.notes = new Notes(S);
     if (!window.TEST) S.start(); S.host(); load.remove(); S.main();
   } catch (e) { console.error(e); fail('This device could not start 3D graphics. Try another phone, or Chrome on a laptop.'); }
 }
