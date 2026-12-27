@@ -15,7 +15,7 @@ let GEO; const geos = () => GEO ||= {
   roller: merge([[G.cyl(.42, .42, 2.9, 9), '#6d746f', at(0, 0, 0, 0, 0, R)], ...Array.from({ length: 20 }, (_, i) => { const a = i * 2.4; return [G.cone(.17, .42, 4), '#c9d3ea', at(-1.3 + i * .137, Math.cos(a) * .52, Math.sin(a) * .52, a)]; })]),
 };
 export class Claw extends Arena {
-  static info = { name: 'Claw Enforcement', tag: 'One lever each. Your friend is the prize.', fresh: 1 };
+  static info = { fresh: 1 };
   constructor(S) { super(S); this.p = { x: 0, z: 0, vx: 0, vz: 0 }; this.b = { x: 0, z: 0, vx: 0, vz: 0 }; this.lift = 0; this.booths = []; this.build(); }
   build() {
     const g = this.g; floor(g, 21, 12.6, (c, w, h, px) => { c.fillStyle = '#4f5f6a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 11; i++) { c.fillStyle = i % 2 ? '#566874' : '#4a5a66'; c.fillRect(i * px * 2, 0, px * 2, h); } grime(c, w, h, 300); }); put(g, G.box(21.6, 1, 13.2, .1), '#3a3f44', 0, -.56, 0); put(g, G.box(90, 1, 60, .1), { color: '#1f2226', roughness: 1 }, 0, -1.8, 0); put(g, G.box(21.6, 7, .5, .05), '#5a3a68', 0, 3, -6.9);

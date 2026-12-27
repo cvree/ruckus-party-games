@@ -14,7 +14,7 @@ let GEO; const geos = () => GEO ||= {
   needle: merge([[G.cyl(.27, .27, 1.3, 8), '#c8ff8a', at(0, 0, 0, Math.PI / 2)], [G.cyl(.2, .2, .95, 8), GREEN, at(0, 0, .1, Math.PI / 2)], [G.cyl(.36, .36, .1, 8), '#6d746f', at(0, 0, -.65, Math.PI / 2)], [G.cyl(.07, .07, .6, 6), '#6d746f', at(0, 0, -.95, Math.PI / 2)], [G.cyl(.3, .3, .1, 8), '#b3261a', at(0, 0, -1.25, Math.PI / 2)], [G.cyl(.03, .05, .8, 5), '#c9d3ea', at(0, 0, 1.05, Math.PI / 2)]]),
 };
 export class Sick extends Arena {
-  static info = { name: 'Sick Leave', tag: 'Somebody came in ill. Do not catch it.', fresh: 1 };
+  static info = { fresh: 1 };
   constructor(S) { super(S); this.build(); }
   build() {
     const g = this.g; floor(g, 22.4, 11.6, (c, w, h, px) => { for (let i = 0; i < 23; i++) for (let j = 0; j < 12; j++) { c.fillStyle = (i + j) % 2 ? '#8f9a86' : '#7d8876'; c.fillRect(i * px, j * px, px, px); } grime(c, w, h, 260); c.strokeStyle = '#e3a81b'; c.lineWidth = 8; c.strokeRect(10, 10, w - 20, h - 20); });

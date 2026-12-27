@@ -12,7 +12,7 @@ const COL = ['#b3412f', '#e3a81b', '#6e5a78', '#5a7a86', '#a87a6a', '#5c6b45'];
 
 const RUN = { k: 'stick', btn: 'SHOVE' };
 export class Cushion {
-  static info = { name: 'The Last Cushion', tag: 'Shove your workmates to their deaths. Double points.', verb: 'STAY ON' };
+  static info = { verb: 'STAY ON' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.tiles = []; this.wind = 0; this.t = 0; this.rain = []; this.outs = []; this.build(); }
   mouseAxis(p, m) { const h = p.hero.root.position; if (!p.k) return null; if (p.k.dead) { const c = this.S.E.cam.position, v = V(m.x, m.y, .5).unproject(this.S.E.cam), k = (Y0 - c.y) / (v.y - c.y); return [(c.x + (v.x - c.x) * k) / 7.4, -(c.z + (v.z - c.z) * k) / 6.6]; } const v = h.clone().project(this.S.E.cam); const dx = (m.x - v.x) * this.S.E.cam.aspect, dy = m.y - v.y - .06; const l = Math.hypot(dx, dy); return l < .05 ? [0, 0] : [dx / l * Math.min(1, l * 5), dy / l * Math.min(1, l * 5)]; }
   build() {

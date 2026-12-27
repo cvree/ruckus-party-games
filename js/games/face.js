@@ -17,7 +17,7 @@ const STAGE = [0, 2.55, -.4]; // where the badge photo stands
 const BLURB = { 'A+': 'Payroll cannot tell the difference', A: 'Their mother would let you in', B: 'Fine, if nobody looks twice', C: 'It will do. It will have to', D: 'That is a different person', F: 'Burn it' };
 
 export class Face {
-  static info = { name: 'Face Value', tag: 'One ruined face. Rebuild it out of a colleague.', need: k => k.phones ? '' : 'Connect one more phone to unlock.' };
+  static info = { need: k => k.phones ? '' : 'Connect one more phone to unlock.' };
   constructor(S) { this.S = S; this.P = S.players; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.drop = this.dropG = OPEN; this.build(); }
 
   // ---------------------------------------------------------------- the room

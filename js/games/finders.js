@@ -20,7 +20,7 @@ const ZONE = [[-5.2, -.9, 10], [.2, 4.9, 25], [6, 10.2, 50]], KIND = { button: 1
 const WAKE = [[9.5, 5.2], [9, 4.6], [8.5, 4.1], [8.5, 3.7]], WARN = 2.2;
 
 export class Finders {
-  static info = { name: 'Finders Keepers', tag: 'Steal from work. Get out before the grinder comes.', verb: 'GRAB IT' };
+  static info = { verb: 'GRAB IT' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.loot = []; this.mx = OFF; this.pull = 0; this.t = 0; this.build(); }
   build() {
     const g = this.g, cv = document.createElement('canvas'); cv.width = 1536; cv.height = 640; const c = cv.getContext('2d'), X = x => (x + 12) / 24 * 1536;
