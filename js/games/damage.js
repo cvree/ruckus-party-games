@@ -22,7 +22,7 @@ const roofTex = () => { const c = document.createElement('canvas'); c.width = c.
 const flat = (geo, c) => new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false }));
 
 export class Damage {
-  static info = { name: 'Property Damage', tag: 'Smash the floor out from under each other.', fresh: 1 };
+  static info = { name: 'Property Damage', tag: 'Smash the floor out from under each other.' };
   constructor(S) {
     this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.y = 0; this.crack = crackTex(); this.kit = new Map(); this.ghosts = new Map();
     const n = S.players.length; [this.W, this.D, this.zoom] = n < 4 ? [7, 5, .74] : n < 6 ? [9, 6, .88] : [11, 7, 1]; this.N = this.W * this.D; this.HW = this.W * T / 2; this.HD = this.D * T / 2; // a small room for a small party

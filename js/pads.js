@@ -9,6 +9,14 @@ const ICON = {
   cup: '<path d="M-38-58h76q0 74-38 78-38-4-38-78z" fill="#ffc21f"/><path d="M-38-44q-34 0-28 28 6 18 32 18M38-44q34 0 28 28-6 18-32 18" fill="none" stroke="#ffc21f" stroke-width="11"/><path d="M-8 18h16v22h-16z" fill="#d98a0a"/><rect x="-34" y="38" width="68" height="20" rx="6" fill="#8a4a24"/>',
   duck: '<ellipse cx="-4" cy="26" rx="60" ry="34" fill="#ffd21f"/><circle cx="26" cy="-24" r="32" fill="#ffd21f"/><path d="M54-26l28 8-26 12z" fill="#ff7a1a"/><circle cx="34" cy="-32" r="6" fill="#24104f"/>',
   sand: '<path d="M-72 20q0 26 20 26h104q20 0 20-26z" fill="#d99a4e"/><path d="M-78 12q16-16 30 0t30 0 30 0 30 0 34 0v14h-154z" fill="#7de36b"/><rect x="-74" y="-6" width="148" height="16" rx="8" fill="#ff7fb6"/><path d="M-72-8q0-46 72-46t72 46z" fill="#eab567"/><circle cx="-18" cy="-30" r="7" fill="#fff"/><circle cx="14" cy="-30" r="7" fill="#fff"/><circle cx="-16" cy="-28" r="3.4"/><circle cx="12" cy="-28" r="3.4"/>',
+  live: '<path d="M-34 58v-70q0-44 34-54 34 10 34 54v70z" fill="#ffc21f"/><path d="M-34-10q0-46 34-56 34 10 34 56z" fill="#e0301a"/><rect x="-40" y="50" width="80" height="14" rx="4" fill="#8a4a24"/><path d="M6 2l-20 26h14l-6 20 22-28H2z" fill="#14110d"/>',
+  dud: '<path d="M-34 58v-70q0-44 34-54 34 10 34 54v70z" fill="#a5a898"/><path d="M-34-10q0-46 34-56 34 10 34 56z" fill="#7f8a72"/><rect x="-40" y="50" width="80" height="14" rx="4" fill="#4a4a44"/><path d="M-15 8l30 30M15 8l-30 30" stroke="#14110d" stroke-width="9" stroke-linecap="round"/>',
+  stock: '<path d="M-84-30h70l84 22v36h-60l-26 30h-68z" fill="#a8602c"/><path d="M-84-30h22v88h-22z" fill="#5b2d12"/><path d="M-40-6l84 14" stroke="#7a3d1c" stroke-width="8"/>',
+  body: '<rect x="-78" y="-38" width="156" height="58" rx="10" fill="#ffc21f"/><path d="M-20 20h38l-12 42h-34z" fill="#c98a0a"/><rect x="18" y="-24" width="44" height="18" rx="5" fill="#8a5a08"/><circle cx="-52" cy="-10" r="10" fill="#8a5a08"/>',
+  mag: '<path d="M-34-62h62q-4 60 26 112l-58 14q-34-66-30-126z" fill="#e0301a"/><path d="M-30-30h58M-26 2h62M-16 34h62" stroke="#8e1410" stroke-width="9"/>',
+  barrel: '<rect x="-88" y="-22" width="150" height="40" rx="8" fill="#5fa8e8"/><rect x="54" y="-34" width="34" height="64" rx="8" fill="#2a5f94"/><path d="M-66-2h100" stroke="#2a5f94" stroke-width="8" stroke-dasharray="16 12"/>',
+  scope: '<rect x="-60" y="-26" width="120" height="40" rx="14" fill="#5fbf4a"/><rect x="-86" y="-38" width="36" height="64" rx="8" fill="#2f7a24"/><rect x="50" y="-38" width="36" height="64" rx="8" fill="#2f7a24"/><path d="M-20 14v34h40v-34" fill="none" stroke="#2f7a24" stroke-width="14"/>',
+  horn: '<path d="M-86-14h70q50-6 86-48v124q-36-42-86-48h-70z" fill="#ff7fb6"/><ellipse cx="72" cy="0" rx="16" ry="62" fill="#a02a5c"/>',
   door: '<rect x="-38" y="-62" width="76" height="124" rx="6" fill="#22c98b"/><rect x="-26" y="-48" width="52" height="96" rx="4" fill="#12805a"/><circle cx="16" cy="6" r="6" fill="#ffc21f"/>',
 };
 export const icon = id => { const d = el('div', 'ico'); d.innerHTML = `<svg viewBox="-100 -70 200 140">${ICON[id] || ''}</svg>`; return d; };
@@ -24,6 +32,16 @@ R.s_cards = function (s, r) {
     b.onpointerdown = go; b.onpointerup = b.onpointercancel = b.onpointerleave = stop; b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) go(e); }; b.onkeyup = stop; };
   for (const o of s.opts) { const b = el('button', 'card' + (o.id === 'door' ? ' exit' : '')); b.dataset.o = o.id; b.append(icon(o.id), el('b', '', o.n), el('span', '', o.v)); f(b, o); g.append(b); done.push(b); }
   r.append(g); r.append(el('p', 'tiny', 'Hold a card to seal it'));
+};
+
+// ---------------------------------------------------------------- Some Assembly Required: find the next part, slap it on
+// The phone runs the whole gun by itself, so nobody waits for the network, and tells the TV about every part.
+R.s_parts = function (s, r) {
+  if (this.asm?.x !== s.x) this.asm = { x: s.x, i: 0, o: null, j: s.j }; const A = this.asm, me = this.live = {}, box = el('div', 'asm'), want = el('div', 'want'), g = el('div', 'bits'); let shut = 0;
+  const lock = (ms, t) => { shut = now() + ms; box.classList.add('shut'); if (t) want.replaceChildren(el('h1', 'out', t)); setTimeout(() => { if (this.live !== me) return; box.classList.remove('shut'); if (t) draw(); }, ms); };
+  const tap = (b, id) => { if (now() < shut || this.live !== me) return; if (id !== s.seq[A.i]) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); navigator.vibrate?.([30, 40, 30]); this.act('oops'); return lock(450); } navigator.vibrate?.(18); A.i++; A.o = null; this.act('part', [s.x, A.i]); draw(); };
+  const draw = () => { const w = s.seq[A.i]; if (!w) { want.replaceChildren(el('h1', 'out', 'LOADED')); g.replaceChildren(); return; } A.o ||= [w, ...s.all.filter(x => x !== w).sort(() => Math.random() - .5).slice(0, 3)].sort(() => Math.random() - .5); const n = el('div', 'dots'); for (let i = 0; i < s.seq.length; i++) n.append(el('i', i < A.i ? 'on' : '')); want.replaceChildren(el('p', '', 'Find this'), icon(w), n); g.replaceChildren(...A.o.map((id, i) => { const b = el('button', 'bit'); b.dataset.o = id; b.append(icon(id)); if (s.keys) b.append(el('kbd', '', i + 1)); b.onpointerdown = e => { e.preventDefault(); tap(b, id); }; return b; })); };
+  const key = e => { if (this.live !== me) return removeEventListener('keydown', key); const b = g.children[+e.key - 1]; if (b && !e.repeat) tap(b, b.dataset.o); }; if (s.keys) addEventListener('keydown', key); box.append(want, g); r.append(box); draw(); if (s.j !== A.j) { A.j = s.j; navigator.vibrate?.(120); lock(1500, 'JAMMED'); }
 };
 
 // ---------------------------------------------------------------- Don't Flinch: the time is taken here, on the phone, not when the message lands
@@ -111,7 +129,7 @@ R.beCam = async function () {
 };
 for (const k of ['s_cards', 's_choose', 's_move', 's_stick', 's_hunt', 's_text']) wrap(k);
 /** The same controllers, laid over the game, for whoever is playing on the screen everybody can see. */
-const OVER = new Set(['cards', 'draw', 'face', 'guess', 'hunt', 'text', 'heckle']);
+const OVER = new Set(['cards', 'draw', 'face', 'guess', 'hunt', 'text', 'heckle', 'parts']);
 export class Pad {
   constructor(S) { this.S = S; const me = this.p = Object.create(Phone.prototype), r = this.r = document.getElementById('ph'); Object.assign(me, { r, st: {}, last: null, mo: { ok: false, use() {}, centre() {}, get: () => [0, 0] }, act: (k, v) => { S.A.play('tick'); S.act(S.local, k, v); }, push: () => { if (S.local) { S.local.art = me.st.art; S.local.cu = me.st.cu; } }, axis() {}, beep: () => S.A.play('tick'), tint() {} }); this.key = ''; }
   show(s) { const on = OVER.has(s.k) && this.S.game, k = on ? JSON.stringify({ ...s, v: 0 }) : ''; if (k === this.key) return; this.key = k; const me = this.p; me.live = null; me.off?.(); me.off = null; this.r.replaceChildren(); this.r.hidden = !on; document.body.classList.toggle('padded', !!on); this.r.dataset.k = on ? s.k : ''; if (!on) { me.st = {}; return; } if (!s.pass) me.passed = null; const b = document.createElement('div'); b.className = 'top'; this.r.append(b); me['s_' + s.k]({ h: this.S.local.heroId, ...s }, this.r); }

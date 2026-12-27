@@ -27,7 +27,7 @@ const RULES = [
 ];
 const HECK = [{ id: 'horn', t: 'Horn', c: '#e3a81b' }, { id: 'boo', t: 'BOO!', c: '#a8443a' }, { id: 'fluff', t: 'Throw fluff', c: '#8fb3a6' }, { id: 'sneeze', t: 'Sneeze', c: '#7f9a4a' }];
 export class Flinch {
-  static info = { name: 'Don’t Flinch', tag: 'Hold on. Go early or go last, and lose your head.', fresh: 1, need: k => k.phones >= Math.min(2, k.people) ? '' : 'Connect one more phone to unlock.' };
+  static info = { name: 'Don’t Flinch', tag: 'Hold on. Go early or go last, and lose your head.', need: k => k.phones >= Math.min(2, k.people) ? '' : 'Connect one more phone to unlock.' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.open = this.openG = 0; this.in = []; this.pods = new Map(); this.outs = 0; this.build(); }
   build() {
     const g = this.g; put(g, new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2), { color: '#4a3c2c', roughness: 1, pat: 'velvet', p: [0, 1.6, 0, 0], rim: .3 }); for (let i = 0; i < 12; i++) { const a = i / 12 * 3 + .08, r = 24 + i % 3 * 5; put(g, G.ball(1, 28), { color: ['#3a3028', '#4a3626', '#2f2b24'][i % 3], roughness: 1, pat: 'velvet', p: [0, 1.2, 0, 0], rim: .7 }, -Math.cos(a) * r, -1.5, -Math.sin(a) * r - 4, 0, i, 0, [9, 4 + i % 4, 7]); }
