@@ -30,7 +30,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 
 ## The eighteen games
 
-"Pick a game" shows them all, what the room can play right now, and exactly what is missing when it cannot.
+"Pick a game" shows them all on the TV and on every phone, what the room can play right now, and exactly what is missing when it cannot. Anybody can pick.
 
 | Game | On the phone | What happens | Keyboard |
 |---|---|---|---|
@@ -53,7 +53,9 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
-"Clock in" picks a varied night from the list, with the scores between games and a finale. After any game you can ask for a rematch.
+Two ways to play. "The full shift" picks a varied night from the list, with the scores between games and a finale. "Pick a game" lets the room choose, again and again: every game still pays points, and "Finish the night" crowns the winner.
+
+Before every game a short demo plays beside its three rules and its controls. It starts when everybody is ready, or after 26 seconds. "Practice first" plays the real game without points. The demos are made from the game itself with `tools/demos.mjs`.
 
 **Scoring.** First to last is worth 10, 8, 6, 5, 4, 3, 2, 1, and The Last Cushion is worth double. Public Enemy pays the villain for hearts taken and the runners for time survived. There is no betting and no predicting. The couch votes only where the vote is the game (Fetch!), and nobody can vote for themselves. Unqualified Champions keeps its own score while it runs: a right guess is worth 500 straight away and slides to 100 at the bell, the artist gets half of what the room earned on average, and the final order pays the usual 10, 8, 6.
 

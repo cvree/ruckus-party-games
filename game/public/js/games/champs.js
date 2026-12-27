@@ -55,7 +55,7 @@ const BOARD = { x: 0, y: 4.5, z: -2.4, s: 6.6 };
 const EASEL = [-5.35, 2.35], SHELF = [[5.35, 2.35], [7.9, 2.35], [-7.9, 2.35], [5.35, 5.75], [-5.35, 5.75], [7.9, 5.75], [-7.9, 5.75]];
 const FLOP = ['Nobody got it. Hang it in a prison.', 'Nobody. Not one of you. Art is dead.', 'No idea. Doctors would call that a cry for help.', 'I have seen crime scenes with better composition.'], GOOD = ['Everybody got it. Disgusting talent.', 'All of you knew that immediately. I have questions.', 'A clean sweep. Somebody buy that artist a drink.'];
 export class Champs {
-  static info = { name: 'Unqualified Champions', tag: 'One draws, everyone guesses. Faster guesses score more.', need: k => k.phones < k.people ? 'Everybody needs a phone to type on. Stop the Room Cam first' : '' };
+  static info = { need: k => k.phones < k.people ? 'Everybody needs a phone to type on. Stop the Room Cam first' : '' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.no = S.champN = (S.champN || 0) + 1; this.pts = new Map(); this.best = new Map(); this.l = []; this.seen = 0; this.tick = 0; load(); this.build(); }
   // a basement workshop. Somebody has been told this is a gallery
   build() {

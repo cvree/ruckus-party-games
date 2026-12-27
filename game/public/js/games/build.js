@@ -13,7 +13,7 @@ let GEO; const geos = () => GEO ||= {
   plunger: merge([[G.cyl(.07, .07, 1.1, 6), '#d9b878', at(0, 0, -.4, R)], [G.cyl(.2, .4, .34, 9), '#e0301a', at(0, 0, .25, -R)]]),
 };
 export class Build extends Arena {
-  static info = { name: 'Some Assembly Required', tag: 'Build a gun. Shoot a friend. Repeat.', fresh: 1 };
+  static info = { fresh: 1 };
   constructor(S) { super(S); this.build(); }
   build() {
     const g = this.g; floor(g, 21, 12, (c, w, h, px) => { for (let i = 0; i < 21; i++) for (let j = 0; j < 12; j++) { c.fillStyle = (i + j) % 2 ? '#6d7a86' : '#77858f'; c.fillRect(i * px, j * px, px, px); } grime(c, w, h, 240); c.fillStyle = '#e3a81b'; for (let i = -1; i < 24; i++) { c.beginPath(); c.moveTo(i * px, h - 20); c.lineTo(i * px + 26, h - 20); c.lineTo(i * px + 50, h); c.lineTo(i * px + 24, h); c.fill(); } }); put(g, G.box(21.6, 1, 12.6, .1), '#4a3f33', 0, -.54, 0); put(g, G.box(90, 1, 60, .1), { color: '#23262a', roughness: 1 }, 0, -1.6, 0); put(g, G.box(21.6, 6, .5, .05), '#3f5a78', 0, 2.5, -6.2);

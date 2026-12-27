@@ -12,7 +12,7 @@ let GEO; const geos = () => GEO ||= {
   shell: merge([[G.cyl(.62, .62, 1.5, 12), '#e3a81b', at(0, 0, 0)], [G.cyl(.7, .7, .2, 12), '#8a4a24', at(0, -.75, 0)], [G.cyl(.3, .62, .8, 12), '#b9bcc4', at(0, 1.15, 0)], [G.ball(.3, 8), '#b9bcc4', at(0, 1.55, 0)]]),
 };
 export class Loaded extends Arena {
-  static info = { name: 'Loaded Question', tag: 'Who loaded it? Who gets it?', fresh: 1 };
+  static info = { fresh: 1 };
   constructor(S) { super(S); this.build(); this.yaw = 0; this.goal = 0; this.kick = 0; }
   build() {
     const g = this.g; floor(g, 20, 13, (c, w, h, px) => { c.fillStyle = '#6a4a3a'; c.fillRect(0, 0, w, h); grime(c, w, h, 300, ['#3a241a', '#8a6248'], .2); c.strokeStyle = '#e3a81b'; c.lineWidth = 12; c.beginPath(); c.arc(w / 2, h * .56, px * 3.1, 0, 7); c.stroke(); c.setLineDash([26, 20]); c.lineWidth = 7; c.beginPath(); c.arc(w / 2, h * .56, px * 5.2, 0, 7); c.stroke(); }, { z: -.4 }); put(g, G.box(20.6, 1, 13.6, .1), '#3a2a22', 0, -.54, -.4); put(g, G.box(90, 1, 60, .1), { color: '#221c1c', roughness: 1 }, 0, -1.6, 0); put(g, G.box(20.6, 6, .5, .05), '#7a3030', 0, 2.5, -7);

@@ -30,6 +30,8 @@ import { Menu } from './games/menu.js';
 import { Loaded } from './games/loaded.js';
 import { Claw } from './games/claw.js';
 import { Picker } from './picker.js';
+import { GUIDE, ORDER } from './guide.js';
+import { carryText } from './core/night.js';
 import { Pad } from './pads.js';
 import { Seats } from './seats.js';
 import { Track } from './core/track.js';
@@ -38,6 +40,9 @@ export const pick = a => a[Math.random() * a.length | 0];
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const $ = id => document.getElementById(id);
 export const GAMES = { finders: Finders, fragile: Fragile, hugs: Hugs, menu: Menu, cereal: Cereal, claw: Claw, sick: Sick, build: Build, loaded: Loaded, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
+for (const id in GAMES) GAMES[id].info = { ...GAMES[id].info, name: GUIDE[id].name, tag: GUIDE[id].tag }; // the words live in guide.js, the phones need them too
+/** Sets that were too dark for a living room with the lights on. */
+const LIT = { trust: 1.45, face: 1.35, enemy: 1.6, slope: 1.25, flinch: 1.15 };
 const STATS = ['dodges', 'shoves', 'falls', 'wins', 'boosts', 'booms', 'early', 'bossed', 'finds', 'ink', 'wrecked', 'loot', 'faces'];
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
@@ -69,8 +74,8 @@ export class Show {
     const dt = this.E.tick(raw); this.now += dt; this.A.tick(this.W.hype * (this.W.seats ? 1 : 0));
     for (const t of [...this.timers]) if ((t.t -= t.real ? raw : dt) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); }
     for (const w of [...this.waits]) { if (w.fn() || (w.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.res(); } }
-    this.local && this.localInput(); const ek = 1 - Math.exp(-raw * 24); for (const p of this.players) if (p.tok && !p.bot) { p.axis.x = lerp(p.axis.x, p.to[0], ek); p.axis.y = lerp(p.axis.y, p.to[1], ek); } this.cam?.apply?.(this); this.game?.update?.(dt, raw); for (const k in this.heroes) { const h = this.heroes[k]; if (h.root.visible) h.update(dt); } this.W.update(dt); this.fx.update(dt); this.E.update(raw); if (draw) { this.ui.place(); this.E.render(raw); if (this.snap) { const f = this.snap; this.snap = null; f(); } }
-    this.seats.tick(raw); this.idle(raw);
+    this.local && this.localInput(); const ek = 1 - Math.exp(-raw * 24); for (const p of this.players) if (p.tok && !p.bot) { p.axis.x = lerp(p.axis.x, p.to[0], ek); p.axis.y = lerp(p.axis.y, p.to[1], ek); } this.cam?.apply?.(this); this.game?.update?.(dt, raw); for (const k in this.heroes) { const h = this.heroes[k]; if (h.root.visible) h.update(dt); } this.W.update(dt); this.fx.update(dt); this.E.update(raw); if (draw && !this.still) { this.ui.place(); this.E.render(raw); if (this.snap) { const f = this.snap; this.snap = null; f(); } }
+    this.seats.tick(raw); this.idle(raw); this.fuse?.(raw); if (this.trial && (this.trial.t += raw) > this.trial.max) this.endTrial();
   }
   idle(raw) { if ((this.netT -= raw) <= 0) { this.netT = .07; this.publish(); } }
   // ---------------------------------------------------------------- people
@@ -94,7 +99,10 @@ export class Show {
     if (d.cam && typeof d.cam === 'object') { if (!p.donor) { p.donor = true; this.val_(`${p.name} has given up their phone. ${p.name} still plays, with their whole body. Avert your eyes.`); this.dirty = true; if (this.phase === 'title') this.picker?.draw(); } import('./roomcam.js').then(({ RoomCam }) => { if (p.donor) (this.cam ||= new RoomCam(this)).remote(p, d.cam); }); return; } if (p.donor) { p.donor = false; p.hup = false; if (this.cam?.owner === p) this.cam.stop(); this.dirty = true; } if (Array.isArray(d.ax)) { p.to[0] = clamp(+d.ax[0] || 0, -1, 1); p.to[1] = clamp(+d.ax[1] || 0, -1, 1); } p.btn = !!d.dn;
     if (Array.isArray(d.acts)) for (const a of d.acts) { if (!Array.isArray(a) || !(a[0] > p.seq)) continue; p.seq = a[0]; this.act(p, a[1], a[2]); }
   }
-  act(p, kind, v) { if (kind === 'emote' && this.phase === 'title') { p.hero.act(pick(['cheer', 'dance', 'floss', 'flex', 'wave']), pick(['joy', 'happy', 'sly'])); p.hero.squash(.65); this.A.play('pop', .8 + Math.random() * .6); return; } if ((kind === 'start' || kind === 'carry') && this.phase === 'title') return this.go?.(kind === 'carry' && this.seats.saved ? 'carry' : 'full'); if (kind === 'again') return this.again?.(); if (kind === 'cam') { this.dirty = true; return; } if (p.ask && kind === 'pick') { const id = Array.isArray(v) ? v[0] : v, o = p.screen.opts?.find(o => o.id === id && !o.off); if (o) p.ask(id, Array.isArray(v) ? v[1] : undefined); return; } this.game?.act?.(p, kind, v); }
+  act(p, kind, v) {
+    if (this.choosing) { if (kind === 'peek' && GUIDE[v]) this.peek(v, p); else if (kind === 'game' && GUIDE[v]) this.choose_(v); else if (kind === 'lucky') this.lucky(); else if (kind === 'done') this.done(true); return; }
+    if (this.verdict) { if (kind === 'ready') this.ready(p); else if (kind === 'practice' || kind === 'back' && this.canBack) this.verdict(kind); return; }
+    if (kind === 'endtrial') { this.endTrial?.(); return; } if (kind === 'emote' && this.phase === 'title') { p.hero.act(pick(['cheer', 'dance', 'floss', 'flex', 'wave']), pick(['joy', 'happy', 'sly'])); p.hero.squash(.65); this.A.play('pop', .8 + Math.random() * .6); return; } if (['start', 'pick', 'carry'].includes(kind) && this.phase === 'title') return this.go?.(kind === 'pick' ? 'pick' : kind === 'carry' && this.seats.saved ? 'carry' : 'full'); if (kind === 'again') return this.again?.(); if (kind === 'cam') { this.dirty = true; return; } if (p.ask && kind === 'pick') { const id = Array.isArray(v) ? v[0] : v, o = p.screen.opts?.find(o => o.id === id && !o.off); if (o) p.ask(id, Array.isArray(v) ? v[1] : undefined); return; } this.game?.act?.(p, kind, v); }
   /** How far a phone's clock is from ours. The quickest round trip is the most honest one, so that is the one kept. */
   clock(p, c) { if (!Array.isArray(c) || !c.every(Number.isFinite)) return; const [sent, ours, got] = c, now = performance.now(), rtt = now - ours - (sent - got); if (rtt < 0 || rtt > 3000 || sent < got) return; const off = ((ours - got) + (now - sent)) / 2; const b = p.sync; if (!b || rtt <= b.rtt || now - b.at > 25000) p.sync = { off, rtt, at: now }; }
   /** The people who can hold a phone, and the ones whose phone everybody can see. */
@@ -103,15 +111,15 @@ export class Show {
   screen(p, s) { p.screen = s; this.dirty = true; if (p.local) this.pad?.show(s); }
   screens(ps, f) { for (const p of ps) this.screen(p, typeof f === 'function' ? f(p) : f); }
   look(msg = 'Look up!', sub = '', ps = this.players) { this.screens(ps, { k: 'look', msg, sub }); }
-  publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < (this.quick ? 180 : 1500)) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.everyone) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score, fx: p.fx }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight is the limit. It is a fire regulation. Shout abuse instead.' }; this.net.send({ host: 1, ck: performance.now(), ph: this.phase, taken: this.everyone.filter(p => !p.bot && (p.tok || this.phase !== 'title')).map(p => p.heroId), gone: this.seats.gone(), s }); }
+  publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < (this.quick ? 180 : 1500)) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.everyone) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score, fx: p.fx, ...(this.trial && !p.away ? { pr: 1 } : {}) }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight is the limit. It is a fire regulation. Shout abuse instead.' }; this.net.send({ host: 1, ck: performance.now(), ph: this.phase, taken: this.everyone.filter(p => !p.bot && (p.tok || this.phase !== 'title')).map(p => p.heroId), gone: this.seats.gone(), s }); }
 
   // ---------------------------------------------------------------- the person at the laptop
   input() {
     const K = { arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r', arrowup: 'u', w: 'u', arrowdown: 'd', s: 'd', ' ': 'b', enter: 'b', shift: 'c', e: 'c' };
-    addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; this.A.start(); const k = K[e.key.toLowerCase()]; if (k) { if (e.target.tagName !== 'BUTTON') e.preventDefault(); if ((k === 'b' || k === 'c') && !e.repeat && !this.keys[k] && this.local && this.game && !(e.target.tagName === 'BUTTON')) this.act(this.local, k === 'b' ? 'btn' : 'btn2'); this.keys[k] = true; this.mouse.on = false; } });
+    addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; this.A.start(); const k = K[e.key.toLowerCase()]; if (k && this.choosing && !(k === 'b' && e.target.tagName === 'BUTTON') && this.picker.key_(k)) { e.preventDefault(); return; } if (k) { if (e.target.tagName !== 'BUTTON') e.preventDefault(); if ((k === 'b' || k === 'c') && !e.repeat && !this.keys[k] && this.local && this.game && !(e.target.tagName === 'BUTTON')) this.act(this.local, k === 'b' ? 'btn' : 'btn2'); this.keys[k] = true; this.mouse.on = false; } });
     addEventListener('keyup', e => { const k = K[e.key.toLowerCase()]; if (k) { if (k === 'b' && this.keys.b && this.local && this.game) this.act(this.local, 'up'); this.keys[k] = false; } }); addEventListener('blur', () => { this.keys = {}; });
     addEventListener('pointermove', e => { this.mouse.x = e.clientX / innerWidth * 2 - 1; this.mouse.y = -(e.clientY / innerHeight * 2 - 1); this.mouse.on = true; });
-    addEventListener('pointerdown', e => { this.A.start(); this.mouse.x = e.clientX / innerWidth * 2 - 1; this.mouse.y = -(e.clientY / innerHeight * 2 - 1); this.mouse.on = true; if (e.target.closest('button,input,#ph,#picker')) return; this.mouse.down = true; if (this.local && this.game && !this.touch) this.act(this.local, 'click', [this.mouse.x, this.mouse.y]); }); addEventListener('pointerup', () => { if (this.mouse.down && this.local && this.game && !this.touch) this.act(this.local, 'unclick'); this.mouse.down = false; });
+    addEventListener('pointerdown', e => { this.A.start(); this.mouse.x = e.clientX / innerWidth * 2 - 1; this.mouse.y = -(e.clientY / innerHeight * 2 - 1); this.mouse.on = true; if (e.target.closest('button,input,#ph,#picker,#brief')) return; this.mouse.down = true; if (this.local && this.game && !this.touch) this.act(this.local, 'click', [this.mouse.x, this.mouse.y]); }); addEventListener('pointerup', () => { if (this.mouse.down && this.local && this.game && !this.touch) this.act(this.local, 'unclick'); this.mouse.down = false; });
   }
   localInput() { if (this.touch) { this.touch.frame(); if (!this.touch.aim) { this.local.axis.x = this.touch.x; this.local.axis.y = this.touch.y; return; } } const k = this.keys, p = this.local; let x = (k.r ? 1 : 0) - (k.l ? 1 : 0), y = (k.u ? 1 : 0) - (k.d ? 1 : 0); if (!x && !y && this.game?.mouseAxis && this.mouse.on) { const m = this.game.mouseAxis(p, this.mouse); if (m) { x = clamp(m[0], -1, 1); y = clamp(m[1], -1, 1); } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } p.axis.x = x; p.axis.y = y; p.btn = !!k.b; }
 
@@ -132,7 +140,7 @@ export class Show {
     this.fx.gibs(X.x, Y, X.z, h.color, 13 * k | 0, 7, f); this.fx.parts(h, f); if (f !== null) for (let i = 0; i < 3; i++) this.fx.pool(X.x + (Math.random() - .5) * 1.8 * i, f, X.z + (Math.random() - .5) * 1.6 * i, (2.6 - i * .6) * Math.max(.8, s)); this.A.play('gib'); this.E.shake(.45); h.root.visible = false; this.W.count(++this.deaths); if (this.gore && Math.random() < .25) this.ui.lens(1);
   }
   put(p, x, y, z, ry = 0) { const h = p.hero || p; h.root.visible = true; h.root.position.set(x, y, z); h.root.rotation.set(0, ry, 0); h.root.scale.setScalar(1); h.tilt.rotation.set(0, 0, 0); h.tilt.position.y = h.pivot; h.groundY = y; h.speed = 0; h.a = {}; h.lookAt = null; h.hideBlob = false; h.last.set(x, y, z); return h; }
-  reset() { this.track?.hide(); this.ui.unreel(); this.ui.unplaced(); this.fx.mop(); this.E.pure = 0; for (const p of this.players) p.hero.clean(); this.E.roll = this.E.rollV = 0; this.W.solo(false); this.W.seats = this.W.full; this.E.dimG = 0; this.E.spotGoal = 0; this.E.focusG = 0; this.E.slowT = 0; this.E.slow = 1; this.E.shadowSize(12); this.E.sun.target.position.set(0, 0, 0); this.W.hypeG = .3; this.W.crowd.visible = true; this.W.stageG.visible = true; this.A.duck(false); this.A.speed(1); for (const p of this.players) { p.hero.root.visible = false; p.hero.act('idle', 'neutral'); p.hero.stiff = 190; p.axis.x = p.axis.y = 0; p.hero.flash(0); } this.val.root.visible = false; this.ui.untag(); this.ui.unpin(); this.ui.panel(); this.ui.unask(); this.ui.unslam(); this.ui.help(''); }
+  reset() { this.still = 0; this.picker.close(); this.picker.unbrief(); this.track?.hide(); this.ui.unreel(); this.ui.unplaced(); this.fx.mop(); this.E.pure = 0; for (const p of this.players) p.hero.clean(); this.E.roll = this.E.rollV = 0; this.W.solo(false); this.W.seats = this.W.full; this.E.dimG = 0; this.E.spotGoal = 0; this.E.focusG = 0; this.E.slowT = 0; this.E.slow = 1; this.E.shadowSize(12); this.E.sun.target.position.set(0, 0, 0); this.W.hypeG = .3; this.W.crowd.visible = true; this.W.stageG.visible = true; this.A.duck(false); this.A.speed(1); for (const p of this.players) { p.hero.root.visible = false; p.hero.act('idle', 'neutral'); p.hero.stiff = 190; p.axis.x = p.axis.y = 0; p.hero.flash(0); } this.val.root.visible = false; this.ui.untag(); this.ui.unpin(); this.ui.panel(); this.ui.unask(); this.ui.unslam(); this.ui.help(''); }
   valAt(x, z, ry = 0, y = 0) { this.put(this.val, x, y, z, ry); this.val.act('talk', 'happy'); }
   // Everyone chooses once. Somebody without a private screen (their phone is the camera, or is on the TV) borrows a friend's phone when the friend has finished.
   async ask(ps, q, optsFor, { sec = 10, bot = () => null, msg = 'Locked. Look up!', panel = true, kind = 'choose', more = () => ({}), secret = true, on = () => {} } = {}) {
@@ -153,8 +161,8 @@ export class Show {
   /** Who came first, second and third, and what it was worth: on the TV one after another, and on their phones. */
   placed(got) {
     this.ui.placed(got); const SAY = [['FIRST', 'Do not let it change you.'], ['SECOND', 'First, among the losers.'], ['THIRD', 'There were worse. We buried them.']];
-    this.after(.3, () => { for (const [p, i, n] of got) if (!p.away) this.screen(p, { k: 'look', msg: SAY[i - 1][0], sub: `+${n}. ${SAY[i - 1][1]}` }); });
-    got.filter(g => g[1] > 1).forEach(([p, i, n], j) => this.after(1.9 + j * .32, () => this.reward(p, 'safe', p.hero.root.visible ? { txt: '+' + n } : {})));
+    this.after(.3, () => { for (const [p, i, n] of got) if (!p.away) this.screen(p, { k: 'look', msg: SAY[i - 1][0], sub: this.trial ? 'In practice. It does not count.' : `+${n}. ${SAY[i - 1][1]}` }); });
+    got.filter(g => g[1] > 1).forEach(([p, i, n], j) => this.after(1.9 + j * .32, () => this.reward(p, 'safe', p.hero.root.visible && !this.trial ? { txt: '+' + n } : {})));
   }
   /** Somebody jumps to a new spot. Resolves on landing. */
   hop(p, x, y, z, { h = 2.2, t = .5, ry, pose = 'air', face } = {}) { const H = p.hero, a = H.root.position.clone(), r0 = H.root.rotation.y, id = H.hopping = {}; H.act(pose, face); let k = 0; return new Promise(res => this.fx.job(dt => { if (H.hopping !== id) { res(); return false; } k = Math.min(1, k + dt / t); H.root.position.set(lerp(a.x, x, k), lerp(a.y, y, k) + Math.sin(k * Math.PI) * h, lerp(a.z, z, k)); if (ry !== undefined) H.root.rotation.y = lerp(r0, ry, k); if (k < 1) return true; H.groundY = y; H.squash(.6, -3); H.hopping = null; H.act('idle'); this.A.play('thud'); res(); return false; })); }
@@ -175,21 +183,21 @@ export class Show {
     const ps = this.humans.filter(p => !p.local || this.arrived), old = new Set(ps.filter(p => p.landed)), n = ps.length; this.val.root.visible = false;
     ps.forEach((p, i) => { const x = n === 1 ? 0 : (i - (n - 1) / 2) * Math.min(2.5, 12.5 / n), z = 1.6 - (i % 2 && n > 5 ? 1.7 : 0), ry = -x * .03; if (old.has(p)) { const h = p.hero, a = h.root.position.x, b = h.root.position.z, id = p.mv = {}; if (Math.abs(a - x) + Math.abs(b - z) < .05) return; let t = 0; this.fx.job(dt => { if (p.mv !== id || this.phase !== 'title') return false; t = Math.min(1, t + dt * 2.6); const e = t * t * (3 - 2 * t); h.root.position.set(lerp(a, x, e), Math.sin(e * Math.PI) * .5, lerp(b, z, e)); return t < 1; }); return; }
       this.put(p, x, 0, z, ry); p.landed = true; const h = p.hero; h.root.position.y = 13; h.act('air', 'shock'); this.A.play('down', 1.2); let v = 0; const id = p.mv = {}; this.fx.job(dt => { if (p.mv !== id) return false; v += 26 * dt; h.root.position.y -= v * dt; if (h.root.position.y <= 0) { h.root.position.y = 0; h.squash(.35, -3); this.E.shake(.4); this.A.play('slam'); this.A.play('boing', h.H.voice); this.after(.28, () => this.A.tune(CAST.indexOf(p.heroId)), true); const X = h.root.position; this.fx.puff(X.x, .2, X.z, 14, 6, '#a39d88'); this.fx.ring(X.x, .06, X.z, p.color, 4.2); this.fx.stars(X.x, 1.2, X.z, 8, p.color); this.W.hype = 1; this.house(); this.after(.35, () => h.act(pick(['wave', 'cheer', 'flex', 'thumbs']), 'joy')); this.after(2.6, () => { if (this.phase === 'title') h.act('idle', 'happy'); }); return false; } }); });
-    for (const p of ps) this.ui.tag(p); this.setStart(); this.dirty = true; if (!n) this.house();
+    for (const p of ps) this.ui.tag(p); this.setStart(); this.dirty = true; if (!n) this.house(); const e = [-2.9, -2.9, -1.6][n] ?? -.9; /* out from behind the menu, but not under the code */ if (this.eyeX !== e) { this.eyeX = e; this.E.shot([e, 3, 14.6], [e, 2.75, 0], 34, .7); }
   }
   house() { // the room wakes up a little with everyone who lands: light first, then a crowd
     if (this.phase !== 'title') return; const n = this.humans.filter(p => p.landed).length; this.W.seats = [0, 5, 13, 24, 38, 54, 72, 90, this.W.full][Math.min(8, n)]; this.E.dimG = [.92, .62, .34, .14, 0][Math.min(4, n)]; this.E.spot.position.set(0, 17, 9); this.E.spot.target.position.set(0, 0, 1.6); this.E.spotGoal = [6, 7, 4, 2, 0][Math.min(4, n)]; $('title').classList.toggle('bare', !n);
   }
-  setStart() { const n = this.humans.some(p => p.tok) ? this.humans.length : 0; const b = $('go'); b.textContent = n > 1 ? `Start the shift (${n})` : 'Clock in'; $('wait').textContent = n > 1 ? n > 7 ? 'Full house' : 'Room for more' : 'Scan to join'; }
+  setStart() { const n = this.humans.some(p => p.tok) ? this.humans.length : 0; $('wait').textContent = n > 1 ? n > 7 ? 'Full house' : `${n} players in` : 'Scan to join'; }
   async title() {
     this.phase = 'title'; this.game = null; this.W.count(this.deaths = 0); this.reset(); this.W.signM.visible = false; this.ui.unboard(); $('awards').hidden = true; this.ui.clearChips(); this.ui.chips([], false); this.W.setMood('day'); this.seats.home(); for (const p of [...this.players]) if (p.bot) this.drop(p); else { p.score = 0; p.landed = false; p.stats = Object.fromEntries(STATS.map(k => [k, 0])); p.hero.clean(); this.screen(p, this.lob); }
-    if (!this.humans.length) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.arrived = false; this.W.seats = this.W.seatU.value = 0; this.W.hypeG = .15; this.E.dim = .92; this.E.shot([-.9, 3.4, 17], [-.9, 2.9, 0], 34, 2, true); this.E.shot([-.9, 3, 14.6], [-.9, 2.75, 0], 34, .7); this.A.song('lobby'); this.lobby(); this.menu(); $('title').classList.remove('more'); $('more').textContent = 'More'; this.after(this.humans.some(p => !p.local) ? .1 : 1.5, () => { if (this.phase === 'title') { this.arrived = true; this.lobby(); } }, true); $('title').classList.remove('off');
+    if (!this.humans.length) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.arrived = false; this.W.seats = this.W.seatU.value = 0; this.W.hypeG = .15; this.E.dim = .92; this.E.shot([-2.9, 3.4, 17], [-2.9, 2.9, 0], 34, 2, true); this.eyeX = 0; this.A.song('lobby'); this.lobby(); this.menu(); this.after(this.humans.some(p => !p.local) ? .1 : 1.5, () => { if (this.phase === 'title') { this.arrived = true; this.lobby(); } }, true); $('title').classList.remove('off');
     const mode = await new Promise(r => { this.go = m => { this.go = null; r(m); }; }); $('title').classList.add('off'); this.A.play('select'); return mode;
   }
   seatLocal() { // the phone on the TV can also hold a player, or just be the screen
     if (this.phase !== 'title') return; const others = this.humans.some(p => !p.local); if (this.local && !this.keepLocal && others) { this.drop(this.local); this.local = null; } else if (!this.local && (this.keepLocal || !others)) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.dirty = true; this.lobby(); this.menu();
   }
-  get lob() { const n = this.seats.saved; return { k: 'lobby', ...(n ? { carry: `Carry on: game ${n.i + 1} of ${n.set.length}` } : {}) }; }
+  get lob() { const n = this.seats.saved; return { k: 'lobby', ...(n ? { carry: carryText(n) } : {}) }; }
   savedName() { try { return localStorage.ruckusName || ''; } catch { return ''; } }
   savedHero() { try { return localStorage.ruckusHero || 'lefty'; } catch { return 'lefty'; } }
   menu() {
@@ -208,15 +216,53 @@ export class Show {
     if (last) { this.A.song(null); this.A.play('horn'); this.W.setMood('storm'); this.E.dimG = .72; this.E.shake(.5); this.ui.slam('LAST SHIFT', id === 'cushion' ? 'This one pays double' : 'After this, somebody leaves', { t: 1.5, size: 'hi', c: '#c22a1a' }); await this.wait(1.5); }
     let k = 0, was = 0; const T = last ? .7 : 1.25; await new Promise(res => this.fx.job(dt => { k = Math.min(1, k + dt / T); const c = turn(k); if (c !== was) { was = c; this.A.play('clink', .8); } if (k < 1) return true; res(); return false; })); this.A.play('slam'); this.A.play('clang', .8); this.E.shake(.5); await this.wait(last ? .75 : .7);
   }
-  async run(id) { this.gid = this.A.scene = id; $('hud').dataset.g = id; /* Val moves out of the way: see style.css */ for (const p of this.players) p.h3 = p.lobT = 0; /* nothing carries over from the last game */ const g = this.game = new GAMES[id](this); try { await g.play(); } finally { this.look(); this.quick = false; this.gid = this.A.scene = ''; this.ui.val(''); delete $('hud').dataset.g; g.dispose?.(); this.game = null; this.ui.unask(); this.ui.help(''); } }
+  async run(id) { this.gid = this.A.scene = id; $('hud').dataset.g = id; /* Val moves out of the way: see style.css */ for (const p of this.players) p.h3 = p.lobT = 0; /* nothing carries over from the last game */ const g = this.game = new GAMES[id](this); if (LIT[id]) this.E.u.exposure.value = LIT[id]; try { await g.play(); } finally { this.played = true; this.tidy(g); } }
+  tidy(g) { this.look(); this.quick = false; this.gid = this.A.scene = ''; this.ui.val(''); delete $('hud').dataset.g; g?.dispose?.(); this.E.u.exposure.value = 1; this.game = null; this.ui.unask(); this.ui.help(''); }
   async party(mode) {
-    this.phase = 'game'; this.W.signM.visible = true; this.gain.clear(); const Q = this.seats; if (mode === 'carry') Q.restore(); await Q.settle(); this.ui.chips(this.players);
-    if (mode !== 'full' && mode !== 'carry') { for (let k = 1; ; k++) { await this.run(mode); await this.board('day', k / (k + 3)); if (!await this.rematch(mode)) return; await Q.settle(); } }
+    this.phase = 'game'; this.W.signM.visible = true; this.gain.clear(); const Q = this.seats; if (mode === 'carry') Q.restore(); if (mode === 'pick' || mode === 'carry' && Q.saved.pick) { Q.saved = null; return this.picks(); }
+    await Q.settle(); this.ui.chips(this.players); if (GAMES[mode]) return this.picks(mode);
     let i = 0, set; if (mode === 'carry') { i = Q.saved.i; set = Q.saved.set; Q.saved = null; } else { await this.opening(); set = this.setlist(); }
-    for (; i < set.length; i++) { if (i) await Q.settle(); Q.save(set, i); if (!GAMES[set[i]] || this.why(set[i])) set[i] = shuffle(Object.keys(GAMES)).find(g => !set.includes(g) && !this.why(g)) || 'cushion'; const g = set[i]; await this.reel(g, i, set.length); await this.run(g); if (i < set.length - 1) await this.board(['day', 'gold', 'night'][i % 3], .92 * (i + 1) / (set.length - 1)); } Q.save(null); await this.finale();
+    for (; i < set.length; i++) { if (i) await Q.settle(); Q.save(set, i); if (!GAMES[set[i]] || this.why(set[i])) set[i] = shuffle(Object.keys(GAMES)).find(g => !set.includes(g) && !this.why(g)) || 'cushion'; const g = set[i]; await this.reel(g, i, set.length); await this.brief(g, { tag: `Shift ${i + 1} of ${set.length}` }); await this.run(g); if (i < set.length - 1) await this.board(['day', 'gold', 'night'][i % 3], .92 * (i + 1) / (set.length - 1)); } Q.save(null); await this.finale();
   }
-  /** Same game, straight away, or back to the couch. */
-  async rematch(id) { this.ui.untag(); this.ui.board(this.seats.scored(), new Map()); const opts = [{ id: 'y', t: 'Rematch!', c: '#e3a81b' }, { id: 'n', t: 'Pick another', c: '#d9cdae' }]; let v = null; for (const p of this.humans) { p.ask = x => { v ||= x; }; this.screen(p, { k: 'choose', q: GAMES[id].info.name, opts }); } if (this.local) this.ui.ask('Go again?', opts, x => { v ||= x; }); await this.until(() => v, 25); for (const p of this.humans) p.ask = null; this.ui.unask(); this.ui.unboard(); this.look(); return v === 'y'; }
+  // ---------------------------------------------------------------- pick a game
+  /** Somebody picks, everybody plays, the points add up, until somebody says that is enough. first: play this one at once, without the list or the demo (the tools do). */
+  async picks(first) {
+    const Q = this.seats; let id = first;
+    for (let k = 1; ; k++) {
+      if (!first) { id = await this.choose(); if (!id) break; await Q.settle(); if (this.why(id) || await this.brief(id, { tag: 'You picked', back: true }) === 'back') { k--; continue; } } first = null; let v;
+      do { await this.run(id); Q.save('pick'); await this.board(['day', 'gold', 'night'][k % 3], k / (k + 3)); v = await this.rematch(id); if (v === 'y') await Q.settle(); } while (v === 'y' && !this.why(id)); if (v === 'done') break;
+    }
+    Q.save(null); if (Q.scored().some(p => p.score)) await this.finale();
+  }
+  async choose() {
+    await this.ui.wipe('val', () => { this.reset(); this.ui.unboard(); this.ui.chips(this.players, false); this.choosing = true; this.offer(); this.picker.open(); this.still = 1; }); this.A.song('lobby');
+    const id = await new Promise(r => { this.pickIt = r; }); this.choosing = false; this.pickIt = null; this.look(id ? GUIDE[id].name : 'That is that', 'Look up!'); return id;
+  }
+  /** The list goes to every phone, and to anybody who turns up or comes back while the list is open. */
+  offer() { const b = this.bench.filter(p => !p.away); if (b.length) { this.bench = this.bench.filter(p => p.away); this.players.push(...b); } const no = {}; for (const id of ORDER) { const w = this.why(id); if (w) no[id] = w; } const s = { k: 'games', no, any: this.seats.scored().some(p => p.score) ? 1 : 0 }, key = JSON.stringify(s); for (const p of this.humans) if (!p.away && (p.screen.k !== 'games' || p.offer !== key)) { p.offer = key; this.screen(p, s); } }
+  peek(id, by) { if (!this.choosing || this.spin) return; this.A.play('tick'); this.picker.show(id, by); }
+  choose_(id) { if (!this.pickIt || this.spin) return; if (this.why(id)) { this.picker.show(id); this.A.play('bonk'); return; } this.picker.show(id); this.A.play('slam'); this.pickIt(id); this.pickIt = null; }
+  lucky() { if (!this.pickIt || this.spin) return; const l = ORDER.filter(id => !this.why(id) && id !== this.lastLucky); if (!l.length) return; const id = this.lastLucky = pick(l); this.spin = 1; const T = [...this.picker.wall.querySelectorAll('.tile[data-g]')]; let n = 0; const go = () => { T.forEach(t => t.classList.remove('on')); this.A.play('clink', .8); if (++n > 11) { this.spin = 0; this.choose_(id); return; } T[Math.random() * T.length | 0].classList.add('on'); this.after(.05 + n * .012, go, true); }; go(); }
+  done(sure) { if (!this.pickIt || this.spin) return; const b = this.picker.out, any = this.seats.scored().some(p => p.score); if (any && !sure && !b.dataset.on) { b.dataset.on = 1; b.textContent = 'Tap again to finish'; this.after(3, () => { delete b.dataset.on; this.picker.key = ''; }, true); return; } this.A.play('select'); this.pickIt(null); this.pickIt = null; }
+  // ---------------------------------------------------------------- the demo, and the practice round
+  get voters() { return this.hands; }
+  /** The demo, before every game. It starts when everybody is ready, or when the fuse runs out. Anybody can ask for a practice round first. */
+  async brief(id, o = {}) { for (let again = 0; ; again = 1) { const v = await this.demo(id, { ...o, again, ...(again ? { tag: 'That was practice. Now for real' } : {}) }); if (v !== 'practice') return v; await this.practice(id); } }
+  async demo(id, o) {
+    this.set_ = new Set(); await this.ui.wipe(pick(this.players).heroId, () => { this.reset(); this.ui.unboard(); this.ui.chips(this.players, false); this.picker.brief(id, o); this.still = 1; }); this.A.song('lobby'); this.canBack = !!o.back; const all = 26; let left = all;
+    const card = p => ({ k: 'brief', g: id, r: this.set_.has(p) ? 1 : 0, again: o.again, back: o.back ? 1 : 0 }), v = await new Promise(r => { this.verdict = x => { this.verdict = this.fuse = null; r(x); }; this.screens(this.humans, card); this.brT = p => this.screen(p, card(p)); this.fuse = raw => { left -= raw; const H = this.voters, n = H.filter(p => this.set_.has(p)).length; if (H.length > 1 && n >= H.length / 2) left = Math.min(left, 8); for (const p of this.humans) if (!p.away && p.screen.k !== 'brief') this.brT(p); this.picker.tick(n, left / all, left); if (H.length && n === H.length || left <= 0) this.verdict('go'); }; });
+    this.A.play(v === 'back' ? 'select' : 'slam'); this.look(v === 'practice' ? 'Practice round' : v === 'back' ? 'Pick another' : GUIDE[id].name, v === 'practice' ? 'Nothing counts. Make mistakes' : 'Look up!'); return v;
+  }
+  ready(p) { if (!this.verdict || this.set_.has(p)) return; this.set_.add(p); this.A.tune(CAST.indexOf(p.heroId)); this.brT(p); }
+  /** The real game, except that afterwards nothing happened. It stops after a while, or when anybody presses the button. */
+  async practice(id) {
+    const keep = this.everyone.map(p => [p, p.score, { ...p.stats }]), gain = new Map(this.gain), dead = this.deaths, T = this.trial = { t: 0, max: 80 }; $('hud').classList.add('trial'); $('trial').hidden = false; this.dirty = true;
+    const cut = new Promise(r => { this.endTrial = () => { // whatever the game was waiting for never comes, so it stays where it is
+      if (this.trial !== T || !this.game) return; const g = this.game; this.endTrial = null; this.timers = []; this.waits = []; this.fx.jobs = []; for (const k in this.heroes) this.heroes[k].hopping = null; for (const p of this.players) p.ask = null; $('awards').hidden = true; $('awards').replaceChildren(); this.ui.unslam(); this.tidy(g); this.A.play('whistle'); r(); }; });
+    try { await Promise.race([this.run(id), cut]); } finally { this.trial = this.endTrial = null; $('hud').classList.remove('trial'); $('trial').hidden = true; for (const [p, n, st] of keep) { p.score = n; p.stats = st; } this.gain = gain; this.W.count(this.deaths = dead); this.dirty = true; }
+  }
+  /** Same game again, the list, or the end of the night. Answers itself with the list, so the party never gets stuck here. */
+  async rematch(id) { this.ui.untag(); this.ui.board(this.seats.scored(), new Map()); const opts = [{ id: 'n', t: 'Pick another', c: '#e3a81b' }, { id: 'y', t: 'Same again', c: '#8fb3a6' }, { id: 'done', t: 'Finish the night', c: '#c22a1a', f: '#ffffff' }]; let v = null; for (const p of this.humans) { p.ask = x => { v ||= x; }; this.screen(p, { k: 'choose', q: 'What next?', opts }); } if (this.local) this.ui.ask('What next?', opts, x => { v ||= x; }); else this.ui.panel(this.ui.stat('What next? Choose on your phone')); await this.until(() => v, 30); for (const p of this.humans) p.ask = null; this.ui.unask(); this.ui.panel(); this.ui.unboard(); this.look(); return v || 'n'; }
   // ---------------------------------------------------------------- what this room can play
   get kit() { const h = this.hands; return { people: this.humans.length, phones: h.length, secret: h.filter(p => !this.shy(p)).length, motion: h.filter(p => p.tok ? p.mo : this.touch?.mo.ok).length, cam: !!this.cam?.on, eyes: h.filter(p => p.eye || p.local && navigator.mediaDevices?.getUserMedia).length }; }
   /** Why a game cannot run right now, or nothing if it can. Every game works from one person (against robots) and from two (without). */

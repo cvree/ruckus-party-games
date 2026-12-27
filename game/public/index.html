@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#1a1713">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='2' fill='%23c22a1a'/><circle cx='11' cy='15' r='5' fill='%23d9cdae'/><circle cx='21' cy='15' r='5' fill='%23d9cdae'/><circle cx='12' cy='16' r='2.4' fill='%2314110d'/><circle cx='20' cy='16' r='2.4' fill='%2314110d'/></svg>">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="RuckUs">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="grunge.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="grunge.css"><link rel="stylesheet" href="menus.css">
 <script>window.RUCKUS_URL = 'https://claude.ai/artifact/VPPwaWEuaNYcEJG9SCxJif#phone'; // only used when opened as an artifact</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body>
@@ -16,13 +16,16 @@
   <div id="board" class="off"></div><div id="awards" hidden></div><div id="val" class="off"><img src="img/val.webp" alt=""><p></p></div>
   <div id="title" class="off"><div id="logo"><span class="big out r">Ruck</span><span class="big out u">Us</span><small><span>Party Games. Sub-basement 4</span></small></div>
     <div id="join" hidden><b id="wait">Scan to join</b><div id="qr"></div><p></p></div>
-    <div id="menu"><button class="btn" id="carry" style="--b:#8fb3a6" hidden></button><div class="row"><button class="btn go" id="go">Clock in</button><button class="btn sq" id="more" style="--b:#d9cdae">Pick a game</button><button class="btn sq" id="gore">Gore: on</button></div>
-      <div id="who"></div><p id="rate">For adults. Cartoon gore, foul language, no sick pay.</p>
-      <div class="row" id="dock"><label id="vol"><b>Volume</b><input type="range" min="0" max="100" step="5" aria-label="Volume"><span></span></label><button class="btn sq" id="full" style="--b:#d9cdae">Full screen</button></div></div></div>
+    <div id="menu"><button class="btn" id="carry" style="--b:#8fb3a6" hidden></button>
+      <button class="mode go" id="go"><span class="pics"><img src="img/g-damage.webp" alt=""><img src="img/g-cushion.webp" alt=""></span><b>The full shift</b><span>We pick the games. Most points wins.</span></button>
+      <button class="mode" id="pick"><span class="pics"><img src="img/g-hugs.webp" alt=""><img src="img/g-build.webp" alt=""></span><i>New</i><b>Pick a game</b><span>All 18 are yours. Winners still get points.</span></button>
+      <div id="who"></div>
+      <div class="row" id="dock"><label id="vol"><b>Volume</b><input type="range" min="0" max="100" step="5" aria-label="Volume"><span></span></label><button class="btn sq" id="gore">Gore: on</button><button class="btn sq" id="mine" style="--b:#8fb3a6" hidden></button><button class="btn sq" id="camb" style="--b:#8fb3a6">Room Cam</button><button class="btn sq" id="full" style="--b:#d9cdae">Full screen</button></div><p id="rate">For adults. Cartoon gore, foul language, no sick pay.</p></div></div>
   <div id="cam" hidden><canvas width="320" height="180"></canvas><p></p></div>
   <div id="ask" class="off"></div>
-  <div id="picker" hidden role="dialog" aria-label="Pick a game"><div class="ptop"><h1 class="out">Pick a game</h1><div class="kit"></div><button class="btn sq x">Back</button></div><div class="pgrid"></div>
-    <div class="row"><button class="btn sq" id="mine" style="--b:#8fb3a6" hidden></button><button class="btn sq" id="camb" style="--b:#8fb3a6">Room Cam</button><button class="btn sq" id="snd" style="--b:#d9cdae">Sound on</button></div></div>
+  <div id="picker" hidden role="dialog" aria-label="Pick a game"></div>
+  <div id="brief" hidden role="dialog" aria-label="How to play"></div>
+  <div id="trial" hidden><b>Practice</b><span>Nothing counts</span><button class="btn sq">Stop</button></div>
 </div>
 <div id="wipe"><div></div></div>
 </div>

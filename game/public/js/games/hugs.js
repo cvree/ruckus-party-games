@@ -12,7 +12,7 @@ let GEO; const geos = () => GEO ||= {
   up: merge([[G.box(.17, .8, .17, .02), '#6d746f', at(0, .4, 0)], [G.ball(.15, 6), '#e3a81b', at(0, .8, 0)]]), low: merge([[G.box(.13, 1.1, .13, .02), '#a5a898', at(0, -.5, 0)], [G.cone(.13, .4, 5), '#c9d3ea', at(0, -1.15, 0, Math.PI)]]),
 };
 export class Hugs extends Arena {
-  static info = { name: 'Free Hugs', tag: 'Dodge the hug robot, or throw it at a friend.', fresh: 1 };
+  static info = { fresh: 1 };
   constructor(S) { super(S); this.bots = []; this.build(); }
   build() {
     const g = this.g; floor(g, 19.4, 11, (c, w, h, px) => { c.fillStyle = '#8c7a5e'; c.fillRect(0, 0, w, h); for (let j = 0; j < 11; j++) for (let i = -1; i < 10; i++) { c.fillStyle = ['#94805f', '#86724f', '#9a8868'][(i * 7 + j * 3 + 30) % 3]; c.fillRect(i * px * 2.2 + (j % 2) * px, j * px, px * 2.16, px - 3); } grime(c, w, h, 240); c.strokeStyle = '#ff7fb6'; c.lineWidth = 10; c.beginPath(); c.arc(w / 2, h / 2, px * 2.4, 0, 7); c.stroke(); c.globalAlpha = .75; text(c, 'HUG ZONE', w / 2, h / 2, 64, '#ff9fc8'); });
