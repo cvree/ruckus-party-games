@@ -28,13 +28,21 @@ Only names, characters and button presses travel. They are encrypted with a key 
 
 Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm start` in this folder, then open http://localhost:4321 in Chrome or Edge. This also works without internet, because the laptop passes the messages itself. If phones cannot connect, allow Node.js through the laptop's firewall. `PORT` changes the port and `PUBLIC_URL` the address in the code.
 
-## The ten games
+## The eighteen games
 
 "Pick a game" shows them all, what the room can play right now, and exactly what is missing when it cannot.
 
 | Game | On the phone | What happens | Keyboard |
 |---|---|---|---|
 | Finders Keepers | Joystick, nothing else | Grab loot and carry it home on your head. The best things are farthest out, more loot makes you slower, and the vacuum comes four times. | WASD or mouse |
+| Fragile | Joystick only. The guard slides to aim and presses FIRE | Go home in a cardboard box. Standing still, you are post. Moving, you have legs, and a friend has a gun. | WASD or mouse, space |
+| Free Hugs | Joystick and DASH, which turns into THROW | A cuddle robot leaps on people and squeezes. Dodge it, pick it up while it is dizzy, throw it at somebody. Out? Point it at people. | WASD or mouse, space |
+| Off the Menu | Joystick and SHOVE | The floor is lunch. Val shouts a dish and everything else falls in the soup. Fewer safe tiles every time. Out? Drop hams. | WASD or mouse, space |
+| Cereal Killer | Joystick and PING | Run at the camera through a hidden minefield with a combine harvester behind you. PING shows the mines for a moment. Harvested people plant more. | WASD, space |
+| Claw Enforcement | One lever each. The prize gets a joystick | Friends share the controls of a claw machine and try to drop you in the bin. Swing the cage and smash their booths. | WASD, space |
+| Sick Leave | Joystick and DASH | One person is ill and one touch passes it on. Pills in the glowing desks cure you, or cure whoever touches you. Longest healthy wins. With 2 or 3 people it is simply passed around. | WASD or mouse, space |
+| Some Assembly Required | Tap the part that matches, then tap a face | Build a flat-pack gun, shoot a friend, build another. Out? Jam somebody's gun. | 1 to 4, click |
+| Loaded Question | Hold a card to load it, tap a face to shoot | Everybody secretly loads a live shell or a dud. The shell shows who loaded it, and you choose who it points at. A dud on yourself wins a heart. | click |
 | Trust Issues | Sealed cards, held down to lock | Everyone grabs a prize in secret. Same pick as somebody else and nobody gets it. Three rounds, the last one doubles. | click |
 | Don't Flinch | Hold the button, then let go | Everybody holds on while a theatre lies to them. Go too soon or go last and your own button punches you. Out? Heckle. Last one standing wins. | hold and let go of space |
 | Public Enemy | Villain: slide to aim, hold and let go. Runner: joystick and DASH | One friend is a giant with a wrecking ball, then a tire, then a duck. Squashed people drop houses to hide the others. | mouse, space |

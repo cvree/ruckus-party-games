@@ -21,6 +21,7 @@ const SONGS = {
 const SCENES = {
   finders: { roar: 'alarm', slam: 'press' }, damage: { roar: 'blast', bell: 'alarm', thud: 'tile' }, enemy: { bell: 'press', gasp: 'alarm' },
   trust: { drum: 'tension', bell: 'alarm', tick: 'charge', crash: 'blast' }, flinch: { drum: 'heart', fling: 'spray', hit: 'reveal' }, fetch: { lock: 'photo', drum: 'tension' }, champs: { drum: 'tension' },
+  menu: { bell: 'reveal' }, sick: { alarm: 'near' }, hugs: { slam: 'press' }, loaded: { drum: 'heart' }, cereal: { slam: 'clang' },
 };
 // Evens out sounds that measured much quieter than the rest.
 const LIFT = { pop: 2.6, click: 2.6, tick: 1.9, fuse: 1.7, clink: 1.7, boing: 1.9, laugh: 2.4, cough: 3, creak: 3, aww: 1.5, gasp: 1.4, cheer: 1.4 };

@@ -21,6 +21,14 @@ import { Fetch } from './games/fetch.js';
 import { Champs } from './games/champs.js';
 import { Damage } from './games/damage.js';
 import { Finders } from './games/finders.js';
+import { Fragile } from './games/fragile.js';
+import { Build } from './games/build.js';
+import { Sick } from './games/sick.js';
+import { Cereal } from './games/cereal.js';
+import { Hugs } from './games/hugs.js';
+import { Menu } from './games/menu.js';
+import { Loaded } from './games/loaded.js';
+import { Claw } from './games/claw.js';
 import { Picker } from './picker.js';
 import { Pad } from './pads.js';
 import { Seats } from './seats.js';
@@ -29,7 +37,7 @@ import { Track } from './core/track.js';
 export const pick = a => a[Math.random() * a.length | 0];
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const $ = id => document.getElementById(id);
-export const GAMES = { finders: Finders, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
+export const GAMES = { finders: Finders, fragile: Fragile, hugs: Hugs, menu: Menu, cereal: Cereal, claw: Claw, sick: Sick, build: Build, loaded: Loaded, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
 const STATS = ['dodges', 'shoves', 'falls', 'wins', 'boosts', 'booms', 'early', 'bossed', 'finds', 'ink', 'wrecked', 'loot', 'faces'];
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
@@ -214,7 +222,7 @@ export class Show {
   /** Why a game cannot run right now, or nothing if it can. Every game works from one person (against robots) and from two (without). */
   why(id) { return GAMES[id].info.need?.(this.kit) || ''; }
   setlist() { // a different night every time: something frantic, some lying, a duel, a mess, then the couch gives way
-    const k = this.kit, ok = l => l.filter(g => !this.why(g)), last = this.lastSet || [], one = (l, n = 1) => shuffle(ok(l)).sort((a, b) => last.includes(a) - last.includes(b)).slice(0, n), mates = k.people > 1; const out = [...one(['finders', 'damage', 'slope'], 2), ...one(['trust']), ...one(['flinch', 'face']), ...(mates ? ['champs'] : []), ...one(['fetch', 'champs']), 'enemy', 'cushion']; const set = [...new Set(out)], a = set.slice(0, -2), keep = a.filter(g => ['trust', 'flinch', 'face', 'champs', 'fetch'].includes(g)), act = a.filter(g => !keep.includes(g)); return this.lastSet = [act[0], keep[0], act[1], ...keep.slice(1), 'enemy', 'cushion'].filter(Boolean);
+    const k = this.kit, ok = l => l.filter(g => !this.why(g)), last = this.lastSet || [], one = (l, n = 1) => shuffle(ok(l)).sort((a, b) => last.includes(a) - last.includes(b)).slice(0, n), mates = k.people > 1; const out = [...one(['finders', 'damage', 'slope', 'hugs', 'menu', 'cereal', 'sick'], 2), ...one(['trust', 'loaded']), ...one(['flinch', 'face', 'build']), ...(mates ? ['champs'] : []), ...one(['fetch', 'champs']), ...one(['enemy', 'fragile', 'claw']), 'cushion']; const set = [...new Set(out)], a = set.slice(0, -2), keep = a.filter(g => ['trust', 'loaded', 'flinch', 'face', 'build', 'champs', 'fetch'].includes(g)), act = a.filter(g => !keep.includes(g)); return this.lastSet = [act[0], keep[0], act[1], ...keep.slice(1), ...set.slice(-2)].filter(Boolean);
   }
   async opening() { await this.ui.wipe('val', () => { this.reset(); this.ui.chips(this.players, false); this.W.setMood('day'); this.lineup(this.players, 2.4); this.players.forEach((p, i) => { p.hero.act(['wave', 'cheer', 'dance', 'flex', 'clap', 'smug', 'floss', 'thumbs'][i % 8], 'happy'); this.ui.tag(p); }); this.valAt(0, 5.6); this.E.shot([0, 2.5, 12.4], [0, 2, 4], 30, 1.4, true); }); this.W.hypeG = .9; this.A.play('cheer'); this.look('Clocked in', 'Watch the TV'); await this.line('Evening. I am Val Volume, floor manager. The last one is in the carpet.'); this.E.shot([0, 4.4, 15.5], [0, 2.2, 0], 36, 1.6); await this.line('You were lost property. Now you are staff. One of you gets to leave. The rest of you get mopped.'); }
   async finale() {

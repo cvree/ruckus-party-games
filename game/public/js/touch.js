@@ -14,6 +14,7 @@ export class Touch {
   frame() {
     const p = this.S.local, s = p && this.S.game && (p.screen.k === 'move' || p.screen.k === 'stick') ? p.screen : null, q = p && this.S.game && p.screen.k, k = q === 'flinch' ? 'hold' : !s ? null : s.m === 'point' ? (s.btn ? 'throw' : 'aim') : s.btn ? 'stick' : 'pad', key = s ? s.k + s.m + s.btn + s.btn2 + s.go : k; this.abs = s?.abs; this.lanes = s?.lanes;
     if (key !== this.key) { this.key = key; this.kind = k; this.aim = s?.m === 'point'; this.drop(); if (!s) this.keep = [0, 0]; this.bt.hidden = k !== 'stick'; if (k === 'stick') this.bt.textContent = s.btn; this.b2.hidden = k !== 'stick' || !s.btn2; if (s?.btn2) this.b2.textContent = s.btn2; if (s?.m) { this.mo.use(s.m); this.mo.centre(); } }
+    if (s?.v !== undefined && !this.bt.hidden && this.bt.textContent !== s.v) this.bt.textContent = s.v; // the word on the button may change under a thumb
     if (s && (this.abs || this.lanes)) [this.x, this.y] = this.keep; else if (s && !this.aim && this.id === null) [this.x, this.y] = s.m && this.mo.ok ? this.mo.get() : [0, 0];
   }
 }

@@ -7,7 +7,7 @@ let pw; try { pw = await import('playwright'); } catch { pw = createRequire(proc
 const { chromium } = pw.default || pw, OUT = path.join(import.meta.dirname, '../public/img'), URL_ = process.env.URL || 'http://localhost:4321/', only = process.argv.slice(2);
 const HEROES = ['lefty', 'keith', 'queenie', 'argyle', 'bunn', 'doublea', 'crisp', 'tuppence', 'val'];
 // game: [seconds in, seed]. Change the seconds if a picture caught a dull moment
-const CARDS = { finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, face: 8, cushion: 10, champs: 30, damage: 12 };
+const CARDS = { finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, face: 8, cushion: 10, champs: 30, damage: 12, fragile: 15, hugs: 13, menu: 13.5, cereal: 9.5, claw: 12, sick: 17, build: 11, loaded: 9 };
 // everybody's everyday face: [pose, face, turned, seconds in, how wide the lens is, height it looks at, where the eyes go]
 const LOOKS = {
   lefty: ['wave', 'happy', .05, 1, 14.2, 1.22], keith: ['flex', 'joy', -.12, 1, 14, 1.12], queenie: ['point', 'angry', .25, 1, 13.6, 1.2], argyle: ['idle', 'smug'], bunn: ['panic', 'scared', 0, 1, 14.2, 1.24],

@@ -20,7 +20,7 @@ export const prizes = () => GEO ||= {
 export const LOOKS = { case: { vertexColors: true, roughness: .5, pat: 'scuff', bump: .01 }, gold: { ...gold, clearcoat: 1 }, gem: { color: '#58dcff', roughness: .02, metalness: .25, clearcoat: 1, rim: 1.4, emissive: '#1c8bff', emissiveIntensity: .35 }, cup: { ...gold, vertexColors: true }, duck: { vertexColors: true, roughness: .25, clearcoat: 1 }, sand: { vertexColors: true, roughness: .7 } };
 
 export class Trust {
-  static info = { name: 'Trust Issues', tag: 'Pick a prize in secret. Share one and you both explode.', fresh: 1, with: k => k.secret ? '' : 'Best with friends on their own phones' };
+  static info = { name: 'Trust Issues', tag: 'Pick a prize in secret. Share one and you both explode.', with: k => k.secret ? '' : 'Best with friends on their own phones' };
   constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; const n = S.players.length; this.ids = n < 4 ? ['sand', 'gem', 'case'] : n < 5 ? ['sand', 'gem', 'gold', 'case'] : n < 7 ? ['sand', 'duck', 'gem', 'gold', 'case'] : ['sand', 'duck', 'gem', 'cup', 'gold', 'case']; this.build(); }
   build() {
     const g = this.g, N = this.ids.length, wide = 19; put(g, G.box(46, 1, 30, .1), { color: '#2a2620', roughness: .95, pat: 'velvet', p: [0, 6, 0, 0], rim: .3 }, 0, -.5, 0); put(g, G.box(7, .06, 14, .03), { color: '#5a1c14', roughness: .95, pat: 'velvet', p: [0, 9, 0, 0] }, 0, .02, 6); for (const s of [-1, 1]) put(g, G.box(.24, .08, 14, .03), gold, s * 3.5, .04, 6);
