@@ -34,7 +34,7 @@ import { Picker } from './picker.js';
 import { GUIDE, ORDER } from './guide.js';
 import { carryText } from './core/night.js';
 import { Pad } from './pads.js';
-import { Seats } from './seats.js';
+import { Seats, LEVELS } from './seats.js';
 import { Track } from './core/track.js';
 
 export const pick = a => a[Math.random() * a.length | 0];
@@ -116,7 +116,7 @@ export class Show {
   act(p, kind, v) {
     if (this.choosing) { if (kind === 'peek' && GUIDE[v]) this.peek(v, p); else if (kind === 'game' && GUIDE[v]) this.choose_(v); else if (kind === 'lucky') this.lucky(); else if (kind === 'done') this.done(true); return; }
     if (this.verdict) { if (kind === 'ready') this.ready(p); else if (kind === 'practice' || kind === 'back' && this.canBack) this.verdict(kind); return; }
-    if (kind === 'endtrial') { this.endTrial?.(); return; } if (kind === 'emote' && this.phase === 'title') { p.hero.act(pick(['cheer', 'dance', 'floss', 'flex', 'wave']), pick(['joy', 'happy', 'sly'])); p.hero.squash(.65); this.A.play('tap', .8 + Math.random() * .4, p.hero.root.position); return; } if (['start', 'pick', 'carry'].includes(kind) && this.phase === 'title') return this.go?.(kind === 'pick' ? 'pick' : kind === 'carry' && this.seats.saved ? 'carry' : 'full'); if (kind === 'again') return this.again?.(); if (kind === 'cam') { this.dirty = true; return; } if (p.ask && kind === 'pick') { const id = Array.isArray(v) ? v[0] : v, o = p.screen.opts?.find(o => o.id === id && !o.off); if (o) p.ask(id, Array.isArray(v) ? v[1] : undefined); return; } if (this.held) return this.greet(p, kind); this.game?.act?.(p, kind, v); }
+    if (kind === 'endtrial') { this.endTrial?.(); return; } if (kind === 'emote' && this.phase === 'title') { p.hero.act(pick(['cheer', 'dance', 'floss', 'flex', 'wave']), pick(['joy', 'happy', 'sly'])); p.hero.squash(.65); this.A.play('tap', .8 + Math.random() * .4, p.hero.root.position); return; } if (kind === 'bots' || kind === 'level') { this.crew(kind, v); return; } if (['start', 'pick', 'carry'].includes(kind) && this.phase === 'title') return this.go?.(kind === 'pick' ? 'pick' : kind === 'carry' && this.seats.saved ? 'carry' : 'full'); if (kind === 'again') return this.again?.(); if (kind === 'cam') { this.dirty = true; return; } if (p.ask && kind === 'pick') { const id = Array.isArray(v) ? v[0] : v, o = p.screen.opts?.find(o => o.id === id && !o.off); if (o) p.ask(id, Array.isArray(v) ? v[1] : undefined); return; } if (this.held) return this.greet(p, kind); this.game?.act?.(p, kind, v); }
   /** Somebody new. The first one drops a token; the ones right behind are only clicks, however many there are. */
   arrive() { const t = this.A.t, first = t - (this.joinT ?? -9) > .4; if (first) { this.joinT = t; this.A.play('token'); } else this.A.play('relay', 1.1); }
   /** How far a phone's clock is from ours. The quickest round trip is the most honest one, so that is the one kept. */
@@ -227,7 +227,14 @@ export class Show {
   house() { // the room wakes up a little with everyone who lands: light first, then a crowd
     if (this.phase !== 'title') return; const n = this.humans.filter(p => p.landed).length; this.W.seats = [0, 5, 13, 24, 38, 54, 72, 90, this.W.full][Math.min(8, n)]; this.E.dimG = [.92, .62, .34, .14, 0][Math.min(4, n)]; this.E.spot.position.set(0, 17, 9); this.E.spot.target.position.set(0, 0, 1.6); this.E.spotGoal = [6, 7, 4, 2, 0][Math.min(4, n)]; $('title').classList.toggle('bare', !n);
   }
-  setStart() { const n = this.humans.some(p => p.tok) ? this.humans.length : 0; $('wait').textContent = n > 1 ? n > 7 ? 'Full house' : `${n} players in` : 'Scan to join'; }
+  /** The bots on the menu: how many, who and how good. Everybody's phone shows the same and can change it. */
+  crew(kind, v) {
+    if (this.phase !== 'title') return; const Q = this.seats; if (kind) { const ok = kind === 'bots' ? Q.more(+v || 0) : Q.level(v | 0); this.A.play(ok ? 'latch' : 'nope', kind === 'bots' && +v > 0 ? 1.1 : .9); if (!ok) return; }
+    const n = this.humans.length, l = Q.crew(n), [min, max] = Q.range(n), w = $('bots'), key = JSON.stringify([l, min, max]); for (const p of this.humans) if (p.screen.k === 'lobby') { p.screen = this.lob; this.dirty = true; } if (w.dataset.k === key) return; w.dataset.k = key;
+    $('bless').disabled = l.length <= min; $('bmore').disabled = l.length >= max; $('bnum').textContent = l.length || 'Off'; const f = $('bfaces'); f.replaceChildren(...l.map(([h, lv], i) => { const b = el('button', 'lv' + lv); b.append(img(h), el('span', '', LEVELS[lv])); b.setAttribute('aria-label', `${HEROES[h].name}, ${LEVELS[lv]}. Change`); b.onclick = () => { this.A.start(); this.crew('level', i); $('bfaces').children[i]?.focus({ preventScroll: true }); }; return b; }));
+    if (l.length < 4) f.append(el('p', '', l.length ? 'Tap a face: easy or medium' : 'Only real people. Press + to add bots'));
+  }
+  setStart() { this.crew(); const n = this.humans.some(p => p.tok) ? this.humans.length : 0; $('wait').textContent = n > 1 ? n > 7 ? 'Full house' : `${n} players in` : 'Scan to join'; }
   async title() {
     this.phase = 'title'; this.lit = this.lull = 0; $('title').classList.remove('lit'); this.game = null; this.W.count(this.deaths = 0); this.reset(); this.E.sharp(1); this.W.signM.visible = false; this.ui.unboard(); $('awards').hidden = true; this.ui.clearChips(); this.ui.chips([], false); this.W.setMood('day'); this.seats.home(); for (const p of [...this.players]) if (p.bot) this.drop(p); else { p.score = 0; p.landed = false; p.stats = Object.fromEntries(STATS.map(k => [k, 0])); p.hero.clean(); this.screen(p, this.lob); }
     if (!this.humans.length) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.arrived = false; this.W.seats = this.W.seatU.value = 0; this.W.hypeG = .15; this.E.dim = .92; this.E.shot([-2.9, 3.4, 17], [-2.9, 2.9, 0], 34, 2, true); this.eyeX = 0; this.A.song('lobby'); this.lobby(); this.menu(); this.after(this.humans.some(p => !p.local) ? .1 : 1.5, () => { if (this.phase === 'title') { this.arrived = true; this.lobby(); } }, true); $('title').classList.remove('off');
@@ -236,7 +243,7 @@ export class Show {
   seatLocal() { // the phone on the TV can also hold a player, or just be the screen
     if (this.phase !== 'title') return; const others = this.humans.some(p => !p.local); if (this.local && !this.keepLocal && others) { this.drop(this.local); this.local = null; } else if (!this.local && (this.keepLocal || !others)) this.local = this.add({ name: this.savedName(), hero: this.savedHero(), local: true }); this.dirty = true; this.lobby(); this.menu();
   }
-  get lob() { const n = this.seats.saved; return { k: 'lobby', ...(n ? { carry: carryText(n) } : {}) }; }
+  get lob() { const n = this.seats.saved; const h = this.humans.length, [min, max] = this.seats.range(h); return { k: 'lobby', v: { b: this.seats.crew(h), min, max }, ...(n ? { carry: carryText(n) } : {}) }; }
   savedName() { try { return localStorage.ruckusName || ''; } catch { return ''; } }
   savedHero() { try { return localStorage.ruckusHero || CAST[0]; } catch { return CAST[0]; } }
   menu() {
