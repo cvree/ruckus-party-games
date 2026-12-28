@@ -32,7 +32,7 @@ export class Director {
   drop(v) { const t = this.A.t; v.gone = true; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.v, t); v.g.gain.linearRampToValueAtTime(0, t + MIX.steal); v.off = Math.min(v.off, t + MIX.steal + .05); }
   /** A channel of its own for one sound, or null when there is no room for it. n: name, p: how urgent, len: seconds in front, tail: seconds until it is silent. */
   voice(n, p, len, tail, { at, v = 1, out } = {}) {
-    const A = this.A, t = A.t, F = this.front(t), room = p >= URGENT ? MIX.voices : MIX.voices - MIX.keep;
+    const A = this.A; if (!A.x) return null; const t = A.t, F = this.front(t), room = p >= URGENT ? MIX.voices : MIX.voices - MIX.keep;
     if (F.length >= room) { // somebody has to go: the least urgent, and of those the oldest
       const w = F.sort((a, b) => a.p - b.p || a.t - b.t)[0]; if (w.p > p || w.p === p && t - w.t < .2 && p < URGENT) { this.note('full', n); return null; } this.drop(w); this.note('stolen', w.n, n); }
     const x = A.x, g = x.createGain(); g.gain.value = v; let o = g; const pan = at === undefined ? 0 : clamp(typeof at === 'number' ? at : this.where(at), -1, 1) * .38; if (Math.abs(pan) > .02 && x.createStereoPanner) { o = x.createStereoPanner(); o.pan.value = pan; g.connect(o); }
