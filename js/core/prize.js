@@ -25,8 +25,8 @@ const PITCH = { ding: 72, zing: 87.6, flash: 90.8 }; // measured: the note each 
 const LOW = { sw5: 1, heart: 1, hit: 1, soft: 1, riser: 1, impact: 1 }; // the weight under a reward. One at a time is plenty
 
 /** The recordings: one small file. The click at its start says how much silence this browser's decoder added. */
-export async function loadBank(x) {
-  const r = await fetch('snd/bank.mp3'); if (!r.ok) throw r.status; const b = await r.arrayBuffer(), raw = await new Promise((y, n) => { x.decodeAudioData(b, y, n)?.catch?.(n); });
+export async function loadBank(x, file = 'snd/bank.mp3') {
+  const r = await fetch(file); if (!r.ok) throw r.status; const b = await r.arrayBuffer(), raw = await new Promise((y, n) => { x.decodeAudioData(b, y, n)?.catch?.(n); });
   const d = raw.getChannelData(0), n = Math.min(d.length, raw.sampleRate * .5); let i = 0; while (i < n && Math.abs(d[i]) < .3) i++; return { raw, zero: i < n ? i / raw.sampleRate : .1 };
 }
 /** Play a reward. x: audio context, t: when, a: their note, k: how far a run has climbed. raw, zero: the recordings, if they have arrived.

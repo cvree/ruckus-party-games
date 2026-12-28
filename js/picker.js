@@ -21,6 +21,10 @@ export class Picker {
     if (!this.on) return; this.at = id; const G = GUIDE[id], n = el('div', 'nm'), c = el('div', 'ctl'); n.append(el('h2', '', G.name), this.by = el('span', 'by', by && by !== this.S.local ? `${by.name} is looking at this` : '')); this.list = rules(id); c.innerHTML = padPic(id); c.append(does(id)); this.why = el('p', 'why'); this.go = btn('Play this', '#e3a81b', () => this.S.choose_(this.at), 'go');
     const f = el('div', 'pfoot'); f.append(this.go, this.why); this.big.replaceChildren(this.tape.e, n, this.list, c, f); this.tape.play(id); this.list.mark(0); for (const t of this.wall.children) t.classList.toggle('on', t.dataset.g === id); this.key = ''; this.draw();
   }
+  /** Picked: the lamps run round its frame, one for each relay in the sound. */
+  lit(id) { const t = [...this.wall.children].find(t => t.dataset.g === id); this.big.classList.add('lit'); t?.classList.add('lit'); }
+  /** Not this one. It says why underneath, and shakes its head. */
+  no() { this.go.classList.remove('nope'); void this.go.offsetWidth; this.go.classList.add('nope'); }
   draw() {
     if (!this.on) return; const { S } = this, ps = S.seats.scored(), any = ps.some(p => p.score), key = JSON.stringify([S.kit, this.at, ps.map(p => [p.no, p.score, p.name, p.away]), S.net?.code]); if (key === this.key) return; this.key = key;
     for (const t of this.wall.children) if (t.dataset.g) { const w = S.why(t.dataset.g); t.classList.toggle('lock', !!w); } const w = S.why(this.at), k = S.kit; this.why.textContent = w || GAMES[this.at].info.with?.(k) || ''; this.go.setAttribute('aria-disabled', !!w); this.go.classList.toggle('no', !!w);
