@@ -36,14 +36,12 @@ export const FAMILY = {
 };
 // Voice lines are extremely rare (owner, 2026-12-28: "RARELY USE THE VOICE LINES. EXTREMELY SPARINGLY"). only: the moments that may have one. odds: how often one of those does. gap: seconds of quiet after any line, whoever said it.
 export const TALK = { only: ['win'], odds: .25, gap: 600 };
-// Who has a voice. Nobody borrows another person's: when a character gets recordings, add a line here.
+// Who has a voice: Lefty, the battery and the sock, and nobody else (owner, 2026-12-28: "do not use voice lines for any other hero they are terrible").
 export const VOICE = {
   lefty: { hurt: { of: 'lefty_hurt', v: -4, gap: 3 }, win: { of: 'lefty_win', v: -3, gap: 6 }, fall: { of: 'lefty_fall', v: -5, gap: 4 } },
-  // Ella has a file of her own (own: snd/ella.mp3, made by tools/ella.py) and three takes of everything (n). None of it is a word in any language.
-  ella: {
-    hi: { of: 'ella_hi', own: 1, n: 3, v: -4, gap: 2 }, win: { of: 'ella_win', own: 1, n: 3, v: -3, gap: 6 }, hurt: { of: 'ella_hurt', own: 1, n: 3, v: -4, gap: 3 }, fall: { of: 'ella_fall', own: 1, n: 3, v: -4, gap: 4 },
-    gloat: { of: 'ella_gloat', own: 1, n: 3, v: -5, gap: 7, p: OWN }, lose: { of: 'ella_lose', own: 1, n: 3, v: -5, gap: 6, p: OWN }, mutter: { of: 'ella_mutter', own: 1, n: 3, v: -9, gap: 20, p: DETAIL },
-  },
+  // The battery and the sock have a file of their own (own: snd/voices.mp3, made by tools/voices.py). None of it is a word in any language.
+  doublea: { win: { of: 'doublea_win', own: 1, v: -3, gap: 6 } },
+  argyle: { win: { of: 'argyle_win', own: 1, v: -3, gap: 6 } },
 };
 // Pieces of a take, for things a hand does and for things that click. [take, from, seconds, dB, speed]
 export const BITS = {

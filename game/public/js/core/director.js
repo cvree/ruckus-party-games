@@ -2,7 +2,7 @@
 // It never changes the game: it has its own random numbers, its own list of plans, and nothing waits for it.
 import { MIX, FAMILY, VOICE, TALK, BITS, MADE, URGENT, OUTCOME, OWN, DETAIL } from './cues.js';
 import { PACK } from './pack.js';
-import { ELLA } from './ella.js';
+import { VOICES } from './voices.js';
 const db = v => 10 ** (v / 20), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const LEVEL = -15; // every take is evened out to this before its family's loudness
 const lift = take => Math.min(2.4, db(LEVEL - PACK[take][2])); // the quietest takes are not dragged all the way up, their hiss would come too
@@ -58,8 +58,8 @@ export class Director {
   }
   /** A character's own voice, for the ones who have one. Almost always says no (TALK in cues.js), so whoever calls it needs another sound to fall back on. */
   say(who, what, o = {}) {
-    const V = VOICE[who]?.[what], A = this.A; if (!V || !A.x || !(V.own ? A.ek : A.pk) || !TALK.only.includes(what) || A.t >= this.said && A.t - this.said < TALK.gap || this.rnd() >= TALK.odds || !this.rested(who + what, V.gap)) return false; const name = `${V.of}_0${V.n ? this.take(V.of, V) : 1}`, [s, len, loud] = (V.own ? ELLA : PACK)[name], q = this.voice(name, o.p ?? V.p ?? OUTCOME, len * .8, len, { at: o.at, v: db(V.v) * Math.min(2.4, db(LEVEL - loud)) });
-    if (!q) return false; this.said = A.t; A.clip(V.own ? A.ek : A.pk, s, len, 1, q.g, .01); this.note('played', name); return len;
+    const V = VOICE[who]?.[what], A = this.A; if (!V || !A.x || !(V.own ? A.vk : A.pk) || !TALK.only.includes(what) || A.t >= this.said && A.t - this.said < TALK.gap || this.rnd() >= TALK.odds || !this.rested(who + what, V.gap)) return false; const name = `${V.of}_0${V.n ? this.take(V.of, V) : 1}`, [s, len, loud] = (V.own ? VOICES : PACK)[name], q = this.voice(name, o.p ?? V.p ?? OUTCOME, len * .8, len, { at: o.at, v: db(V.v) * Math.min(2.4, db(LEVEL - loud)) });
+    if (!q) return false; this.said = A.t; A.clip(V.own ? A.vk : A.pk, s, len, 1, q.g, .01); this.note('played', name); return len;
   }
 
   // ---------------------------------------------------------------- the shelves
