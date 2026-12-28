@@ -68,22 +68,22 @@ export class Track {
     S.fx.job(dt => {
       if (this.job !== job) return false; t += dt; let live = 0;
       for (const q of L) { if (q.done) continue; live++; const { p, a, b } = q, k = clamp((t - q.lag) / (sec * mix(.7, 1, q.n / 5)), 0, 1), u = k * q.n, i = Math.min(q.n - 1, Math.floor(u)), f = u - i, e = (i + Math.min(1, f * 1.15)) / q.n, y = Math.sin(Math.min(1, f * 1.15) * Math.PI) * (1.1 + .5 * (i === q.n - 1)), was = q.now; q.now = mix(a.d, b.d, e); this.stand(p, q.now, mix(a.o, b.o, e), y, k < 1 ? .75 : .5); const X = p.hero.root.position;
-        if (i > q.i || k >= 1) { q.i = i; p.hero.squash(.62, -3); S.A.play('thud', k < 1 ? 1.3 : .9); S.fx.puff(X.x, Y + .1, X.z, k < 1 ? 3 : 9, k < 1 ? 1.6 : 3.4, '#a39d88', .7); this.label(p, k < 1 ? this.was(p) + Math.round(q.g * i / q.n) : p.score, S.ui.tags.get(p)?.firstChild.dataset.r); }
+        if (i > q.i || k >= 1) { q.i = i; p.hero.squash(.62, -3); S.A.play('thud', k < 1 ? 1.3 : .9, X); S.fx.puff(X.x, Y + .1, X.z, k < 1 ? 3 : 9, k < 1 ? 1.6 : 3.4, '#a39d88', .7); this.label(p, k < 1 ? this.was(p) + Math.round(q.g * i / q.n) : p.score, S.ui.tags.get(p)?.firstChild.dataset.r); }
         for (const o of still) { const s = this.from.get(o); if (s.d > was && s.d <= q.now) { this.knock(o, s, mix(a.o, b.o, e)); hits++; } } for (const o of L) if (o !== q && !o.done && o.now > was && o.now <= q.now && hits < 3 && a.d < o.a.d) { hits++; o.p.hero.squash(.7, 3); o.p.hero.feel('shock', .6); S.A.play('bonk'); }
         if (k >= 1) { q.done = 1; this.from.set(p, b); S.E.shake(.12); S.fx.ring(X.x, Y + .06, X.z, p.color, 1.7); p.hero.act('idle'); S.ui.tags.get(p)?.classList.add('up'); }
       } return live > 0;
     });
   }
   knock(p, s, o) { // elbowed to one side, and back when it is safe
-    const { S } = this, X = p.hero.root.position, side = s.o >= o ? 1 : -1; let t = 0; const job = this.job; p.hero.act('panic', p.away ? undefined : 'shock'); p.hero.squash(.7, 4); S.A.play('bonk', .9 + Math.random() * .3); S.E.shake(.25); S.W.hype = 1; S.fx.puff(X.x, Y + .8, X.z, 5, 2.6); S.fx.job(dt => { if (this.job !== job) { p.hero.tilt.rotation.z = 0; return false; } t = Math.min(1, t + dt / .75); const k = Math.sin(Math.PI * Math.sqrt(t)); this.stand(p, s.d, s.o + side * k * .8, k * .35); p.hero.tilt.rotation.z = -side * k * .6; if (t < 1) return true; if (p.hero.pose === 'panic') p.hero.act('idle', p.away ? undefined : 'angry'); return false; });
+    const { S } = this, X = p.hero.root.position, side = s.o >= o ? 1 : -1; let t = 0; const job = this.job; p.hero.act('panic', p.away ? undefined : 'shock'); p.hero.squash(.7, 4); S.A.play('bonk', .9 + Math.random() * .3, X); S.E.shake(.25); S.W.hype = 1; S.fx.puff(X.x, Y + .8, X.z, 5, 2.6); S.fx.job(dt => { if (this.job !== job) { p.hero.tilt.rotation.z = 0; return false; } t = Math.min(1, t + dt / .75); const k = Math.sin(Math.PI * Math.sqrt(t)); this.stand(p, s.d, s.o + side * k * .8, k * .35); p.hero.tilt.rotation.z = -side * k * .6; if (t < 1) return true; if (p.hero.pose === 'panic') p.hero.act('idle', p.away ? undefined : 'angry'); return false; });
   }
   /** The one thing worth saying about this round: who it is about, and Val's line. */
   story() {
     const { all, r0, r1, was } = this, by = [...all].sort((a, b) => b.score - a.score), top = by.filter(p => r1.get(p) === 1), a = top[0], z = by[by.length - 1], low = by.filter(p => p.score === z.score), first = all.every(p => !was(p)), rose = p => r0.get(p) - r1.get(p), up = [...all].sort((p, q) => rose(q) - rose(p))[0], gap = by[1] ? a.score - by[1].score : 0;
     if (top.length > 2) return { p: top[0], t: `${top.length} people share the lead. Nobody deserves it.` };
     if (top.length > 1) { const p = rose(top[1]) > rose(a) ? top[1] : a; return { p, t: pick([`${a.name} and ${top[1].name} are level. Settle it with a chair.`, `Dead level at the top. ${a.name}, ${top[1].name}: one door.`]) }; }
-    if (!first && r0.get(a) > 1) return { p: a, good: 1, t: pick([`New leader: ${a.name}. Push them.`, `${a.name} takes the lead. Nobody clapped. I checked.`, `${a.name} is in front. Loosen something above them.`]) };
-    if (!first && rose(up) > 2) return { p: up, good: 1, t: pick([`${up.name}, up ${rose(up)} places. Over people, mostly.`, `${up.name} climbed ${rose(up)} places. Check their pockets.`]) };
+    if (!first && r0.get(a) > 1) return { p: a, good: 1, up: 1, t: pick([`New leader: ${a.name}. Push them.`, `${a.name} takes the lead. Nobody clapped. I checked.`, `${a.name} is in front. Loosen something above them.`]) };
+    if (!first && rose(up) > 2) return { p: up, good: 1, up: 1, t: pick([`${up.name}, up ${rose(up)} places. Over people, mostly.`, `${up.name} climbed ${rose(up)} places. Check their pockets.`]) };
     if (!first && low.length === 1 && all.length > 2 && r0.get(z) < all.length - 1) return { p: z, t: pick([`${z.name} is last now. It suits them.`, `${z.name} fell to last. Straight down, no rope.`]) };
     if (first) return { p: a, good: 1, t: pick([`${a.name} leads. It is early. So was the last one.`, `${a.name} is nearest the door. Do not get attached.`]) };
     if (gap > 11) return { p: a, t: pick([`${a.name} is ${gap} clear. That is just rude.`, `${a.name} can smell the car park. Stop them.`]) }; if (gap && gap < 3) return { p: a, t: `${a.name} leads by a fingernail. Not theirs.` };
@@ -92,9 +92,9 @@ export class Track {
   /** The whole beat, about eight seconds. */
   async play() {
     const { S, all, gain } = this, st = this.story(), go = all.filter(p => gain.get(p)), star = go.includes(st.p) && (st.good || this.r1.get(st.p) < this.r0.get(st.p)) ? st.p : [...go].sort((a, b) => gain.get(b) - gain.get(a))[0], rest = go.filter(p => p !== star), ends = [...all].flatMap(p => [this.from.get(p), this.to.get(p)]);
-    S.A.play('grind'); S.A.play('steam'); await S.wait(.7); this.view(ends, 2.6); await S.wait(.8); // the gains are over their heads
-    if (rest.length) { this.hop(rest, 1.45); S.W.hypeG = .6; await S.wait(1.6); } if (star) { this.view([...ends.filter(q => Math.abs(q.d - this.to.get(star).d) < 9), this.from.get(star), this.to.get(star)], 2.4); this.hop([star], 1.15); await S.wait(1.2); }
+    S.A.play('grind', .9); await S.wait(.7); this.view(ends, 2.6); await S.wait(.8); // the gains are over their heads
+    if (rest.length) { this.hop(rest, 1.45); S.W.hypeG = .6; await S.wait(1.6); } if (star) { this.view([...ends.filter(q => Math.abs(q.d - this.to.get(star).d) < 9), this.from.get(star), this.to.get(star)], 2.4); const n = clamp(Math.round((this.to.get(star).d - this.from.get(star).d) / 2.2), 1, 5), sec = 1.15 * mix(.7, 1, n / 5); S.A.D.cue('tickets', { take: 2, k: 1.12 / sec, at: star.hero.root.position }); this.hop([star], 1.15); await S.wait(1.2); } // the strip is torn off as they land
     for (const p of all) this.label(p, p.score, this.r1.get(p)); const last = Math.min(...all.map(p => p.score)), top = Math.max(...all.map(p => p.score)); for (const p of all) if (!p.away) p.hero.act(p.score === top ? pick(['smug', 'flex']) : p.score === last ? 'sulk' : 'idle', p.score === top ? 'smug' : p.score === last ? 'sad' : 'neutral');
-    if (st.good) { S.W.hypeG = 1; S.W.hype = 1; S.A.play('cheer', .7); S.reward(st.p, 'round'); } else S.A.play('gasp'); const sec = S.val_(st.t); this.view([...all].map(p => this.to.get(p)), 1.6); await S.wait(Math.max(2.2, sec + .3)); S.W.hypeG = .3;
+    if (st.good) { S.W.hypeG = 1; S.W.hype = 1; S.reward(st.p, 'round'); S.room('cheer', .5, { big: 1, take: st.up ? 2 : undefined }); } else S.A.play(st.p.score === last ? 'aww' : 'gasp'); const sec = S.val_(st.t); this.view([...all].map(p => this.to.get(p)), 1.6); await S.wait(Math.max(2.2, sec + .3)); S.W.hypeG = .3;
   }
 }

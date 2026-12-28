@@ -1,8 +1,11 @@
-// The sound of RuckUs: a factory band, a night shift that shouts, Val, and cv's recorded sounds (snd/bank.mp3, cut by tools/sounds.py).
-// Recorded sounds are layered over synthesised ones, so if the file has not arrived yet the game still sounds complete.
+// The sound of RuckUs: a factory band, a night shift that shouts, Val, cv's recorded sounds (snd/bank.mp3, cut by tools/sounds.py) and
+// the junk on the shelves and its machines (snd/pack1.mp3, packed by tools/pack.py). core/director.js decides what is heard, core/cues.js has the numbers.
+// Until the files have arrived everything has a synthesised stand-in, so the game always sounds complete.
 import { BANK } from './bank.js';
 import { NOTES } from './meta.js';
 import { PRIZES, ring, lasts, loadBank, keepAwake } from './prize.js';
+import { Director } from './director.js';
+import { MIX, FAMILY, BITS, MADE, OUTCOME, OWN } from './cues.js';
 const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const note = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return 12 * (+m[3] + 1) + N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
@@ -19,50 +22,69 @@ const SONGS = {
 // ding, zing and flash are kept for people who did something good (prize.js): nothing in play() may use them.
 // The same moment means something else in another game: Property Damage's bell is an alarm, Don't Flinch's drum is a heartbeat.
 const SCENES = {
-  finders: { roar: 'alarm', slam: 'press' }, damage: { roar: 'blast', bell: 'alarm', thud: 'tile' }, enemy: { bell: 'press', gasp: 'alarm' },
+  finders: { roar: 'alarm', slam: 'press' }, damage: { roar: 'blast', bell: 'alarm', thud: 'tile' }, enemy: { bell: 'press' },
   trust: { drum: 'tension', bell: 'alarm', tick: 'charge', crash: 'blast' }, flinch: { drum: 'heart', fling: 'spray', hit: 'reveal' }, fetch: { lock: 'photo', drum: 'tension' }, champs: { drum: 'tension' },
-  menu: { bell: 'reveal' }, sick: { alarm: 'near' }, hugs: { slam: 'press' }, loaded: { drum: 'heart' }, cereal: { slam: 'clang' },
+  menu: { bell: 'reveal' }, sick: { alarm: 'near' }, hugs: { slam: 'press' }, loaded: { drum: 'heart' },
 };
 // Evens out sounds that measured much quieter than the rest.
 const LIFT = { pop: 2.6, click: 2.6, tick: 1.9, fuse: 1.7, clink: 1.7, boing: 1.9, laugh: 2.4, cough: 3, creak: 3, aww: 1.5, gasp: 1.4, cheer: 1.4 };
 export class Audio {
-  constructor() { this.on = false; this.vol = .8; this.int = 1; this.seen = {}; this.scene = ''; }
-  start() { if (this.x) { this.x.resume?.(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const x = this.x = new AC(); this.setup(x); this.on = true; this.load(); keepAwake(() => this.x); }
-  async load() { if (this.raw) return; try { Object.assign(this, await loadBank(this.x)); } catch { this.raw = null; } }
+  constructor() { this.on = false; this.vol = .8; this.int = 1; this.seen = {}; this.scene = ''; this.lv = { ...MIX.level }; this.D = new Director(this); }
+  start() { if (this.x) { this.x.resume?.(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const x = this.x = new AC(); this.setup(x); this.on = true; this.load(); keepAwake(() => this.x); document.addEventListener('visibilitychange', () => { if (document.hidden) this.D.cut(); }); }
+  /** Both files, unpacked. It can happen before anybody has touched anything, so that the very first press already has its sound. */
+  load() { return this.loading ||= (async () => { const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext, x = this.x || new AC(1, 1, 44100); await Promise.all([this.raw || loadBank(x).then(b => Object.assign(this, b), () => {}), this.pk || loadBank(x, 'snd/pack1.mp3').then(b => { this.pk = b; }, () => {})]); if (!this.raw || !this.pk) this.loading = null; })(); }
   setup(x) {
-    this.x = x; const cp = x.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; const lm = x.createDynamicsCompressor(); lm.threshold.value = -4; lm.knee.value = 0; lm.ratio.value = 20; lm.attack.value = .001; lm.release.value = .08; this.master = x.createGain(); this.master.gain.value = this.vol; this.master.connect(cp).connect(lm).connect(x.destination);
-    this.mus = x.createGain(); this.mus.gain.value = .6; this.mf = x.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.frequency.value = 18000; this.mg = x.createGain(); this.mus.connect(this.mf).connect(this.mg).connect(this.master); this.dr = x.createGain(); this.dr.connect(this.mus); this.tn = x.createGain(); this.tn.connect(this.mus); this.sfx = x.createGain(); this.sfx.gain.value = .75; this.sfx.connect(this.master);
+    this.x = x; const cp = x.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .16; const lm = x.createDynamicsCompressor(); lm.threshold.value = -4; lm.knee.value = 0; lm.ratio.value = 20; lm.attack.value = .001; lm.release.value = .08; this.master = x.createGain(); this.master.gain.value = this.vol; this.lm = lm; const out = x.createGain(); out.gain.value = .86; this.master.connect(cp).connect(lm).connect(out).connect(x.destination); // the last step keeps the peaks a little under full
+    this.mus = x.createGain(); this.mf = x.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.frequency.value = 18000; this.mg = x.createGain(); this.mus.connect(this.mf).connect(this.mg).connect(this.master); this.dr = x.createGain(); this.dr.connect(this.mus); this.tn = x.createGain(); this.tn.connect(this.mus); this.sfx = x.createGain(); this.sfx.connect(this.master); this.fine = x.createGain(); this.fine.connect(this.sfx); this.crowd = x.createGain(); this.crowd.connect(this.master); this.level(); // fine: ticks and creaks, which step back for anything that matters. crowd: the shelves
     // everything heavy in the band goes through this overdriven box
     const ws = x.createWaveShaper(), cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const q = i / 511.5 - 1; cu[i] = Math.tanh(q * 5) * .8 + Math.sin(q * 9) * .06; } ws.curve = cu; this.dirt = x.createGain(); const dl = x.createBiquadFilter(), dg = x.createGain(); dl.type = 'lowpass'; dl.frequency.value = 2600; dg.gain.value = .3; this.dirt.connect(ws).connect(dl).connect(dg).connect(this.tn);
     // the building: mains hum and an extractor fan nobody can find the switch for
     const hm = this.hum = x.createGain(); hm.gain.value = .02; hm.connect(this.master); for (const [f, v] of [[50, .8], [100, .5], [150.6, .18]]) { const o = x.createOscillator(), g = x.createGain(); o.type = 'sawtooth'; o.frequency.value = f; g.gain.value = v; const l = x.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 320; o.connect(l).connect(g).connect(hm); o.start(); }
-    const len = x.sampleRate * 1.3, b = x.createBuffer(2, len, x.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } const cv = x.createConvolver(); cv.buffer = b; const rv = x.createGain(); rv.gain.value = .26; this.sfx.connect(cv); this.mus.connect(cv); cv.connect(rv).connect(this.master);
+    const len = x.sampleRate * 1.3, b = x.createBuffer(2, len, x.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } const cv = x.createConvolver(); cv.buffer = b; const rv = x.createGain(); rv.gain.value = .26; this.sfx.connect(cv); this.crowd.connect(cv); this.mus.connect(cv); cv.connect(rv).connect(this.master);
     const nl = x.sampleRate * 2, nb = this.nb = x.createBuffer(1, nl, x.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nl; i++) nd[i] = Math.random() * 2 - 1;
     // the crowd: two bands of murmur that swell with the room's excitement
-    this.cr = x.createGain(); this.cr.gain.value = 0; this.cr.connect(this.master); for (const [f, q, v, w] of [[480, .9, .8, .23], [1250, .7, .5, .37]]) { const s = x.createBufferSource(), b = x.createBiquadFilter(), g = x.createGain(), lo = x.createOscillator(), lg = x.createGain(); s.buffer = nb; s.loop = true; s.playbackRate.value = .7 + w; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = v; lo.frequency.value = w; lg.gain.value = v * .35; lo.connect(lg).connect(g.gain); s.connect(b).connect(g).connect(this.cr); s.start(); lo.start(); }
+    this.cr = x.createGain(); this.cr.gain.value = 0; this.cr.connect(this.crowd); for (const [f, q, v, w] of [[480, .9, .8, .23], [1250, .7, .5, .37]]) { const s = x.createBufferSource(), b = x.createBiquadFilter(), g = x.createGain(), lo = x.createOscillator(), lg = x.createGain(); s.buffer = nb; s.loop = true; s.playbackRate.value = .7 + w; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = v; lo.frequency.value = w; lg.gain.value = v * .35; lo.connect(lg).connect(g.gain); s.connect(b).connect(g).connect(this.cr); s.start(); lo.start(); }
   }
   /** A recorded sound. v loudness, r speed and pitch, j how much each one differs, at a delay, d cut short. */
-  rec(n, { v = 1, r = 1, j = .05, at = 0, from = 0, d = 0, lp = 0, hp = 0, out = this.sfx } = {}) {
+  rec(n, { v = 1, r = 1, j = .05, at = 0, from = 0, d = 0, lp = 0, hp = 0, out = this.vb || this.sfx } = {}) {
     if (!this.raw) return false; const x = this.x, c = BANK[n], s = x.createBufferSource(), g = x.createGain(), t = this.t + .005 + at, k = r * (1 + rand(-j, j)), L = Math.min(d || 99, c[1] - from); s.buffer = this.raw; s.playbackRate.value = k; let q = s; for (const [type, f] of [['lowpass', lp], ['highpass', hp]]) if (f) { const b = x.createBiquadFilter(); b.type = type; b.frequency.value = f; q.connect(b); q = b; }
     g.gain.setValueAtTime(v, t); if (d) { g.gain.setValueAtTime(v, t + L / k * .7); g.gain.linearRampToValueAtTime(0, t + L / k); } q.connect(g).connect(out); s.start(t, this.zero + c[0] + from, L); return true;
   }
   /** One of the five body hits, never the same one twice running. */
   body(o) { let i; do i = 1 + Math.random() * 5 | 0; while (i === this.lb); this.lb = i; return this.rec('sw' + i, o); }
-  /** The music steps back for a moment so a big sound has the room. */
-  pump(to = .4, hold = .25) { const g = this.mg?.gain; if (!g) return; const t = this.t; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .012); g.setTargetAtTime(1, t + hold, .22); }
+  /** A piece of one of the files. b: which file, from and d in seconds of it, r: speed, fade: seconds to let go in. */
+  clip(b, from, d, r, out, fade = .008) { const x = this.x, s = x.createBufferSource(), g = x.createGain(), t = this.t + .005, L = d / r; s.buffer = b.raw; s.playbackRate.value = r; g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + Math.max(0, L - fade)); g.gain.linearRampToValueAtTime(0, t + L); s.connect(g).connect(out); s.start(t, b.zero + from, d); }
+  /** The three sliders: music, fx, crowd, each 0 to 1. */
+  level(k, v) { if (k) this.lv[k] = v; if (!this.x) return; const t = this.t, L = this.lv, c = this.D.calm ? MIX.calm.crowd : 1; for (const [g, w] of [[this.mus, .6 * L.music], [this.sfx, .75 * L.fx], [this.crowd, .75 * L.crowd * c]]) if (k) g.gain.setTargetAtTime(w, t, .03); else g.gain.value = w; }
+  /** Fewer reactions, softer details, no accidents. For people who play all evening, or next to a sleeping child. */
+  quieter(on) { this.D.calm = !!on; this.level('crowd', this.lv.crowd); }
+  /** The music steps back for a moment so a big sound has the room. Several at once are one step, as deep as the deepest. */
+  pump(to = .4, hold = .25) { const g = this.mg?.gain, P = this.D.pumped; if (!g) return; const t = this.t; to = 1 - (1 - to) * MIX.duck; if (P.end > t) { if (P.to < to && P.end >= t + hold) return; to = Math.min(to, P.to); hold = Math.max(hold, P.end - t); } P.to = to; P.end = t + hold; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .012); g.setTargetAtTime(1, t + hold, .16); }
+  /** The small sounds step back too. */
+  hush(to, hold) { const g = this.fine?.gain; if (!g) return; const t = this.t; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .01); g.setTargetAtTime(1, t + hold, .12); }
   /** Somebody's own little tune: on landing, and with the recorded ding on winning. */
-  tune(i, win) { if (!this.x) return; const n = NOTES.length, a = NOTES[(i + n) % n], t = this.t + .01; (win ? [0, 7, 12, 16] : [0, 7, 12]).forEach((m, k) => { this.tone(hz(a + m), t + k * .085, .34, { type: 'triangle', v: .2 }); if (win) this.rec('ding', { r: 2 ** ((a + m - 72) / 12), j: 0, at: k * .085, v: .5 }); }); }
+  tune(i, win) { if (!this.x || !this.open('tune', OUTCOME, .4, 1.5)) return; const n = NOTES.length, a = NOTES[(i + n) % n], t = this.t + .01; (win ? [0, 7, 12, 16] : [0, 7, 12]).forEach((m, k) => { this.tone(hz(a + m), t + k * .085, .34, { type: 'triangle', v: .2 }); if (win) this.rec('ding', { r: 2 ** ((a + m - 72) / 12), j: 0, at: k * .085, v: .5 }); }); this.vb = null; }
   /** A reward, in the key of whoever earned it (i is their place in CAST). See prize.js.
    *  When several people earn at once the small ones thin out and the big ones queue up a little, so each can still be made out. */
-  prize(kind, i, k = 0) {
-    const Z = PRIZES[kind]; if (!this.x || !Z) return; const n = NOTES.length, a = NOTES[(i + n) % n], now = this.t, live = this.live = (this.live || []).filter(q => q.end > now); if (!Z.big && live.length > 5) return;
+  prize(kind, i, k = 0, at) {
+    const Z = PRIZES[kind]; if (!this.x || !Z) return; const n = NOTES.length, a = NOTES[(i + n) % n], now = this.t, live = this.live = (this.live || []).filter(q => q.end > now); if (!Z.big && live.length > 5) return; if (!this.open('prize:' + kind, Z.big ? OUTCOME : OWN, Math.min(.5, lasts(kind)), lasts(kind) + 1, { at })) return;
     const t = now + .008 + (Z.big ? Math.min(.24, .08 * live.filter(q => q.big && now - q.t < .2).length) : 0); live.push({ t: now, end: t + lasts(kind), big: Z.big });
-    ring(this.x, this.sfx, t, kind, a, k, { raw: this.raw, zero: this.zero, bank: BANK, v: 1 / Math.sqrt(1 + (live.length - 1) * .6), thin: live.length < 2 ? 0 : Z.big || live.length < 4 ? 1 : 2 }); if (Z.big) this.pump(.5, lasts(kind) * .6);
+    ring(this.x, this.vb, t, kind, a, k, { raw: this.raw, zero: this.zero, bank: BANK, v: 1 / Math.sqrt(1 + (live.length - 1) * .6), thin: live.length < 2 ? 0 : Z.big || live.length < 4 ? 1 : 2 }); this.vb = null; if (Z.big) this.pump(.5, lasts(kind) * .6);
   }
-  tone(f, t, d, { type = 'sine', v = .3, to = 0, a = .005, out = this.sfx, lp = 0, vib = 0, curve = 0 } = {}) { if (!this.x) return; const x = this.x, o = x.createOscillator(), g = x.createGain(); o.type = type; o.frequency.setValueAtTime(Math.max(20, f), t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d * (curve || 1)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + d); let n = o; if (lp) { const l = x.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; l.Q.value = 2; n.connect(l); n = l; } n.connect(g).connect(out); if (vib) { const lo = x.createOscillator(), lg = x.createGain(); lo.frequency.value = 6.2; lg.gain.value = f * vib; lo.connect(lg).connect(o.frequency); lo.start(t); lo.stop(t + d); } o.start(t); o.stop(t + d + .02); }
-  noise(t, d, { v = .3, f = 1000, to = 0, q = 1, type = 'bandpass', a = .003, out = this.sfx } = {}) { if (!this.x) return; const x = this.x, s = x.createBufferSource(); s.buffer = this.nb; s.loop = true; const b = x.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); const g = x.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d + .02); }
+  tone(f, t, d, { type = 'sine', v = .3, to = 0, a = .005, out = this.vb || this.sfx, lp = 0, vib = 0, curve = 0 } = {}) { if (!this.x) return; const x = this.x, o = x.createOscillator(), g = x.createGain(); o.type = type; o.frequency.setValueAtTime(Math.max(20, f), t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d * (curve || 1)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + d); let n = o; if (lp) { const l = x.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; l.Q.value = 2; n.connect(l); n = l; } n.connect(g).connect(out); if (vib) { const lo = x.createOscillator(), lg = x.createGain(); lo.frequency.value = 6.2; lg.gain.value = f * vib; lo.connect(lg).connect(o.frequency); lo.start(t); lo.stop(t + d); } o.start(t); o.stop(t + d + .02); }
+  noise(t, d, { v = .3, f = 1000, to = 0, q = 1, type = 'bandpass', a = .003, out = this.vb || this.sfx } = {}) { if (!this.x) return; const x = this.x, s = x.createBufferSource(); s.buffer = this.nb; s.loop = true; const b = x.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); const g = x.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d + .02); }
   get t() { return this.at ?? this.x?.currentTime ?? 0; } // at: a clock of its own, for recording the game to a file
-  play(n, k = 1) { if (!this.x) return; n = SCENES[this.scene]?.[n] || n; const t = this.t + .005; const gap = t - (this.seen[n] ?? -1); if (gap < .03) return; this.seen[n] = t; const G = (LIFT[n] || 1) * Math.min(1, .5 + gap * 1.4), // a sound that keeps repeating steps back
+  /** Everything until vb is empty again goes into one place in line. False when there is no room. */
+  open(n, p, len, tail, o) { const q = this.D.voice(n, p, len, tail, o); this.vb = q?.g || null; return !!q; }
+  /** Every sound in the game. k: speed for most, how much for some. at: where it happens (a place in the room, or -1 to 1 across the picture). */
+  play(n, k = 1, at) {
+    if (!this.x) return; if (this.at === undefined && this.x.state !== 'running') { this.owed = [n, k, at, performance.now()]; return; } // not awake yet: only the newest one is owed
+    n = SCENES[this.scene]?.[n] || n; const D = this.D; if (n === 'title') { this.play('hit'); this.play('horn'); return; }
+    if (D.has(n)) return FAMILY[n].crowd ? D.crowd(n, { big: n === 'cheer' && k >= 1, at }) : D.cue(n, { k, at }); if (BITS[n]) return D.bit(n, { k, at });
+    const M = MADE[n] || [2, .3, .07]; if (!D.rested(n, M[2])) return; const t = this.t + .005, gap = t - (this.seen[n] ?? -1); this.seen[n] = t; if (!this.open(n, M[0], M[1], 5, { at })) return; D.note('played', n); try { this.make(n, k, t, gap); } finally { this.vb = null; }
+  }
+  make(n, k, t, gap) {
+    const G = (LIFT[n] || 1) * Math.min(1, .5 + gap * 1.4), // a sound that keeps repeating steps back
        up = (o = {}, v) => ({ ...o, v: (o.v ?? v) * G }), T = (f, a, d, o) => this.tone(f, a, d, up(o, .3)), Z = (a, d, o) => this.noise(a, d, up(o, .3)), R = (m, o) => this.rec(m, up(o, 1)), W = o => this.body(up(o, 1)), P = this.pump.bind(this),
        M = (f, d, v, a = 0) => { for (const [m, q] of [[1, 1], [1.47, .7], [2.09, .55], [2.93, .4], [4.17, .25]]) T(f * m, t + a, d * (1.2 - q * .3), { v: v * q, type: m < 2 ? 'square' : 'sine', lp: m < 2 ? 2400 : 0 }); Z(t + a, .03, { f: 3400, v: v * 1.6, q: .7 }); }; // struck metal
     (({
@@ -78,6 +100,7 @@ export class Audio {
     press: () => { Z(t, .3, { f: 3800, to: 1200, v: .14, q: .7 }); T(64, t + .28, .5, { to: 26, v: .95 }); M(120, .8, .2, .28); R('boom', { v: .6, at: .28 }); P(.35, .5); },
     grind: () => { for (let i = 0; i < 12; i++) Z(t + i * .05, .06, { f: rand(1800, 4200), v: .16, q: 5 }); T(88, t, .65, { type: 'sawtooth', lp: 1100, v: .2, vib: .2, to: 70 }); },
     clang: () => M(rand(180, 260) * k, 1, .22),
+    engine: () => { R('rumble', { r: .9, v: .34, d: 1.9 }); T(66, t, 1.8, { type: 'sawtooth', lp: 420, v: .22, vib: .05, a: .3, to: 58 }); }, ping: () => { R('soft', { r: 1.7 * k, v: .3 }); M(660 * k, .5, .06); M(660 * k, .4, .025, .22); },
     title: () => { this.play('hit'); this.play('horn'); }, // a game's name, whatever the game
     // moments that only exist because cv's sounds do
     heart: () => { R(Math.random() < .5 ? 'heart' : 'heart2', { v: 1.1, j: .02 }); for (const d of [0, .27]) T(190, t + d, .09, { to: 90, v: .3, type: 'triangle' }); P(.55, .3); if (!this.raw) for (const d of [0, .26]) T(72, t + d, .16, { to: 40, v: .7 }); },
@@ -104,13 +127,15 @@ export class Audio {
   })[n] || (() => {}))(); }
   vacuum(on) { if (!this.x) return; const now = this.t; if (on && !this.vac) { const x = this.x, o = x.createOscillator(), o2 = x.createOscillator(), s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); o.type = o2.type = 'sawtooth'; o.frequency.value = 118; o2.frequency.value = 179; s.buffer = this.nb; s.loop = true; f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = .7; g.gain.value = 0; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.2, now + .7); const og = x.createGain(); og.gain.value = .25; o.connect(og); o2.connect(og); og.connect(f); s.connect(f); f.connect(g).connect(this.sfx); o.start(now); o2.start(now); s.start(now); this.vac = { g, stop: () => { const t = this.t; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .2); [o, o2, s].forEach(q => q.stop(t + 1.2)); } }; } else if (!on && this.vac) { this.vac.stop(); this.vac = null; } }
   // Val and friends speak fluent nonsense; the subtitle does the talking
-  babble(text, pitch = 1, v = .7) { if (!this.x) return 0; let t = this.t + .02; const st = t; const w = text.toLowerCase(); let n = 0; for (const ch of w) { if (/[aeiouy]/.test(ch) && n < 26) { const f0 = (98 + rand(-7, 10) + (w.endsWith('?') ? n * 3 : -n)) * pitch, F = { a: [800, 1200], e: [500, 1900], i: [320, 2300], o: [480, 850], u: [340, 720], y: [320, 2100] }[ch]; const x = this.x, o = x.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.1, t); o.frequency.linearRampToValueAtTime(f0 * .92, t + .1); for (const [i, q] of F.entries()) { const b = x.createBiquadFilter(), g = x.createGain(); b.type = 'bandpass'; b.frequency.value = q * (0.8 + pitch * .2); b.Q.value = 7; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (i ? .8 : 1.5), t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .105); o.connect(b).connect(g).connect(this.sfx); } o.start(t); o.stop(t + .12); t += .083; n++; } else if (/[ ,.!?]/.test(ch)) t += ch === ' ' ? .028 : .13; } return t - st; }
+  babble(text, pitch = 1, v = .7) { if (!this.x) return 0; let t = this.t + .02; const st = t; const w = text.toLowerCase(); let n = 0; for (const ch of w) { if (/[aeiouy]/.test(ch) && n < 26) { const f0 = (98 + rand(-7, 10) + (w.endsWith('?') ? n * 3 : -n)) * pitch, F = { a: [800, 1200], e: [500, 1900], i: [320, 2300], o: [480, 850], u: [340, 720], y: [320, 2100] }[ch]; const x = this.x, o = x.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.1, t); o.frequency.linearRampToValueAtTime(f0 * .92, t + .1); for (const [i, q] of F.entries()) { const b = x.createBiquadFilter(), g = x.createGain(); b.type = 'bandpass'; b.frequency.value = q * (0.8 + pitch * .2); b.Q.value = 7; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (i ? .8 : 1.5), t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .105); o.connect(b).connect(g).connect(this.sfx); } o.start(t); o.stop(t + .12); t += .083; n++; } else if (/[ ,.!?]/.test(ch)) t += ch === ' ' ? .028 : .13; } this.D.talk = t; return t - st; }
   song(n) { if (this.sn === n) return; this.sn = n; this.step = 0; this.next = this.t + .08; }
-  duck(on) { if (this.x) this.mf.frequency.setTargetAtTime(on ? 420 : 18000, this.t, .12); }
+  duck(on) { this.under = on; this.door(); }
+  /** How far behind a door the band is. */
+  door() { if (!this.x) return; const f = this.under ? 420 : this.D.held > this.t ? 700 : 18000; if (f !== this.doorF) { this.doorF = f; this.mf.frequency.setTargetAtTime(f, this.t, f < 1000 ? .03 : .1); } }
   speed(k) { this.rate = k; }
   /** Every frame. hype is how excited the room is, 0 to 1. */
   tick(hype = 0) {
-    if (this.x) { const c = Math.min(1, hype) ** 1.6 * .085; if (Math.abs(c - (this.cv ?? -1)) > .0015) { this.cv = c; this.cr.gain.setTargetAtTime(c, this.t, .25); } }
+    if (this.x) { this.D.tick(); this.door(); const o = this.owed; if (o && this.x.state === 'running') { this.owed = null; if (performance.now() - o[3] < 400) this.play(...o); } const no = this.D.held > this.t, c = no ? 0 : Math.min(1, hype) ** 1.6 * .085; if (Math.abs(c - (this.cv ?? -1)) > .0015 || no && this.cv) { this.cv = c; this.cr.gain.setTargetAtTime(c, this.t, no ? .03 : .25); } }
     if (!this.x || !this.sn) return; const S = SONGS[this.sn]; if (this.next < this.t - .3) this.next = this.t + .05; while (this.next < this.t + .12) { this.stepAt(S, this.step, this.next); const d = 60 / (S.bpm * (this.rate || 1)) / 4; this.next += d * (this.step % 2 ? 1 - S.sw : 1 + S.sw); this.step = (this.step + 1) % 128; }
   }
   stepAt(S, i, t) {
