@@ -17,9 +17,6 @@ const PAT = {
     float l1=abs(fract(a+v+.5)-.5), l2=abs(fract(a-v+.5)-.5); float ln=min(l1,l2); 
     float dash=step(.35,fract((a-v)*4.))*step(ln,.022); if(p.y>uP.z&&p.y<uP.w) k=mix(k,vec3(1.,.95,.8),dash);
     float r=sin(atan(p.x,p.z)*42.); h=.5+.5*r; return k*(.86+.14*h);`,
-  chip: `float n=ns(p*7.)*.6+ns(p*17.)*.4; float r=sin(p.x*22.+ns(p*3.)*2.); h=.5+.35*r+n*.5;
-    float sp=smoothstep(.66,.72,ns(p*13.+4.)); c=mix(c,uC2,sp*.85); float br=smoothstep(.55,.8,ns(p*2.3+9.)); 
-    return mix(c,c*vec3(.93,.62,.3),br*.45)*(.9+.12*r);`,
   scuff: `float n=ns(p*vec3(3.,30.,3.)); float e=smoothstep(.72,.8,ns(p*5.)*.6+n*.4); h=n*.25-e*.4; return mix(c,c*.72,e*.5);`,
   weave: `vec3 q=p*uP.x; float a=sin(q.x*6.2831)*sin(q.z*6.2831+q.y*6.2831); float b=sin((q.x+q.y)*6.2831); h=.5+.3*a+.2*b; 
     float n=ns(p*uP.y); return c*(.88+.13*h)*(.93+.14*n);`,

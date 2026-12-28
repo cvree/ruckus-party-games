@@ -8,7 +8,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public'
 // name, width, height, then what the notch and the home bar take: top, side, bottom
 const TALL = [['iPhone SE 1', 320, 454], ['iPhone SE 3', 375, 548], ['iPhone 15', 390, 664], ['iPhone Air', 420, 745], ['Pro Max', 440, 796], ['Home Screen', 393, 852, 59, 0, 34], ['Fold, shut', 280, 560], ['Small Android', 360, 560], ['Galaxy S24', 360, 664], ['Pixel', 412, 785], ['iPad mini', 744, 1026], ['Fold, open', 673, 720]];
 const WIDE = [['iPhone SE 1', 568, 232], ['iPhone SE 3', 667, 331], ['iPhone 15', 844, 340, 0, 47, 21], ['Pro Max', 956, 378, 0, 62, 21], ['Small Android', 640, 280], ['Pixel', 915, 340], ['iPad', 1180, 734]];
-const HERO = ['lefty', 'moses', 'bunn', 'keith', 'val'], fs8 = fs.readdirSync(path.join(ROOT, 'img')).filter(f => /^face-/.test(f)).map(f => f.slice(5, -5)), people = n => fs8.slice(0, n).map((h, i) => ({ id: i, t: ['Bartholomew', 'Jo', 'Wilhelmina', 'Kurbo', 'Justin', 'Alexandria', 'Bo'][i], hero: h, c: '#8fb3a6' }));
+const HERO = ['lefty', 'moses', 'bob', 'crumbs', 'val'], fs8 = fs.readdirSync(path.join(ROOT, 'img')).filter(f => /^face-/.test(f)).map(f => f.slice(5, -5)), people = n => fs8.slice(0, n).map((h, i) => ({ id: i, t: ['Bartholomew', 'Jo', 'Wilhelmina', 'Kurbo', 'Justin', 'Alexandria', 'Bo'][i], hero: h, c: '#8fb3a6' }));
 const stick = (btn, w, x = {}) => ({ k: 'stick', btn, go: 1, ...(w ? { w } : {}), ...x });
 export const SCREENS = {
   look: { k: 'look', msg: 'Borrow a phone', sub: 'Yours is busy being the show.' }, lobby: { k: 'lobby' }, carry: { k: 'lobby', carry: 'Carry on the shift' }, games: { k: 'games', no: { fetch: 'Needs a camera' }, any: 1 },

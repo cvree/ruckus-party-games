@@ -34,7 +34,7 @@ These are my observations from general knowledge, not cited research.
 **World.** Everything ever lost in your living room fell into the same place. Down there, between the cushions, lost things have built a grand, shabby sporting nation out of buttons, lint and lollipop sticks. They compete all day in the hope that one of them will be *found*. Tonight the couch is full of people, which has never happened before. They think you are the gods, and that you have come to play.
 
 - **Mascot:** Lefty, a single knitted mitten, certain that Righty is coming back any minute.
-- **Cast:** Val Volume (host, a lost TV remote), Tuppence (a coin), Queenie (a chess pawn who insists), Argyle (a sock), Bunn (a dust bunny), Keith (a key to nothing), Double-A (a battery), Crisp (a crisp).
+- **Cast:** Val Volume (host, a lost TV remote), Tuppence (a coin), Queenie (a chess pawn who insists), Argyle (a sock), Double-A (a battery), Ella (a spray bottle), Crumbs (a toaster), Bob (a rubber duck).
 - **Art direction:** tactile miniature sets, photographed-looking, with stop-motion timing. Things are big, soft and a bit dirty.
 - **Palette:** mustard wool `#F2B01E`, tomato felt `#E5432D`, deep couch green `#12372A`, cream thread `#FFF4DC`, biro blue `#2B4BD8`, bubblegum pink `#FF8FB1`.
 - **Type:** chunky stitched capitals for shouting. A plain, wide, highly legible sans for reading.
@@ -134,7 +134,7 @@ It also gives the name meaning. The **Us** in RuckUs is a pile of leftovers that
 
 ## 5. Characters
 
-> **Changed 2026-12-28 (owner).** The cast is being reinvented, one at a time. The first new one is Ella, a person: [16-ella.md](16-ella.md).
+> **Changed 2026-12-28 (owner).** Eight characters and every one is a household item. Out: Crisp, Keith and Bunn. In: Ella ([16-ella.md](16-ella.md)), Crumbs and Bob. Liked: Lefty, Queenie, Double-A. Fine: Argyle, Tuppence.
 
 | Character | Object | Shape and colour | Personality | Greatest hope |
 |---|---|---|---|---|
@@ -142,10 +142,10 @@ It also gives the name meaning. The **Us** in RuckUs is a pile of leftovers that
 | **Tuppence** | An old coin | Disc, brass | Thinks she is worth a fortune | To be spent on something nice |
 | **Queenie** | A chess pawn | Pawn, cream | Insists there has been an error | To reach the other side |
 | **Argyle** | A long sock | Tube, green and pink | Elegant, exhausted, smells faintly | Privacy |
-| **Bunn** | A dust bunny | Fluffy ball, grey-lilac | Terrified of everything, then feral | Not the vacuum |
-| **Keith** | A key | Key, biro blue | Extremely confident; opens nothing | Any door |
 | **Double-A** | A battery | Cylinder, black and copper | Either 100% or 3%, never between | To be recycled with dignity |
-| **Crisp** | A crisp | Wonky triangle, yellow | Fragile, dramatic, delicious | To be left alone |
+| **Ella** | A spray bottle | Bottle with a trigger, aqua | Perfect hostess, serving time for cleaning 212 houses that were not hers | One evening that goes to plan |
+| **Crumbs** | A toaster | Wide box with two ears of toast, blue | Feels everything at full heat, and the toast shows it | To be used for something other than bread |
+| **Bob** | A rubber duck | Round with a foam quiff, yellow | Calm. Has spent years in the bathroom and will never say what he saw, only that he saw it | The sea |
 | **Val Volume** (host) | A lost TV remote | Slab with coloured buttons | Has been lost for years and believes he is still controlling the television | One more season |
 | **The Great Inhale** | The vacuum | Heard before seen | Hunger | You |
 
@@ -155,20 +155,20 @@ Val's jokes come from **his own delusion**. He never mocks players from above. H
 
 One feeling, one whole-body change, readable at 48 pixels. Faces come second.
 
-| Emotion | Rule | Lefty | Keith | Bunn |
+| Emotion | Rule | Lefty | Crumbs | Bob |
 |---|---|---|---|---|
-| Absolute joy | Body gets **bigger** | Inflates, thumb spins | Rings like a bell | Doubles in fluff |
-| Devastation | Body **loses structure** | Unravels into yarn | Bends in the middle | Goes bald |
-| Unbelievable confidence | Leans **back** | Cuff rolled up | Twirls on his ring | Attempts a quiff |
-| Complete confusion | **Rotates** the wrong way | Turns inside out | Tries himself in a lock that is not there | Faces backwards |
-| Pure betrayal | **Freezes**, only the eyes move | A single thread snaps | Slowly turns away | A leaf falls out |
-| Uncontrollable excitement | **Vibrates** | Stitches buzz | Jangles | Sheds |
-| Soul-crushing disappointment | **Sinks** | Goes flat like laundry | Clinks once on the floor | Rolls away, slowly |
-| Unreasonable smugness | **Narrows** | Thumb strokes chin | Polishes own teeth | Sits on somebody |
+| Absolute joy | Body gets **bigger** | Inflates, thumb spins | Toast flies up | Foam wobbles |
+| Devastation | Body **loses structure** | Unravels into yarn | Toast sinks out of sight | Foam slides off |
+| Unbelievable confidence | Leans **back** | Cuff rolled up | Turns himself up to nine | Smooths the quiff |
+| Complete confusion | **Rotates** the wrong way | Turns inside out | Looks for his own socket | Floats the wrong way round |
+| Pure betrayal | **Freezes**, only the eyes move | A single thread snaps | One slice drops | One bubble pops |
+| Uncontrollable excitement | **Vibrates** | Stitches buzz | Crumbs everywhere | Squeaks |
+| Soul-crushing disappointment | **Sinks** | Goes flat like laundry | Goes cold | Sinks, which he cannot do |
+| Unreasonable smugness | **Narrows** | Thumb strokes chin | Butters himself | Has seen you naked |
 
 **Rule for animators:** if a silhouette test fails without the face, redraw the pose.
 
-**Recognition at icon size.** Every character owns one shape, one main colour and one missing piece: Lefty has no pair, Crisp has a bite out, Keith has a snapped tooth.
+**Recognition at icon size.** Every character owns one shape, one main colour and one missing piece: Lefty has no pair, one slice of Crumbs has a bite out, Bob has no bath.
 
 **Customising.** Pick a character, then add *one* found thing: a paperclip crown, a ticket cape, a googly eye. One is a personality. Three is a mess.
 
@@ -193,4 +193,4 @@ I am not a lawyer, and this is not a clearance search. USPTO pages could not be 
 
 **Recommendation.** Keep RuckUs as the working title. Spend nothing on logo, domains or packaging until a trademark lawyer has done a search in the US, UK and EU. Prepare two alternatives now that keep the idea, such as naming the game after the world. "Down the Back of the Couch" and "Lost Cushion" are starting points, neither of which I have checked.
 
-Character names, including Lefty, Val Volume and Keith, are also unchecked.
+Character names, including Lefty, Val Volume and Ella, are also unchecked.

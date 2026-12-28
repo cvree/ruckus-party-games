@@ -97,7 +97,7 @@ export class Show {
   get humans() { return this.players.filter(p => !p.bot); }
   get everyone() { return [...this.players, ...this.bench]; }
   get solo() { return this.humans.length === 1 && this.humans[0].local; }
-  free(want) { const t = new Set(this.everyone.map(p => p.heroId)); return want && !t.has(want) ? want : CAST.find(c => !t.has(c)); }
+  free(want) { const t = new Set(this.everyone.map(p => p.heroId)); return CAST.includes(want) && !t.has(want) ? want : CAST.find(c => !t.has(c)); }
   add({ name, hero, tok = null, local = false, bot = false, late = false }) { const id = this.free(hero); if (!id) return null; const H = HEROES[id]; const p = { name: (name || H.name).slice(0, 12), heroId: id, hero: this.heroes[id], color: H.color, tok, local, bot, score: 0, axis: { x: 0, y: 0 }, to: [0, 0], btn: false, acts: [], stats: Object.fromEntries(STATS.map(k => [k, 0])), skill: .35 + Math.random() * .5, screen: { k: 'look' }, seq: 0, no: this.no = (this.no || 0) + 1 }; p.hero.setName(p.name); p.hero.clean(); (late ? this.bench : this.players).push(p); return p; }
   drop(p) { for (const l of [this.players, this.bench]) if (l.includes(p)) l.splice(l.indexOf(p), 1); if (!this.everyone.some(q => q.hero === p.hero)) p.hero.root.visible = false; this.ui.untag(p); p.chip?.remove(); }
   onPhone(d) {

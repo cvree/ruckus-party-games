@@ -32,7 +32,7 @@ A survey of game-feel research splits the work into three jobs: **tuning** (does
 
 **Someone joins.** A zip on the couch opens on the TV and a hand pushes the character out. They land with the sound of their object. Their name is sewn on a label in three quick stitches, and they immediately try to look as if they meant to arrive like that. The others shuffle up. On the phone, the character waves *up* towards the TV, which is the first lesson that the show is over there.
 
-**Someone chooses a character.** On the phone, characters are found by rummaging: drag a finger through lint and they pop up. Choosing one makes the chosen one gasp and the rest pretend not to mind. If two people want Keith, there are two Keiths, and they hate each other.
+**Someone chooses a character.** On the phone, characters are found by rummaging: drag a finger through lint and they pop up. Choosing one makes the chosen one gasp and the rest pretend not to mind. If two people want Bob, there are two Bobs, and they hate each other.
 
 **Someone locks in a Call.** Hold for half a second while a thread pulls tight, then *snip*. The phone goes calm and says "Look up". On the TV a figure darts behind the grandstand curtain. Nobody sees which side.
 
@@ -86,7 +86,7 @@ Real near-misses only. We never fake one.
 - Leave the menu alone and the characters start their own terrible tournament.
 - Double-A naps when the camera phone's battery is low.
 - Stroke a character on the phone and they lean towards your finger on the TV.
-- Bunn hides whenever Val mentions cleaning.
+- Everybody hides whenever Ella mentions cleaning.
 - Righty, the missing mitten, is hidden once in the background of every game. Nobody is told.
 - On a group's tenth night, Righty walks on. Lefty does not recognise him.
 - Loading is a stage: a character walks across carrying the letters of the next game's title, and phones can trip them up.

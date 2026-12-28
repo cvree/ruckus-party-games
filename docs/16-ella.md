@@ -1,6 +1,6 @@
 # 16. Ella
 
-The first of the new cast (owner, 2026-12-28). She is a person, not a lost thing. Original: the owner asked for a homemaking queen who is in prison, so that is a type and not a portrait of anybody. She does not have a real person's name, face, history or voice, and nothing on her comes from another game.
+A spray bottle, and the first of the new cast (owner, 2026-12-28). Original: the owner asked for a homemaking queen who is in prison, so that is a type and not a portrait of anybody. She does not have a real person's name, face, history or voice, and nothing on her comes from another game. The rest of the cast is in [08-brand-and-characters.md](08-brand-and-characters.md#5-characters).
 
 ## Who she is
 
@@ -29,26 +29,31 @@ The first of the new cast (owner, 2026-12-28). She is a person, not a lost thing
 | Hitting somebody | Tidying |
 | Will not admit | That she likes the mess these people make |
 
-**With the others.** Lefty is the only one she mends. She calls Keith cutlery. Queenie thinks they are equals and Ella lets her. Argyle has been washed four times without asking. She keeps Crisp away from the dip. Bunn is dust, and both of them know it.
+**With the others.** Lefty is the only one she mends. She has asked Crumbs to stop shedding. Queenie thinks they are equals and Ella lets her. Argyle has been washed four times without asking. Bob is the only one who enjoys being cleaned, and she finds it suspicious.
 
 ## What she looks like, and why
 
+She was a person for one morning. The owner wants the whole cast to be household items (2026-12-28), so she is a **spray bottle**, which is what she should have been from the start.
+
 | Piece | The joke |
 |---|---|
-| Hair rolled up like a cinnamon bun | Her outline: nobody else is this tall. A wooden spoon and a nail file are stuck through it. The file came in a cake, and she had notes on the cake |
-| Striped uniform, aqua frilled apron | Prison and kitchen at a glance, from across a room |
-| Number plate on the apron | 0001 |
+| Orange spray head and trigger | Her hairdo, and her outline: nobody else points sideways. The nail file came in a cake, and she had notes on the cake |
+| Aqua bottle, nearly full | Nobody has seen her empty and nobody will |
+| Striped label with a frill | Prison and kitchen at a glance, from across a room |
+| Number plate | 0001 |
 | Pearls | Soap |
 | Key earrings | See above |
 | Handbag | The ball and chain, with a crocheted cover |
 | Yellow rubber gloves, pink slippers | Hands and feet that read at 320 lines |
-| Red winged glasses, red lipstick, good teeth | She is the only person in the building who flosses |
+| Red winged glasses, red lipstick, good teeth | She is the only one in the building who flosses |
 
 Her color is aqua `#35d3e6`, which nobody else has.
 
 She has her own way of standing (one hand on her hip, the other receiving you), running (small quick steps, wrists out), waving and celebrating (a chef's kiss, then arms out for the applause). Everything else is the same as for everybody, so she has no advantage: same speed, same size to the game.
 
 ## Her voice
+
+> The owner calls the voices terrible (2026-12-28). They are being planned again, so do not make more like these.
 
 No words, in any language: long vowels, invented nouns and a small tut. 21 takes, three for each moment.
 
@@ -65,4 +70,6 @@ Nobody was recorded. `game/tools/ella.py` writes the sounds down and a free spee
 
 ## Adding the next one
 
-A character is an entry in `HEROES` in `core/heroes.js`, one in `core/meta.js` (and a note at the same place in `NOTES`), a line in `LOOKS` in `tools/pictures.mjs`, then `node tools/pictures.mjs <id>` and `faces`. Ella added these options, which anybody can use: `leg` (length), `foot` (size of the shoes), `stripes` (two colors for sleeves and legs), `pose` (their own version of any pose), and in `face`: `lip`, `brow`, `lids`. No more than four things may dangle, or the phone version runs out of room.
+It has to be a household item. A character is an entry in `HEROES` in `core/heroes.js`, one in `core/meta.js` (and a note at the same place in `NOTES`), a line in `LOOKS` in `tools/pictures.mjs`, then `node tools/pictures.mjs <id>` and `faces`. There are eight characters and eight seats, so a ninth is a spare and a seventh is a missing seat.
+
+Options in an entry: `leg` (length), `foot` (size of the shoes), `stripes` (two colors for sleeves and legs), `pose` (their own version of any pose), and in `face`: `lip`, `brow`, `lids`, `back` (brows closer to a round head). `blush(g, ...)` gives them cheeks. Anything in `dangle` with `userData.pop` jumps up that far when they are delighted or shocked and sinks when they are sad: that is the toast. No more than four things may dangle, or the phone version runs out of room.

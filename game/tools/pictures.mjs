@@ -6,15 +6,15 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(process.env.PLAYWRIGHT || '/opt/node-tools/node_modules/')('playwright'); }
 const { chromium } = pw.default || pw, OUT = path.join(import.meta.dirname, '../public/img'), URL_ = process.env.URL || 'http://localhost:4321/', only = process.argv.slice(2);
-const HEROES = ['ella', 'lefty', 'keith', 'queenie', 'argyle', 'bunn', 'doublea', 'crisp', 'tuppence', 'val'];
+const HEROES = ['ella', 'lefty', 'queenie', 'argyle', 'doublea', 'tuppence', 'crumbs', 'bob', 'val'];
 // game: [seconds in, seed]. Change the seconds if a picture caught a dull moment
 const CARDS = { finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, face: 8, cushion: 10, champs: 30, damage: 12, fragile: 15, hugs: 13, menu: 13.5, cereal: 9.5, claw: 12, sick: 17, build: 11, loaded: 9 };
 // everybody's everyday face: [pose, face, turned, seconds in, how wide the lens is, height it looks at, where the eyes go]
-const TALL = { ella: [11.4, 1.98] }; // who does not fit the ordinary frame: [lens, height it looks at]
+const TALL = { ella: [15.2, 1.62] }; // who does not fit the ordinary frame: [lens, height it looks at]
 const LOOKS = {
-  ella: ['idle', 'neutral', .12, 1.4, 11.4, 1.98],
-  lefty: ['wave', 'happy', .05, 1, 14.2, 1.22], keith: ['flex', 'joy', -.12, 1, 14, 1.12], queenie: ['point', 'angry', .25, 1, 13.6, 1.2], argyle: ['idle', 'smug'], bunn: ['panic', 'scared', 0, 1, 14.2, 1.24],
-  doublea: ['float', 'joy', .1, 1.1, 15.2, 1.35], crisp: ['wail', 'wail', 0, 1, 14.2, 1.16], tuppence: ['smug', 'joy', -.3, 1, 14, 1.22, [5, 1.4, 4]], val: ['idle', 'smug'],
+  ella: ['idle', 'neutral', .12, 1.4, 15.2, 1.62],
+  lefty: ['wave', 'happy', .05, 1, 14.2, 1.22], queenie: ['point', 'angry', .25, 1, 13.6, 1.2], argyle: ['idle', 'smug'],
+  doublea: ['float', 'joy', .1, 1.1, 15.2, 1.35], tuppence: ['smug', 'joy', -.3, 1, 14, 1.22, [5, 1.4, 4]], crumbs: ['float', 'joy', -.1, 1.2, 14.6, 1.3], bob: ['flex', 'smug', .2, 1, 13.6, 1.35], val: ['idle', 'smug'],
 };
 const want = id => !only.length || only.includes(id), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const open = async (width, height) => { const p = await b.newPage({ viewport: { width, height } }); await p.addInitScript(() => { window.TEST = 1; }); await p.goto(URL_); await p.waitForFunction(() => window.S?.go, null, { timeout: 90000 }); await p.evaluate(() => { const S = window.S; window.adv = async s => { for (let t = 0; t < s; t += .05) { S.frame(.05, false); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); } }; document.getElementById('hud').style.display = 'none'; S.E.steady = 1; }); return p; };
