@@ -1,6 +1,12 @@
 {
  "pushes": [
   {
+   "id": "98a14be",
+   "at": "2026-12-28T01:52:09Z",
+   "who": "cv",
+   "what": "Patch notes sheet: fits every phone now"
+  },
+  {
    "id": "a82e5da",
    "at": "2026-12-28T01:38:08Z",
    "who": "cv",
@@ -141,6 +147,9 @@
   "2026-12-27": [
    "6de9617",
    "6a1c03f"
+  ],
+  "2026-12-28-every-phone": [
+   "98a14be"
   ],
   "2026-12-28-main-screen": [
    "a82e5da"
