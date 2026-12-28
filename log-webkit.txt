@@ -1,0 +1,49 @@
+8.6s console ready
+9.9s online true
+10.3s https://cvree.github.io/ruckus-party-games/#WQJN
+11.2s Ana found the party 571 ms after opening the link
+12.8s Ana is in
+13.8s Bo found the party 694 ms after opening the link
+16.1s Bo is in
+31.1s Ana steered right and the wheel followed
+43.4s drew 38 frames in 4 s (this machine is not a phone)
+43.4s route direct,direct
+43.4s phase game Lefty,Ana,Bo
+46.7s FAILED Error: stuck before finders
+    at file:///tmp/t/live.mjs:18:237
+46.7s console connections
+  0:0.0s new
+  0:0.0s mine udp 2113937151 48934 typ host generation 0 ufrag VYa7 network-cost 999
+  0:0.0s mine udp 1677729535 16408 typ srflx raddr ip rport 0 generation 0 ufrag VYa7 network-cost 999
+  remote answer with 0 candidates
+  0:0.4s ice checking
+  0:0.4s conn connecting
+  0:0.7s ice connected
+  0:0.7s conn connected
+  8:0.0s new
+  8:0.0s mine udp 2113937151 59235 typ host generation 0 ufrag d/Vm network-cost 999
+  8:0.0s mine udp 1677729535 16410 typ srflx raddr ip rport 0 generation 0 ufrag d/Vm network-cost 999
+  remote answer with 0 candidates
+  8:0.8s ice checking
+  8:0.8s conn connecting
+  8:0.8s ice connected
+  8:1.0s conn connected
+46.7s Ana connections
+  0:0.0s new
+  remote offer with 0 candidates
+  0:0.0s mine udp 2113937151 37698 typ host generation 0 ufrag 4Tuw network-cost 999
+  0:0.0s mine udp 1677729535 16409 typ srflx raddr ip rport 0 generation 0 ufrag 4Tuw network-cost 999
+  0:0.4s ice checking
+  0:0.4s conn connecting
+  0:0.4s ice connected
+  0:0.4s conn connected
+46.7s Bo connections
+  0:0.0s new
+  remote offer with 0 candidates
+  0:0.0s ice checking
+  0:0.0s conn connecting
+  0:0.0s mine udp 2113937151 34439 typ host generation 0 ufrag +aHB network-cost 999
+  0:0.0s mine udp 1677729535 16411 typ srflx raddr ip rport 0 generation 0 ufrag +aHB network-cost 999
+  0:0.6s ice connected
+  0:0.7s conn connected
+47.6s NOT OK
