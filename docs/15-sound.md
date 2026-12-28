@@ -17,6 +17,7 @@ A 1989 birthday arcade inside a rusty factory. Every input is heard at once, wha
 | How many sounds at once | `MIX.voices` (8, of which 2 are kept for urgent ones) |
 | What the quieter mix does | `MIX.calm` |
 | Which character has a voice | `VOICE`. Lefty has recordings and Ella has a voice of her own (`docs/16-ella.md`). Nobody borrows them |
+| How often anybody talks | `TALK`. Extremely rarely (owner, 2026-12-28): only the winner, one win in four, and then nobody for ten minutes. Hits, falls, greetings, gloating, losing and muttering are silent |
 
 Players have a volume slider and, behind **Mix** on the title screen, sliders for music, effects and crowd and a quieter mix. All are remembered. On a phone, the lobby has "Clicks: on", which also covers the buzzing. Phones set to less motion do not buzz.
 
