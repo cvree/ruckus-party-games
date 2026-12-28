@@ -3,6 +3,8 @@
 # Puts game/public on the website: GitHub Pages serves the gh-pages branch.
 set -e
 cd "$(git rev-parse --show-toplevel)"
+git fetch -q origin main
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then echo "Not published: this is not what is on main. Merge main, push, then publish again." >&2; exit 1; fi
 export GIT_INDEX_FILE="$(mktemp -u)"
 git read-tree HEAD:game/public
 git rm -q --cached lab.html
