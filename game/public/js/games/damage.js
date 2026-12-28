@@ -101,7 +101,7 @@ export class Damage {
   }
   clear() { for (const { ham, mark } of this.kit.values()) { ham.userData.id = null; ham.visible = mark.visible = false; } for (const m of this.ghosts.values()) this.g.remove(m); this.ghosts.clear(); }
   fall(p, by) {
-    const { S } = this, h = p.hero, id = p.falling = {}, X = h.root.position; p.up = false; p.out = S.now; p.stats.falls++; if (by && by !== p) { by.drops++; by.hero.feel('joy', 1); S.reward(by, 'out', { txt: by.drops > 1 ? `${by.drops} DROPPED` : 'GOT ONE' }); } S.A.play('down', h.H.voice); h.act('air', 'wail'); h.root.visible = true; S.ui.untag(p);
+    const { S } = this, h = p.hero, id = p.falling = {}, X = h.root.position; S.fallSound(p, by === p); p.up = false; p.out = S.now; p.stats.falls++; if (by && by !== p) { by.drops++; by.hero.feel('joy', 1); S.reward(by, 'out', { txt: by.drops > 1 ? `${by.drops} DROPPED` : 'GOT ONE' }); } S.A.play('down', h.H.voice); h.act('air', 'wail'); h.root.visible = true; S.ui.untag(p);
     S.val_(by === p ? pick([`${p.name} dug that one personally.`, `${p.name}, that was your own hole.`]) : by ? pick([`${by.name} has let ${p.name} go.`, `Mind the gap, ${p.name}. Love, ${by.name}.`, `${p.name} has gone downstairs.`]) : pick([`${p.name} has gone downstairs.`, `And that is ${p.name}.`])); S.after(.8, () => this.haunt(p));
     let v = 0; S.fx.job(dt => { if (p.falling !== id) return false; v += 24 * dt; X.y -= v * dt; h.tilt.rotation.x += dt * 5; if (X.y > this.y - 4.4) return true; h.tilt.rotation.x = 0; S.splat(p, { y: null }); return false; }); // nothing down there for it to land on
   }

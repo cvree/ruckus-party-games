@@ -123,7 +123,7 @@ export class Champs {
   act(p, kind, v) {
     if (kind !== 'guess' || !this.on || p === this.d || this.got.has(p)) return; const g = bare(v); if (g.length < 2) return; const { S } = this, r = check(g, this.w, !p.bot && S.shy(p));
     if (r === 'yes') { const n = this.worth(); this.got.set(p, n); this.pts.set(p, (this.pts.get(p) || 0) + n); this.score(p); const first = this.got.size === 1, d = this.d; this.say(p, `${first ? 'FIRST' : 'GOT IT'} +${n}`, 'yes', 3); if (!p.bot) S.screen(p, { k: 'look', msg: `+${n}`, sub: this.got.size > 1 ? 'Got it. Keep a straight face.' : 'First! Keep a straight face.' }); S.reward(p, 'right', { k: Math.max(0, 5 - this.got.size) }); S.after(.4, () => { if (this.on && this.d === d) { S.reward(d, 'get', { k: this.got.size - 1 }); d.hero.squash(.75, 3); } }); for (const q of this.rest()) if (!this.got.has(q)) q.hero.feel(first ? 'shock' : 'betrayed', 1.2); p.hero.act('cheer', 'joy'); p.hero.squash(.6, 3); const h = p.hero.headWorld(V()); S.fx.stars(h.x, h.y, h.z + .5, 10, p.color, 4); return; }
-    if (r === 'close') { this.close.set(p, g); this.pad(p); this.say(p, 'So close!', 'near', 1.8); S.A.play('boing', 1.3); return; } // never out loud: a near miss would give it away
+    if (r === 'close') { this.close.set(p, g); this.pad(p); this.say(p, 'So close!', 'near', 1.8); return; } // never out loud: a near miss would give it away
     this.say(p, g + '?'); this.heard.add(g); S.A.play('bonk', .9 + Math.random() * .4); p.hero.feel(pick(['shock', 'sly', 'sad']), 1);
   }
   async reveal(d) {
