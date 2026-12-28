@@ -20,4 +20,5 @@ function sneeze(S) {
 /** A pipe lets go. Somebody on the shelves thinks that is about them. */
 function pipe(S) { const x = 2 + Math.random() * 5; S.A.D.cue('steam', { take: 3, at: { x, z: -3 } }); S.fx.puff(x, 2.4, -3.4, 10, 2.6, '#c9c4b0', 1.1); S.A.D.later(1.35, () => S.A.play('cough', 1, .7), 'gag'); }
 const ALL = [spring, sneeze, pipe]; let bag = [];
-export function gag(S) { if (!bag.length) bag = [...ALL].sort(() => Math.random() - .5); bag.pop()(S); }
+/** which: 0 the spring, 1 the sneeze, 2 the pipe. Left out, they take turns. */
+export function gag(S, which) { if (ALL[which]) return ALL[which](S); if (!bag.length) bag = [...ALL].sort(() => Math.random() - .5); bag.pop()(S); }

@@ -17,22 +17,22 @@ export const URGENT = 5, OUTCOME = 4, OWN = 3, TOUCH = 2, DETAIL = 1;
 // odd: takes strange enough to be a treat: they turn up in every other shuffle. gap: seconds before the same family may speak again. j: how far the pitch wanders.
 // cut: [from, seconds] when only a piece is wanted. crowd: goes through the shelves' own channel and rules.
 export const FAMILY = {
-  boing: { n: 5, v: -5, odd: [5], gap: .09, j: .05, p: OWN },
+  boing: { n: 5, v: -3, odd: [5], gap: .09, j: .05, p: OWN },
   creak: { n: 5, v: -10, odd: [2], take: { 3: -1, 5: -2 }, gap: .5, j: .06, p: DETAIL },
-  clang: { n: 5, v: -5, odd: [1], gap: .16, j: .04, p: OWN },
-  grind: { n: 3, v: -8, gap: .9, j: .04, p: OWN },
-  steam: { n: 3, v: -9, odd: [3], gap: .7, j: .04, p: OWN },
+  clang: { n: 5, v: -4, odd: [1], gap: .16, j: .04, p: OWN },
+  grind: { n: 3, v: -7, gap: .9, j: .04, p: OWN },
+  steam: { n: 3, v: -8, odd: [3], gap: .7, j: .04, p: OWN },
   horn: { n: 3, v: -4, odd: [2], gap: 1.2, j: .015, p: URGENT },
   sneeze: { n: 4, v: -5, odd: [2], gap: .6, j: .07, p: OWN },
   cough: { n: 4, v: -9, gap: 1.1, j: .08, p: DETAIL },
   token: { n: 4, v: -7, gap: .12, j: .02, p: OUTCOME },
-  tickets: { n: 3, v: -7, take: { 2: 1 }, gap: 1, j: 0, p: OWN },
+  tickets: { n: 3, v: -6, take: { 2: 1 }, gap: 1, j: 0, p: OWN },
   cabinet: { n: 2, of: 'cabinet_start', v: -4, gap: 1.5, j: 0, p: OUTCOME },
-  wake: { n: 2, of: 'band_wake', v: -2, gap: 4, j: 0, p: OUTCOME },
+  wake: { n: 2, of: 'band_wake', v: -2, gap: 1, j: 0, p: OUTCOME },
   cheer: { n: 3, v: -5, odd: [2], j: .02, p: OWN, crowd: 1 },
   gasp: { n: 3, v: -6, j: .03, p: OWN, crowd: 1 },
-  aww: { n: 3, v: -8, j: .03, p: OWN, crowd: 1 },
-  laugh: { n: 3, v: -7, odd: [3], j: .03, p: OWN, crowd: 1 },
+  aww: { n: 3, v: -6.5, j: .03, p: OWN, crowd: 1 },
+  laugh: { n: 3, v: -4, odd: [3], j: .03, p: OWN, crowd: 1 },
 };
 // Who has a voice. Nobody borrows another person's: when a character gets recordings, add a line here.
 export const VOICE = {

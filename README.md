@@ -35,6 +35,7 @@ Open **https://cvree.github.io/ruckus-party-games/** on an iPhone, tap **Put it 
 | [12 Roadmap](docs/12-roadmap.md) | 20 Roadmap |
 | [13 Playtesting](docs/13-playtesting.md) | 21 Playtesting framework |
 | [14 First prototype prompt](docs/14-first-prototype-prompt.md) | 25 Claude Code prompt |
+| [15 Sound](docs/15-sound.md) | What every game sounds like, where to tune it, tests |
 | [Sources](docs/sources.md) | Every external link used |
 
 Data: [`data/minigames.json`](data/minigames.json) and [`data/minigame-scores.csv`](data/minigame-scores.csv).

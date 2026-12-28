@@ -55,7 +55,7 @@ export class Audio {
   /** A piece of one of the files. b: which file, from and d in seconds of it, r: speed, fade: seconds to let go in. */
   clip(b, from, d, r, out, fade = .008) { const x = this.x, s = x.createBufferSource(), g = x.createGain(), t = this.t + .005, L = d / r; s.buffer = b.raw; s.playbackRate.value = r; g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + Math.max(0, L - fade)); g.gain.linearRampToValueAtTime(0, t + L); s.connect(g).connect(out); s.start(t, b.zero + from, d); }
   /** The three sliders: music, fx, crowd, each 0 to 1. */
-  level(k, v) { if (k) this.lv[k] = v; if (!this.x) return; const t = this.t, L = this.lv, c = this.D.calm ? MIX.calm.crowd : 1; for (const [g, w] of [[this.mus, .6 * L.music], [this.sfx, .75 * L.fx], [this.crowd, .75 * L.crowd * c]]) if (k) g.gain.setTargetAtTime(w, t, .03); else g.gain.value = w; }
+  level(k, v) { if (k) this.lv[k] = v; if (!this.x) return; const t = this.t, L = this.lv, c = this.D.calm ? MIX.calm.crowd : 1; for (const [g, w] of [[this.mus, .55 * L.music], [this.sfx, .75 * L.fx], [this.crowd, .75 * L.crowd * c]]) if (k) g.gain.setTargetAtTime(w, t, .03); else g.gain.value = w; }
   /** Fewer reactions, softer details, no accidents. For people who play all evening, or next to a sleeping child. */
   quieter(on) { this.D.calm = !!on; this.level('crowd', this.lv.crowd); }
   /** The music steps back for a moment so a big sound has the room. Several at once are one step, as deep as the deepest. */
