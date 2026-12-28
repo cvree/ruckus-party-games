@@ -70,7 +70,6 @@ export class Slope {
   update(dt) {
     const { S } = this, P = S.players; if (!P[0].r) return; const race = this.phase === 'race' || this.phase === 'done', now = S.now; this.t += race ? dt : 0;
     for (const o of this.ob) if (o.k === 'roll') { const x = sin(now * o.w + o.ph) * (W - 1.4); o.m.rotation.z -= (x - (o.m.userData.x || 0)) / 1.15; o.m.userData.x = x; o.m.position.x = cx(o.d) + x; } if (this.padM) this.padM.color.set('#7dff5a').multiplyScalar(1.3 + .6 * sin(now * 9));
-    if (this.phase === 'ready') for (const p of P) { const r = p.r, u = p.bot || p.away ? 0 : p.axis.x; r.vx = lerp(r.vx, u * 4, 1 - exp(-dt * 9)); r.x = clamp(r.x + r.vx * dt, r.gx - .7, r.gx + .7); } // a wiggle on the start line
     if (race) {
       const lead = Math.max(...P.map(p => p.r.d));
       for (const p of P) {
