@@ -40,10 +40,10 @@ export function mat(o = {}) {
   M.userData.u = { uP: { value: new THREE.Vector4(...p) }, uC2: { value: new THREE.Color(c2) }, uC3: { value: new THREE.Color(c3) }, uRimK: { value: rim * .4 }, uFlash: { value: 0 } };
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, M.userData.u, shared, ps1);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; uniform vec2 uSnap;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;').replace('#include <project_vertex>', '#include <project_vertex>' + SNAP);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; uniform vec2 uSnap; uniform float uSm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;').replace('#include <project_vertex>', '#include <project_vertex>' + SNAP);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim; uniform float uRimK,uFlash,uTime,uRimPow;
+varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim; uniform float uRimK,uFlash,uTime,uRimPow,uSm;
 float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 pat(vec3 p,vec3 c,inout float h){${PAT[pat]}}
@@ -96,11 +96,11 @@ function liteMat({ skin = 0, ub = false, ...o } = {}) {
   if (skin) Object.assign(u, { uPart: { value: new Float32Array(skin * 16) }, uL: { value: new Float32Array(48) }, uLook: { value: new THREE.Matrix3() }, uPu: { value: 1 } }); if (ub) M.vertexColors = true;
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, u, shared, lite.u, ps1); const V = (a, b) => { s.vertexShader = s.vertexShader.replace(a, b); }, F = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, b); };
-    const sole = pat === 'sole' && M.vertexColors; V('#include <common>', `#include <common>\nvarying vec3 vP; uniform vec2 uSnap;${sole ? ' varying float vS;' : ''}${ub ? (skin ? lite.skin(skin) + ' varying float vK;' : 'attribute vec4 aM;') + ' varying vec4 vM;' : ''}`);
+    const sole = pat === 'sole' && M.vertexColors; V('#include <common>', `#include <common>\nvarying vec3 vP; uniform vec2 uSnap; uniform float uSm;${sole ? ' varying float vS;' : ''}${ub ? (skin ? lite.skin(skin) + ' varying float vK;' : 'attribute vec4 aM;') + ' varying vec4 vM;' : ''}`);
     V('#include <project_vertex>', '#include <project_vertex>' + SNAP); F('#include <normal_fragment_begin>', '#include <normal_fragment_begin>' + FACET);
     if (skin) { V('#include <beginnormal_vertex>', 'sk(); vec3 objectNormal=skNormal();'); V('#include <begin_vertex>', 'vec3 transformed=(skM*vec4(skP,1.)).xyz; vP=position; vM=aM*vec4(1.,1.,2.,4.); vK=aP.y;'); } else V('#include <begin_vertex>', `#include <begin_vertex>\nvP=position;${ub ? ' vM=aM*vec4(1.,1.,2.,4.);' : ''}${sole ? ' vS=color.r;' : ''}`);
     F('#include <common>', `#include <common>
-varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim,uSpotP,uSpotD; uniform float uRimK,uFlash,uTime,uRimPow,uSpotI,uBackI; uniform sampler2D uN;${sole ? ' varying float vS;' : ''}${ub ? ' varying vec4 vM;' : ''}${skin ? ' varying float vK; uniform mat3 uLook; uniform float uPu;' : ''}
+varying vec3 vP; uniform vec4 uP; uniform vec3 uC2,uC3,uRim,uSpotP,uSpotD; uniform float uRimK,uFlash,uTime,uRimPow,uSpotI,uBackI,uSm; uniform sampler2D uN;${sole ? ' varying float vS;' : ''}${ub ? ' varying vec4 vM;' : ''}${skin ? ' varying float vK; uniform mat3 uLook; uniform float uPu;' : ''}
 float ns(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); vec2 r=textureLod(uN,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.,0.).rg; return mix(r.x,r.y,f.z); }
 vec3 pat(vec3 p,vec3 c,inout float h){${sole ? 'return mix(uC2,c/max(vS,.2),smoothstep(.3,.6,vS));' : PAT[pat]}}
 ${GRUNGE}`);
