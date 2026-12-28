@@ -81,25 +81,6 @@ const mouthMat = (lip = '', own = lip ? 1 : 0) => new THREE.ShaderMaterial({
     gl_FragColor=vec4(c*lit,a); }`,
 });
 
-function furMat(h, len) {
-  const M = mat({ vertexColors: true, roughness: 1, rim: 0.7 }); const base = M.onBeforeCompile;
-  M.onBeforeCompile = s => { base(s); s.uniforms.uTime = shared.uTime;
-    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>\nvP=position;', `float fk=position.z<0.?1.:clamp((length((position.xy-vec2(0.,.74))*vec2(1.,1.05))-.36)*4.5,.22,1.); vec3 transformed=position+normal*${(h * len).toFixed(4)}*fk+vec3(sin(position.y*5.+position.x*3.)*.35,-1.,0.)*${(h * h * len * 0.55).toFixed(4)}*fk; vP=position;`);
-    s.fragmentShader = s.fragmentShader.replace('float ph=0.;', `float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<${(0.18 + h * 0.62).toFixed(3)}) discard; diffuseColor.rgb*=${(0.62 + 0.5 * h).toFixed(3)};`);
-  };
-  M.customProgramCacheKey = () => 'fur' + h; return M;
-}
-
-// phone tier: all the shells in one draw, their height comes from the instance
-function liteFur(len) {
-  const M = mat({ vertexColors: true, roughness: 1, rim: 0.7 }); const base = M.onBeforeCompile;
-  M.onBeforeCompile = s => { base(s);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fh; varying float vH;').replace('#include <begin_vertex>\nvP=position;', `float fk=position.z<0.?1.:clamp((length((position.xy-vec2(0.,.74))*vec2(1.,1.05))-.36)*4.5,.22,1.); vec3 transformed=position+normal*fh*${len.toFixed(3)}*fk+vec3(sin(position.y*5.+position.x*3.)*.35,-1.,0.)*fh*fh*${(len * 0.55).toFixed(4)}*fk; vP=position; vH=fh;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('float ph=0.;', 'float ph=0.; float fn=ns(vP*34.)*.75+ns(vP*13.)*.35; if(fn<.18+vH*.62) discard; diffuseColor.rgb*=.62+.5*vH;');
-  };
-  M.customProgramCacheKey = () => 'fur'; return M;
-}
-
 // ---------------------------------------------------------------- noodle limb
 /** Where the rings of a striped limb sit: every seam twice, once in each colour, so the stripes have an edge. */
 export const STRIPE = { t: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7].map(i => i / 7), c: i => (i >> 1) % 2 };
@@ -185,10 +166,8 @@ export class Hero {
     this.body = new THREE.Group(); this.leg = H.leg ?? LEG; this.body.position.y = this.leg; this.inner.add(this.body);
     const geo = G('body' + id, () => sculpt(H.body, H.b, LITE ? 0.056 : 0.05, true)); this.geo = geo;
     this.bodyMat = H.mat(); const bm = this.bodyMesh = new THREE.Mesh(geo, this.bodyMat); bm.castShadow = true; bm.receiveShadow = true; this.body.add(bm);
-    if (H.fur && LITE) { const g = G('fur' + id, () => sculpt(H.body, H.b, 0.055)), n = 7, m = new THREE.InstancedMesh(g, liteFur(0.17), n), M = new THREE.Matrix4(); for (let i = 0; i < n; i++) m.setMatrixAt(i, M); g.setAttribute('fh', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => (i + 1) / n), 1)); m.userData.fur = 1; m.frustumCulled = false; this.body.add(m); }
-    else if (H.fur) for (let i = 1; i <= 11; i++) { const m = new THREE.Mesh(geo, furMat(i / 11, 0.17)); this.body.add(m); }
     this.gear = new THREE.Group(); this.body.add(this.gear); H.gear(this.gear);
-    this.dangles = []; this.gear.traverse(o => { if (o.userData.dangle) for (const d of o.userData.dangle) this.dangles.push({ o: d, rx: d.rotation.x, rz: d.rotation.z, x: 0, v: 0, x2: 0, v2: 0 }); });
+    this.dangles = []; this.gear.traverse(o => { if (o.userData.dangle) for (const d of o.userData.dangle) this.dangles.push({ o: d, rx: d.rotation.x, rz: d.rotation.z, py: d.position.y, x: 0, v: 0, x2: 0, v2: 0, p: 0, pv: 0 }); });
     this.capeMesh = this.gear.userData.cape;
     // face
     const f = H.face, D = geo.userData.sdf, lid = new THREE.Color((id === 'tuppence' ? '#e59a18' : id === 'queenie' ? '#e9d3a6' : id === 'doublea' ? '#d96f10' : id === 'val' ? '#4a4075' : H.face.lids || H.color));
@@ -198,7 +177,7 @@ export class Hero {
     const lidM = mat({ color: lid, roughness: 0.7, rim: 0.4 }), browM = mat({ color: id === 'val' ? '#ffffff' : id === 'doublea' ? '#1a1d2b' : H.face.brow ? new THREE.Color(H.face.brow) : lid.clone().multiplyScalar(0.33), roughness: 0.8 });
     this.lidM = lidM;
     for (const s of [-1, 1]) {
-      const x = s * f.gap, y = f.y, z = frontZ(D, x, y) ?? 0.3; const e = new THREE.Group(); e.position.set(x, y, z - f.eye * 0.12 + (H.fur ? 0.05 : 0)); e.scale.set(1, 1.12, 0.62); e.rotation.y = s * 0.1;
+      const x = s * f.gap, y = f.y, z = frontZ(D, x, y) ?? 0.3; const e = new THREE.Group(); e.position.set(x, y, z - f.eye * 0.12); e.scale.set(1, 1.12, 0.62); e.rotation.y = s * 0.1;
       const w = new THREE.Mesh(G('eyew', () => new THREE.SphereGeometry(1, 28, 20)), white); w.scale.setScalar(f.eye); w.castShadow = false; e.add(w);
       const look = new THREE.Group(); const iris = new THREE.Mesh(G('iris', () => new THREE.SphereGeometry(1.015, 24, 8, 0, T, 0, 0.62).rotateX(Math.PI / 2)), dark); iris.scale.setScalar(f.eye);
       const h1 = new THREE.Mesh(G('hl', () => new THREE.SphereGeometry(1.04, 12, 6, 0, T, 0, 0.17).rotateX(Math.PI / 2)), spark); h1.scale.setScalar(f.eye); h1.rotation.set(-0.3, 0.26, 0); const h2 = new THREE.Mesh(G('hl2', () => new THREE.SphereGeometry(1.04, 10, 5, 0, T, 0, 0.09).rotateX(Math.PI / 2)), spark); h2.scale.setScalar(f.eye); h2.rotation.set(0.28, -0.22, 0);
@@ -206,11 +185,11 @@ export class Hero {
       const lg = new THREE.Group(); const l = new THREE.Mesh(G('lid', () => new THREE.SphereGeometry(1.1, 24, 12, 0, T, 0, Math.PI / 2)), lidM); l.scale.setScalar(f.eye); lg.add(l); e.add(lg);
       const l2 = new THREE.Mesh(G('lid2', () => new THREE.SphereGeometry(1.085, 24, 12, 0, T, Math.PI / 2, Math.PI / 2)), lidM); l2.scale.setScalar(f.eye); e.add(l2);
       const br = new THREE.Mesh(G('brow', () => sculpt((a, b, c, k) => k.add(S.cap(a, b - 0.02 * (1 - (a / 0.2) ** 2), c, -0.17, 0, 0, 0.17, 0, 0, 0.05, 0.05), 0, '#ffffff'), [-0.26, -0.1, -0.1, 0.26, 0.12, 0.1], 0.03)), browM); br.scale.set(f.eye / 0.21, f.eye / 0.21, 1); br.castShadow = false;
-      const bz = frontZ(D, x, y + f.eye * 1.35) ?? z; const bg = new THREE.Group(); bg.position.set(x, y + f.eye * 1.42, Math.max(bz, z) + 0.05 + (H.fur ? 0.1 : 0)); bg.add(br); this.body.add(bg);
+      const bz = frontZ(D, x, y + f.eye * 1.35) ?? z; const bg = new THREE.Group(); bg.position.set(x, y + f.eye * 1.42, Math.max(bz, z) + 0.05 - (f.back || 0)); bg.add(br); this.body.add(bg);
       this.body.add(e); this.eyes.push({ s, e, w, look, iris, lid: lg, l2, br, bg, by: bg.position.y });
     }
     const mg = new THREE.PlaneGeometry(2, 2, 16, 12), mp = mg.attributes.position; const mh = f.mw * 0.86;
-    for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) * f.mw, y = f.my + mp.getY(i) * mh; mp.setXYZ(i, x, y, (frontZ(D, x, y) ?? frontZ(D, x * 0.8, y) ?? 0.2) + 0.014 + (H.fur ? 0.045 : 0)); }
+    for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) * f.mw, y = f.my + mp.getY(i) * mh; mp.setXYZ(i, x, y, (frontZ(D, x, y) ?? frontZ(D, x * 0.8, y) ?? 0.2) + 0.014); }
     this.mouthM = mouthMat(f.lip); this.mouth = new THREE.Mesh(mg, this.mouthM); this.mouth.renderOrder = 2; this.body.add(this.mouth);
     // limbs
     const bands = H.stripes?.map(c => new THREE.Color(c)), lm = mat({ color: bands ? '#ffffff' : H.limb, vertexColors: !!bands, roughness: 0.75, rim: 0.7 }); const gm = this.gloveM = mat({ color: H.glove, vertexColors: true, roughness: 0.6, rim: 0.8 }), sm = this.shoeM = mat({ color: H.shoe, vertexColors: true, pat: 'sole', c2: '#fbf6ff', roughness: 0.42, clearcoat: 0.5, rim: 0.7 });
@@ -258,8 +237,8 @@ export class Hero {
       this.legs[i].set(X.x, X.y, X.z, x[f], fy + .26, x[f + 2] - .02, this.leg - .18, s * .1, 0, .9);
     }
     // cloth and dangly things follow late
-    this.root.getWorldPosition(X); const vy = (X.y - this.last.y) / Math.max(dt, .001), vv = Math.hypot(X.x - this.last.x, X.z - this.last.z) / Math.max(dt, .001); this.last.copy(X); const sp = Math.min(vv, 12);
-    for (const q of this.dangles) { q.v += ((-h.v[0] * .05 - h.v[1] * .06 - clamp(vy, -9, 9) * .02 + sp * .03 - q.x) * 120 - q.v * 7) * dt; q.x += q.v * dt; q.v2 += ((-h.v[3] * .12 - h.v[4] * .06 - q.x2) * 120 - q.v2 * 7) * dt; q.x2 += q.v2 * dt; q.o.rotation.x = q.rx + clamp(q.x, -.8, .8); q.o.rotation.z = q.rz + clamp(q.x2, -.8, .8); }
+    this.root.getWorldPosition(X); const vy = (X.y - this.last.y) / Math.max(dt, .001), vv = Math.hypot(X.x - this.last.x, X.z - this.last.z) / Math.max(dt, .001); this.last.copy(X); const sp = Math.min(vv, 12), up = this.face.op > .5 && this.face.eo > 1 ? 1 : this.face.sm < -.6 ? -.45 : 0; // toast
+    for (const q of this.dangles) { q.v += ((-h.v[0] * .05 - h.v[1] * .06 - clamp(vy, -9, 9) * .02 + sp * .03 - q.x) * 120 - q.v * 7) * dt; q.x += q.v * dt; q.v2 += ((-h.v[3] * .12 - h.v[4] * .06 - q.x2) * 120 - q.v2 * 7) * dt; q.x2 += q.v2 * dt; q.o.rotation.x = q.rx + clamp(q.x, -.8, .8); q.o.rotation.z = q.rz + clamp(q.x2, -.8, .8); if (q.o.userData.pop) { q.pv += ((up - q.p) * 220 - q.pv * 11) * dt; q.p += q.pv * dt; q.o.position.y = q.py + q.o.userData.pop * q.p; } }
     if (this.capeMesh) { const { base, w } = this.capeMesh.userData.cape, a = this.capeMesh.geometry.attributes.position, t = shared.uTime.value; this.wind += (sp * .13 + clamp(-vy, -2, 8) * .1 - this.wind) * Math.min(1, dt * 6); for (let i = 0; i < a.count; i++) { const bx = base[i * 3], by = base[i * 3 + 1], u = -by / 1.05; const fl = 1 + u * .55; a.setXYZ(i, bx * fl, by * (1 - Math.min(.5, this.wind * .3) * u), -u * u * (.22 + this.wind * .9) + (bx / w) ** 2 * .5 * (1 - u * .5) + sin(u * 5 - t * (4 + this.wind * 9) + bx * 3) * .045 * u * (1 + this.wind * 2)); } a.needsUpdate = true; this.capeMesh.geometry.computeVertexNormals(); }
     this.updateFace(dt);
     if (this.blob) { const y = this.root.position.y - (this.groundY ?? this.root.position.y); this.blob.position.y = .02 - y; this.blob.material.opacity = clamp(1 - y / 5) * (this.hideBlob ? 0 : 1); this.blob.scale.setScalar(clamp(1 - y * .08, .4, 1) * this.root.scale.x ** 0); }

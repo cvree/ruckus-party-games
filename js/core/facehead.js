@@ -17,7 +17,7 @@ function patch(skin, row, lift, cols = 12, rows = 3) {
 }
 /** Everything on somebody that is not their body, in one shape: eyes, brows, a worried grin, and whatever they are wearing. */
 function features(id, sdf) {
-  const H = HEROES[id], f = H.face, skin = (x, y) => (frontZ(sdf, x, y) ?? frontZ(sdf, x * .8, y) ?? .2) + (H.fur ? .03 : 0), l = [], lid = LID[id] || f.lids || H.color, dark = f.brow ? new THREE.Color(f.brow) : new THREE.Color(lid).multiplyScalar(.3), lip = f.lip || INK;
+  const H = HEROES[id], f = H.face, skin = (x, y) => (frontZ(sdf, x, y) ?? frontZ(sdf, x * .8, y) ?? .2), l = [], lid = LID[id] || f.lids || H.color, dark = f.brow ? new THREE.Color(f.brow) : new THREE.Color(lid).multiplyScalar(.3), lip = f.lip || INK;
   const ball = new THREE.SphereGeometry(1, 14, 10), pupil = new THREE.SphereGeometry(1.03, 12, 4, 0, 6.2832, 0, .56).rotateX(Math.PI / 2), glint = new THREE.SphereGeometry(1.06, 6, 3, 0, 6.2832, 0, .17).rotateX(Math.PI / 2).rotateX(-.3).rotateY(.26), top = new THREE.SphereGeometry(1.1, 14, 6, 0, 6.2832, 0, 1.5708), low = new THREE.SphereGeometry(1.08, 14, 6, 0, 6.2832, 1.5708, 1.5708), brow = new THREE.CapsuleGeometry(.05, .3, 3, 7).rotateZ(Math.PI / 2);
   for (const s of [-1, 1]) {
     const x = s * f.gap, z = skin(x, f.y) - f.eye * .12, e = (rx = 0) => at(x, f.y, z, 0, s * .1, 0, f.eye, f.eye * 1.12, f.eye * .62).multiply(at(0, 0, 0, rx)); l.push([ball, '#fffbe9', e()], [pupil, '#0a0705', e()], [glint, '#ffffff', e()], [top, lid, e(-.42)], [low, lid, e(.62)]);

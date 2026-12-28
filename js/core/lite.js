@@ -59,7 +59,7 @@ export class HeroSkin {
     const cl = new Clump(), fine = [], both = [], low = []; h.root.updateMatrixWorld(true); const seen = [];
     const put = (m, idx, kind, geo = m.geometry, lk = look(m.material)) => { let q = m; while (!at.has(q)) q = q.parent; Mt.copy(q.matrixWorld).invert().multiply(m.matrixWorld); cl.add(geo, q === m ? null : Mt, lk, at.get(q), kind, idx); };
     const walk = o => {
-      if (o === h.capeMesh || o.userData.fur || o === h.mouth) return; if (h.hands.includes(o) || h.feet.includes(o)) return;
+      if (o === h.capeMesh || o === h.mouth) return; if (h.hands.includes(o) || h.feet.includes(o)) return;
       if (o.isMesh) { const k = h.eyes.some(e => e.w === o) ? 3 : o === h.bodyMesh ? 1 : o.material.userData.o?.pat === 'weave' ? 6 : 0; put(o, k === 3 || o === h.bodyMesh || o.geometry.index?.count < 600 ? fine : both, k, o.geometry, k === 3 ? { c: C.set('#ffffff').clone(), vc: false, r: .12, m: 0, rim: 0, e: 0 } : undefined); if (o === h.bodyMesh) put(o, low, 1, coarse); seen.push(o); }
       for (const c of o.children) walk(c);
     };
