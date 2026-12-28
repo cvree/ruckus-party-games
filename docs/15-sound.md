@@ -16,7 +16,7 @@ A 1989 birthday arcade inside a rusty factory. Every input is heard at once, wha
 | How far the music steps back | `MIX.duck` (0 is not at all) |
 | How many sounds at once | `MIX.voices` (8, of which 2 are kept for urgent ones) |
 | What the quieter mix does | `MIX.calm` |
-| Which character has a voice | `VOICE`. Lefty has recordings and Ella has a voice of her own (`docs/16-ella.md`). Nobody borrows them |
+| Which character has a voice | `VOICE`. Only Lefty, the battery and the sock (owner, 2026-12-28). Lefty's is in the pack, the other two are `snd/voices.mp3`, made by `tools/voices.py`. Nobody borrows them |
 | How often anybody talks | `TALK`. Extremely rarely (owner, 2026-12-28): only the winner, one win in four, and then nobody for ten minutes. Hits, falls, greetings, gloating, losing and muttering are silent |
 
 Players have a volume slider and, behind **Mix** on the title screen, sliders for music, effects and crowd and a quieter mix. All are remembered. On a phone, the lobby has "Clicks: on", which also covers the buzzing. Phones set to less motion do not buzz.
@@ -91,6 +91,6 @@ Found and fixed while testing: the band's big entrance was swallowed when somebo
 - Everything was matched by measuring, not by ear. The first real evening will find takes that are too loud, too long or wrong.
 - Most of the energy is below 200 Hz, because the band is all bass. A small TV loudspeaker will lose that part and sound thinner than these numbers suggest.
 - In the fastest song the springs, the laughs and the swings are only just as loud as the music in the band a TV plays best. I raised them, but this is the first thing to check by ear.
-- Only Lefty and Ella have a voice. The others get their tune and nothing else.
+- Only Lefty, the battery and the sock have a voice, by the owner's choice. The others get their tune and nothing else.
 - Phones: iPhones cannot buzz from a web page, so there the click is all there is. The delay of AirPlay is unmeasured, so a phone's click will come before the TV.
 - Some of the older effects are still synthesised, for example the countdown and the hammer.

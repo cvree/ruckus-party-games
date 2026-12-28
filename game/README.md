@@ -85,6 +85,6 @@ Not tested: a phone as the Room Cam with a real person in view, the motion senso
 
 The judge in `public/data/` was trained for this game on [Google's Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), made available by Google under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The drawings themselves are not included.
 
-Ella's voice was made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The model is not included, only the sounds. See `tools/ella.py`.
+The battery's and the sock's voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The model is not included, only the sounds. See `tools/voices.py`.
 
 three.js (MIT), MediaPipe Tasks Vision and its pose model (Apache 2.0), Trystero (MIT), qrcode-generator (MIT), Saira Stencil One and Rubik fonts (SIL OFL), Special Elite font (Apache 2.0). Licences for three.js and MediaPipe are next to the code in `public/vendor/`, and for the fonts in `public/fonts/`.

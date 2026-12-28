@@ -53,22 +53,7 @@ She has her own way of standing (one hand on her hip, the other receiving you), 
 
 ## Her voice
 
-**Almost never heard (owner, 2026-12-28).** Only the win can play, one time in four and at most every ten minutes: `TALK` in `core/cues.js`. The other takes in the table are there and unused.
-
-> The owner also calls the voices terrible. Better ones are being planned, so do not make more like these.
-
-No words, in any language: long vowels, invented nouns and a small tut. 21 takes, three for each moment.
-
-| Moment | When it is heard |
-|---|---|
-| hi | She lands in the lobby |
-| mutter | The lobby has been quiet for a while |
-| gloat | She knocks somebody out |
-| hurt, fall | Hits and long drops |
-| win | She wins, after the fanfare |
-| lose | She comes last, after the winner has had their moment |
-
-Nobody was recorded. `game/tools/ella.py` writes the sounds down and a free speech model running on the computer that makes them (Kokoro-82M, Apache 2.0) reads them in a mix of three of its stock voices, which is then pitched and bent. How loud and how often is in `VOICE` in `game/public/js/core/cues.js`. **Checked by measurement and by a speech recogniser, which guessed at a different English for every take and was sure of none of them. Nobody has listened to it on a TV yet.**
+She has none. Her 21 gibberish lines were taken out on 2026-12-28 because the owner hated them: only Lefty, the battery and the sock may talk. Do not give her or any other character a voice without asking the owner.
 
 ## Adding the next one
 
