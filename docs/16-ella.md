@@ -50,6 +50,8 @@ She has her own way of standing (one hand on her hip, the other receiving you), 
 
 ## Her voice
 
+**Almost never heard (owner, 2026-12-28).** Only the win can play, one time in four and at most every ten minutes: `TALK` in `core/cues.js`. The other takes in the table are there and unused.
+
 No words, in any language: long vowels, invented nouns and a small tut. 21 takes, three for each moment.
 
 | Moment | When it is heard |

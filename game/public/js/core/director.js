@@ -1,6 +1,6 @@
 // Who gets to be heard. Every sound on the TV asks here first: core/audio.js makes them, this decides which, how loud, from where and whether.
 // It never changes the game: it has its own random numbers, its own list of plans, and nothing waits for it.
-import { MIX, FAMILY, VOICE, BITS, MADE, URGENT, OUTCOME, OWN, DETAIL } from './cues.js';
+import { MIX, FAMILY, VOICE, TALK, BITS, MADE, URGENT, OUTCOME, OWN, DETAIL } from './cues.js';
 import { PACK } from './pack.js';
 import { ELLA } from './ella.js';
 const db = v => 10 ** (v / 20), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -8,7 +8,7 @@ const LEVEL = -15; // every take is evened out to this before its family's loudn
 const lift = take => Math.min(2.4, db(LEVEL - PACK[take][2])); // the quietest takes are not dragged all the way up, their hiss would come too
 
 export class Director {
-  constructor(A) { this.A = A; this.seed(1 + Math.random() * 1e9 | 0); this.clear(); this.calm = false; this.log = null; this.where = () => 0; this.react = () => {}; }
+  constructor(A) { this.A = A; this.seed(1 + Math.random() * 1e9 | 0); this.clear(); this.calm = false; this.said = -1e9; this.log = null; this.where = () => 0; this.react = () => {}; }
   /** Start again with nothing playing, nothing planned and nothing remembered. */
   clear() { this.voices = []; this.plans = []; this.last = {}; this.bags = {}; this.crowdEnd = this.crowdNext = -9; this.won = -99; this.talk = -9; this.held = -9; this.pumped = { to: 1, end: -9 }; this.down = 0; this.next = null; this.stats = { played: 0, merged: 0, full: 0, stolen: 0, rested: 0, late: 0, most: 0, plans: 0 }; }
   seed(n) { let a = n >>> 0; this.rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -56,10 +56,10 @@ export class Director {
   bit(n, { k = 1, at, v = 0, p = DETAIL } = {}) {
     const A = this.A, B = BITS[n]; if (!B || !A.pk || !this.rested(n, .065)) return false; const [take, a, d, w] = B[this.rnd() * B.length | 0], r = clamp(k, .5, 2) * (1 + (this.rnd() - .5) * .06), q = this.voice(n, p, .05, d / r, { at, v: db(w + v) * Math.min(4, db(LEVEL - PACK[take][2])) }); if (!q) return false; A.clip(A.pk, PACK[take][0] + a, d, r, q.g, .006); this.note('played', n); return d / r;
   }
-  /** A character's own voice, for the ones who have one. */
+  /** A character's own voice, for the ones who have one. Almost always says no (TALK in cues.js), so whoever calls it needs another sound to fall back on. */
   say(who, what, o = {}) {
-    const V = VOICE[who]?.[what], A = this.A; if (!V || !A.x || !(V.own ? A.ek : A.pk) || !this.rested(who + what, V.gap)) return false; const name = `${V.of}_0${V.n ? this.take(V.of, V) : 1}`, [s, len, loud] = (V.own ? ELLA : PACK)[name], q = this.voice(name, o.p ?? V.p ?? OUTCOME, len * .8, len, { at: o.at, v: db(V.v) * Math.min(2.4, db(LEVEL - loud)) });
-    if (!q) return false; A.clip(V.own ? A.ek : A.pk, s, len, 1, q.g, .01); this.note('played', name); return len;
+    const V = VOICE[who]?.[what], A = this.A; if (!V || !A.x || !(V.own ? A.ek : A.pk) || !TALK.only.includes(what) || A.t >= this.said && A.t - this.said < TALK.gap || this.rnd() >= TALK.odds || !this.rested(who + what, V.gap)) return false; const name = `${V.of}_0${V.n ? this.take(V.of, V) : 1}`, [s, len, loud] = (V.own ? ELLA : PACK)[name], q = this.voice(name, o.p ?? V.p ?? OUTCOME, len * .8, len, { at: o.at, v: db(V.v) * Math.min(2.4, db(LEVEL - loud)) });
+    if (!q) return false; this.said = A.t; A.clip(V.own ? A.ek : A.pk, s, len, 1, q.g, .01); this.note('played', name); return len;
   }
 
   // ---------------------------------------------------------------- the shelves

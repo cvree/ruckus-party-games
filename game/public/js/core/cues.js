@@ -34,6 +34,8 @@ export const FAMILY = {
   aww: { n: 3, v: -6.5, j: .03, p: OWN, crowd: 1 },
   laugh: { n: 3, v: -4, odd: [3], j: .03, p: OWN, crowd: 1 },
 };
+// Voice lines are extremely rare (owner, 2026-12-28: "RARELY USE THE VOICE LINES. EXTREMELY SPARINGLY"). only: the moments that may have one. odds: how often one of those does. gap: seconds of quiet after any line, whoever said it.
+export const TALK = { only: ['win'], odds: .25, gap: 600 };
 // Who has a voice. Nobody borrows another person's: when a character gets recordings, add a line here.
 export const VOICE = {
   lefty: { hurt: { of: 'lefty_hurt', v: -4, gap: 3 }, win: { of: 'lefty_win', v: -3, gap: 6 }, fall: { of: 'lefty_fall', v: -5, gap: 4 } },
