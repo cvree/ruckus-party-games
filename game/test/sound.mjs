@@ -5,7 +5,7 @@
 // Needs Playwright and ffmpeg. Everything here is simulated: nobody has listened to it, and a TV loudspeaker is not in it.
 import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const pw = createRequire(import.meta.url)('playwright');
-export const ROOT = path.resolve(import.meta.dirname, '../public'), TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+export const ROOT = path.resolve(import.meta.dirname, '../public'), TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 export const serve = () => new Promise(ok => { const s = http.createServer((q, r) => { const u = q.url.split('?')[0]; fs.readFile(path.join(ROOT, u === '/' ? 'index.html' : u), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(u) || '.html'] || 'application/octet-stream' }); r.end(d); }); }).listen(0, () => ok(s)); });
 export const browser = () => pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', '--autoplay-policy=no-user-gesture-required'] });
 /** A page with the game stopped, and window.lab to run it by hand into a recording. */

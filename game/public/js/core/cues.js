@@ -1,5 +1,5 @@
 // Every number that decides how busy and how loud RuckUs sounds. core/director.js reads this and nothing here runs.
-// Louder or quieter: MIX.level and `v` below. More or fewer reactions: `every`. More or fewer jokes: MIX.joke. The guide is docs/16-sound.md.
+// Louder or quieter: MIX.level and `v` below. More or fewer reactions: `every`. More or fewer jokes: MIX.joke. The guide is docs/15-sound.md.
 export const MIX = {
   voices: 8, keep: 2, // this many sounds in front at once, and how many of those places only an urgent one may take
   level: { music: 1, fx: 1, crowd: 1 }, // the starting point of the three sliders on the title screen

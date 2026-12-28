@@ -71,5 +71,5 @@ export class Director {
 
   // ---------------------------------------------------------------- accidents nobody asked for
   /** Counts quiet seconds. True when it is time for something to fall over. quiet: nothing is being explained, counted or decided. */
-  bored(dt, quiet) { if (!quiet || this.calm || !this.A.pk) return false; this.down += dt; this.next ??= this.range(MIX.joke) * .5; if (this.down < this.next || this.front().length) return false; this.down = 0; this.next = this.range(MIX.joke); return true; }
+  bored(dt, quiet) { if (!quiet || this.calm || !this.A.pk) return false; this.down += dt; this.next ??= (MIX.joke[0] + Math.random() * (MIX.joke[1] - MIX.joke[0])) * .5; if (this.down < this.next || this.front().length) return false; this.down = 0; this.next = MIX.joke[0] + Math.random() * (MIX.joke[1] - MIX.joke[0]); return true; }
 }
