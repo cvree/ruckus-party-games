@@ -1,6 +1,72 @@
 {
  "pushes": [
   {
+   "id": "e55a795",
+   "at": "2026-12-28T07:52:44Z",
+   "who": "cv",
+   "what": "You pick the bots"
+  },
+  {
+   "id": "1644461",
+   "at": "2026-12-28T07:41:58Z",
+   "who": "cv",
+   "what": "Everybody is a household item: new Crumbs and Bob"
+  },
+  {
+   "id": "0f62b04",
+   "at": "2026-12-28T07:39:01Z",
+   "who": "cv",
+   "what": "Only Lefty, the battery and the sock can talk"
+  },
+  {
+   "id": "b10949f",
+   "at": "2026-12-28T07:28:26Z",
+   "who": "cv",
+   "what": "Voice lines are extremely rare"
+  },
+  {
+   "id": "87cf404",
+   "at": "2026-12-28T07:03:27Z",
+   "who": "cv",
+   "what": "New character: Ella"
+  },
+  {
+   "id": "9a62b00",
+   "at": "2026-12-28T03:33:11Z",
+   "who": "cv",
+   "what": "Tidying up"
+  },
+  {
+   "id": "25db862",
+   "at": "2026-12-28T03:32:42Z",
+   "who": "cv",
+   "what": "Turn the sound up: 58 new sounds"
+  },
+  {
+   "id": "9bec65b",
+   "at": "2026-12-28T02:03:47Z",
+   "who": "cv",
+   "what": "Nobody moves until GO"
+  },
+  {
+   "id": "98a14be",
+   "at": "2026-12-28T01:52:09Z",
+   "who": "cv",
+   "what": "Fits every phone now"
+  },
+  {
+   "id": "a82e5da",
+   "at": "2026-12-28T01:38:08Z",
+   "who": "cv",
+   "what": "New main screen, sharp and easy to read"
+  },
+  {
+   "id": "dc3c6d4",
+   "at": "2026-12-27T09:21:09Z",
+   "who": "cv",
+   "what": "Patch notes say who and when"
+  },
+  {
    "id": "9eb80bc",
    "at": "2026-12-27T09:03:48Z",
    "who": "cv",
@@ -129,6 +195,34 @@
   "2026-12-27": [
    "6de9617",
    "6a1c03f"
+  ],
+  "2026-12-28-bots": [
+   "e55a795"
+  ],
+  "2026-12-28-ella": [
+   "87cf404"
+  ],
+  "2026-12-28-every-phone": [
+   "98a14be"
+  ],
+  "2026-12-28-household": [
+   "1644461"
+  ],
+  "2026-12-28-locked-in": [
+   "9bec65b"
+  ],
+  "2026-12-28-main-screen": [
+   "a82e5da"
+  ],
+  "2026-12-28-newest-first": [],
+  "2026-12-28-shhh": [
+   "b10949f"
+  ],
+  "2026-12-28-three-voices": [
+   "0f62b04"
+  ],
+  "2026-12-28-turn-it-up": [
+   "25db862"
   ]
  }
 }
