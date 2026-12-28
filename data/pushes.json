@@ -1,70 +1,76 @@
 {
  "pushes": [
   {
+   "id": "bee15fc",
+   "at": "2026-12-28T08:08:54Z",
+   "who": "cv",
+   "what": "Patch notes open on the newest update, with a list of older ones"
+  },
+  {
    "id": "e55a795",
    "at": "2026-12-28T07:52:44Z",
    "who": "cv",
-   "what": "You pick the bots: how many, and easy or medium, from the TV or any phone"
+   "what": "You pick the bots"
   },
   {
    "id": "1644461",
    "at": "2026-12-28T07:41:58Z",
    "who": "cv",
-   "what": "Every character is a household item: Ella is a spray bottle, new Crumbs the toaster and Bob the rubber duck"
+   "what": "Everybody is a household item: new Crumbs and Bob"
   },
   {
    "id": "0f62b04",
    "at": "2026-12-28T07:39:01Z",
    "who": "cv",
-   "what": "Only Lefty, the battery and the sock have a voice; Ella's is gone"
+   "what": "Only Lefty, the battery and the sock can talk"
   },
   {
    "id": "b10949f",
    "at": "2026-12-28T07:28:26Z",
    "who": "cv",
-   "what": "Voice lines are extremely rare: one win in four, then ten minutes of quiet"
+   "what": "Voice lines are extremely rare"
   },
   {
    "id": "87cf404",
    "at": "2026-12-28T07:03:27Z",
    "who": "cv",
-   "what": "New character: Ella, with her own walk and 21 lines of gibberish"
+   "what": "New character: Ella"
   },
   {
    "id": "9a62b00",
    "at": "2026-12-28T03:33:11Z",
    "who": "cv",
-   "what": "Test pictures do not belong in the repository"
+   "what": "Tidying up"
   },
   {
    "id": "25db862",
    "at": "2026-12-28T03:32:42Z",
    "who": "cv",
-   "what": "Turn the sound up: 58 new sounds in all eighteen games, a director for who gets heard, a mix button"
+   "what": "Turn the sound up: 58 new sounds"
   },
   {
    "id": "9bec65b",
    "at": "2026-12-28T02:03:47Z",
    "who": "cv",
-   "what": "Patch notes sheet: nobody moves until GO. Lock screen fits every phone, nobody starts inside a desk in Sick Leave"
+   "what": "Nobody moves until GO"
   },
   {
    "id": "98a14be",
    "at": "2026-12-28T01:52:09Z",
    "who": "cv",
-   "what": "Patch notes sheet: fits every phone now"
+   "what": "Fits every phone now"
   },
   {
    "id": "a82e5da",
    "at": "2026-12-28T01:38:08Z",
    "who": "cv",
-   "what": "Main screen is sharp and easy to read, the games look the same"
+   "what": "New main screen, sharp and easy to read"
   },
   {
    "id": "dc3c6d4",
    "at": "2026-12-27T09:21:09Z",
    "who": "cv",
-   "what": "Patch notes say who each patch is from and when it was pushed"
+   "what": "Patch notes say who and when"
   },
   {
    "id": "9eb80bc",
@@ -213,6 +219,9 @@
   ],
   "2026-12-28-main-screen": [
    "a82e5da"
+  ],
+  "2026-12-28-newest-first": [
+   "bee15fc"
   ],
   "2026-12-28-shhh": [
    "b10949f"
