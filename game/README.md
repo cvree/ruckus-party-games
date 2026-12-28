@@ -78,6 +78,7 @@ A spare phone can do it too: join, tap "Use this phone as the Room Cam" and stan
 ## What has and has not been tested
 
 Tested: whole parties with robots, simulated phones that send real tilt readings, joining with no server, reload, late joining, a sleeping phone, and Room Cam with a prepared video clip. The nine games were played to the end with two and with three simulated people and no robots, and whole parties by one person with robots. Simulated phones dropped out, came back, moved to another phone, stepped out and joined late in the middle of a party, everybody dropped at once, and the TV phone reloaded. `.github/workflows/live-check.yml` plays the live site in Chrome's and Safari's engines after each release.
+`node test/phones.mjs` puts every phone screen on nineteen sizes of phone and tablet, upright and sideways, and lists every button that is cut off, covered or too small. It runs in Chrome's and in Safari's engine. The sizes are estimates of what the browser's bars leave, not measurements.
 Not tested: a phone as the Room Cam with a real person in view, the motion sensors of a real phone, a real Roku or AirPlay, delay between phone and TV, frame rate on real graphics hardware, or real people.
 
 ## Third-party code

@@ -1,0 +1,53 @@
+/* Every shape of phone. Loaded last. Checked by test/phones.mjs on nineteen sizes, upright and sideways: run it after changing a phone screen.
+   Never size anything in here by vh alone: on an iPhone that counts the part of the page hidden behind Safari's bars. */
+#c{width:100%;height:100%}
+/* an iPhone zooms in on any box with letters smaller than 16px when you tap it, and stays there */
+body.console #who input{font-size:max(16px,var(--u)*1.5);padding:.4em .5em;width:max(calc(var(--u)*13),106px)}
+/* the phone on the TV has small buttons, so they can be hit a little way outside */
+body.console #tv .btn::after{content:"";position:absolute;inset:-9px -3px}
+@supports(height:1dvh){:root{--u:min(1vw,1.7778dvh)}body.console{--u:min(1.12vw,1.9dvh)}}
+#ph button,#ph .btn{touch-action:manipulation}#ph .move .btn,#ph .card,#ph .bit,#ph .kr button{touch-action:none}
+/* nothing important may ever be out of reach: if a screen is still too tall, it scrolls */
+body.phone #ph .mid{justify-content:safe center;overflow:hidden auto;touch-action:pan-y;scrollbar-width:none}body.phone #ph .mid>*{flex-shrink:0}body.phone #ph .mid>:is(.col,.faces,.heck,.huge){flex-shrink:1}
+#ph .joinup .grid{padding:4px}#ph .top b{min-width:0}#ph .link{min-height:40px}#ph .lob .link{padding:10px 6px}
+/* names on buttons: two even columns, whatever people are called */
+#ph .heck{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:0}#ph .heck .btn{min-width:0;min-height:0;padding:6px;font-size:clamp(14px,5vw,26px)}
+#ph .gone .btn{font-size:16px;padding-left:10px;padding-right:10px;gap:4px}#ph .gone{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#ph :is(.faces,.heck,.gone) .btn{container-type:inline-size}#ph :is(.faces,.heck,.gone) .btn span{white-space:nowrap;font-size:min(1em,140cqw/var(--n,8))}
+/* the ready screen: your thumbs, big, and one button */
+#ph .brf .ctl{flex-direction:column;gap:18px;padding:20px 14px;font-size:20px}#ph .brf .ctl .padpic{width:min(78%,300px,34dvh)}#ph .brf .does{display:grid;grid-template-columns:auto auto;gap:8px 16px;text-align:left}#ph .brf .does div{display:contents}#ph .brf .does dd{margin:0;align-self:center}
+/* keys as wide as the glass allows */
+@media(orientation:portrait){#ph .kr{gap:4px}#ph .kr>div{gap:4px}#ph .keys{margin:0 -12px}}
+/* cards share the row evenly */
+#ph .card{min-width:0}#ph .cards{grid-auto-rows:minmax(0,1fr)}#ph .cards:has(.exit){grid-template-rows:none}
+/* the paper takes what the tools leave */
+@media(orientation:portrait){body.phone #ph .paper{width:min(100%,calc(100dvh - 348px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}body.phone #ph .paper.face{width:min(100%,calc(100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}}
+/* short and upright: an iPhone SE, a small Android, a folding phone that is shut */
+@media(orientation:portrait) and (max-height:600px){
+  body.phone #ph{gap:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}body.phone #ph .mid{gap:10px}#ph .top{height:40px}#ph .top img{height:46px}#ph p{font-size:16px}
+  #ph .joinup h1{font-size:26px}#ph .joinup input{padding:11px}#ph .joinup .btn{min-height:54px}
+  #ph .mode{min-height:92px;padding:10px 14px}#ph .mode>span:not(.pics){font-size:14px}#ph .lob .btn{min-height:50px}#ph .lob .ask{font-size:16px}
+  #ph .brf .ctl{font-size:17px;padding:12px;gap:12px}#ph .brf .ctl .padpic{width:min(60%,190px)}#ph .brf .acts .btn{min-height:68px;font-size:20px}
+  #ph:has(.tin) .top{display:none}#ph .tin button{height:28px}#ph:has(.tin) .secret{padding:10px}body.phone #ph .paper:not(.face){width:min(100%,calc(100dvh - 240px))}body.phone #ph .paper.face{width:min(100%,calc(100dvh - 206px))}
+}
+@media(orientation:portrait) and (max-height:480px){#ph .joinup p{display:none}#ph .joinup .gone p{display:block}#ph .mode{min-height:76px}#ph .mode>span:not(.pics){display:none}#ph .brf .ctl .padpic{width:140px}#ph .brf .does{font-size:14px;gap:4px 12px}#ph .mid:has(#carryon) .mode{min-height:58px}body.phone #ph .mid{gap:7px}#ph .lob .btn{min-height:44px}#ph .brf h1{font-size:24px}#ph .brf .link{padding:4px;min-height:32px}#ph .lob .link{padding:4px;min-height:32px}}
+@media(max-width:300px){#ph .kr .go{font-size:14px}#ph .top b{font-size:16px}#ph .lfoot .btn{font-size:17px;padding-left:6px;padding-right:6px}#ph .prac{font-size:13px}}
+/* sideways */
+@media(orientation:landscape) and (max-height:520px){
+  body.phone #ph h1{font-size:clamp(22px,9dvh,38px)}body.phone #ph p{font-size:16px;max-width:none}
+  /* joining: name and button beside each other, everybody in one row */
+  #ph .joinup{display:grid;grid-template-columns:1.4fr 1fr;grid-auto-rows:max-content;align-content:safe center;gap:10px 14px!important}#ph .joinup h1,#ph .joinup .grid,#ph .joinup p,#ph .joinup .gone{grid-column:1/3}#ph .joinup input{order:1;padding:10px;font-size:22px;min-height:52px}#ph .joinup #jump{order:2;min-height:52px}#ph .joinup .grid{order:3;grid-template-columns:repeat(8,1fr);gap:8px}#ph .joinup .grid button{max-height:34dvh;width:100%}#ph .joinup>p{order:4}#ph .joinup .gone{order:5}
+  /* the lobby and the ready screen */
+  #ph .lob{gap:10px 14px!important;align-content:safe center;grid-auto-rows:max-content}#ph .mode{min-height:0;height:clamp(76px,34dvh,130px);padding:10px 14px}#ph .mode b{font-size:clamp(17px,2.9vw,30px)}#ph .mode>span:not(.pics){font-size:14px}#ph .lob .btn{min-height:46px}#ph .lob .ask{display:none}#ph .lob #becam{align-self:center}
+  body.phone #ph .brf{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:6px 16px;align-items:stretch}#ph .brf h1{grid-column:1/3;white-space:nowrap}#ph .brf .ctl{grid-column:1;grid-row:2/4;width:auto;flex-direction:row;justify-content:center;padding:8px 14px;gap:14px;font-size:clamp(14px,5.2dvh,20px)}#ph .brf .ctl .padpic{width:min(46%,42dvh)}#ph .brf .does{display:flex;gap:6px}#ph .brf .does div{display:block}
+  #ph .brf .acts{grid-column:2!important;grid-row:2/4;flex-direction:column-reverse;margin:0!important;gap:10px}#ph .brf:has(#other) .acts{grid-row:2}#ph .brf .acts .btn{min-height:0;width:auto;flex:1 1 0;white-space:nowrap;font-size:clamp(18px,7dvh,30px)}#ph .brf .acts .go{flex:1.5 1 0}#ph .brf .link{grid-column:2!important;grid-row:3;padding:8px;min-height:34px}
+  /* choosing */
+  #ph .col{flex-direction:row;gap:10px;align-items:stretch}#ph .col .btn{min-height:0;min-width:0;max-height:none!important;font-size:clamp(18px,4.2vw,34px)!important;padding:8px}body.phone #ph .faces{display:flex;gap:8px;max-height:none}#ph .faces .btn{flex:1 1 0;width:auto;min-width:0;padding:4px 4px 8px;font-size:clamp(11px,1.9vw,18px)}
+  #ph .heck{display:flex;max-height:none}#ph .heck .btn{flex:1 1 0;width:auto;font-size:clamp(12px,2.1vw,24px);height:auto}#ph .btn.huge{max-height:none}
+  /* cards stand in one row */
+  #ph .cards{display:flex;gap:8px}#ph .card,#ph .card.exit{flex:1 1 0;flex-direction:column;max-height:none;min-height:0;gap:2px;padding:4px 4px 10px}#ph .card b{font-size:clamp(11px,1.9vw,18px)}#ph .card span,#ph .card.exit span{font-size:clamp(17px,3.2vw,30px)}#ph .card .ico,#ph .card.exit .ico{flex:0 1 80px;height:auto;min-height:0}
+  /* colour hunt: the picture on the left, everything else beside it */
+  body.phone #ph:has(.target){display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);gap:8px 14px}#ph:has(.target) .top{grid-column:1/3}#ph:has(.target) :is(.finder,.mixer){grid-column:1;grid-row:2/5;height:auto}#ph:has(.target) :is(.target,.meter,#lock){grid-column:2}#ph .target i{width:44px;height:44px}#ph:has(.target) #lock{min-height:0;font-size:clamp(18px,3vw,26px)}
+  #ph .hold h1{align-self:end}#ph .hold p{position:static;margin-top:10px}#ph .mid:has(input#thing){gap:8px!important}#ph input#thing{padding:10px}#ph .mid>.btn:not(.huge){min-height:50px}
+}
+@media(orientation:landscape) and (max-height:300px){#ph .top{height:26px!important}#ph .top em{padding:5px 9px;font-size:17px}#ph .joinup h1,#ph .joinup>p,#ph .card .ico,#ph .mode>span:not(.pics){display:none!important}#ph .joinup .gone p{display:block}body.phone #ph .brf h1{font-size:19px;line-height:1.1}body.phone #ph .kr button{height:30px}body.phone #ph .keys{gap:4px}body.phone #ph{gap:5px;padding-top:6px}body.phone #ph .paper{height:calc(100dvh - 48px)}body.phone #ph:has(.paper){gap:5px 12px}body.phone #ph:has(.tin) .inks.tin:not(.two) button{height:24px}#ph .mid>img{display:none}#ph .mid:has(#carryon) .mode{height:60px}#ph .lob .btn{min-height:38px;font-size:18px}#ph .lob .link{min-height:30px;padding:4px}#ph .mid:has(#carryon){gap:5px 14px!important}#ph .mid:has(#thing){gap:5px!important}#ph .mid:has(#thing) .link{padding:4px;min-height:30px}#ph .mid:has(#thing) .btn{min-height:42px}#ph .mid:has(#thing) p{display:none}#ph .target i{width:34px;height:34px}#ph .meter{height:30px}#ph .meter b{line-height:30px}}

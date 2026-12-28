@@ -1,6 +1,7 @@
 import { HAND, HASH, CODE } from './core/device.js';
+import { steady } from './core/steady.js';
 const $ = id => document.getElementById(id), load = $('load'), bar = load.querySelector('i'), fail = m => { load.querySelector('p').textContent = m; };
-window.BOOTED = 1; if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* keeps sound on when an iPhone is set to silent */ }
+window.BOOTED = 1; steady(); if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* keeps sound on when an iPhone is set to silent */ }
 let role = CODE || HASH === 'phone' ? 'phone' : HAND && HASH !== 'tv' ? 'ask' : 'host';
 if (role === 'ask') { document.body.classList.add('phone'); $('ph').hidden = false; load.hidden = true; const { start } = await import('./start.js'); role = await start($('ph')); $('ph').hidden = true; load.hidden = false; }
 if (role === 'phone') { document.body.classList.add('phone'); $('ph').hidden = false; const { Phone } = await import('./phone.js'); await import('./pads.js'); load.remove(); new Phone($('ph'), CODE); }
