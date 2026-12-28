@@ -220,23 +220,27 @@ export class Hero {
     if (LITE) this.skin = new HeroSkin(this, Object.keys(GLOVES).map(glove), G('low' + id, () => sculpt(H.body, H.b, 0.08)));
     // state
     this.pose = 'idle'; this.poseT = 0; this.a = {}; this.speed = 0; this.runPhase = Math.random() * 6; this.face = { ...FACES.neutral }; this.faceName = 'neutral'; this.ft = 0;
-    this.s = { x: new Float32Array(20), v: new Float32Array(20) }; this.s.x[1] = this.s.x[5] = 1; this.stiff = 190; this.damp = 17;
+    this.s = { x: new Float32Array(20), v: new Float32Array(20) }; this.s.x[1] = this.s.x[5] = 1; this.stiff = 190; this.damp = 17; this.hop = this.hv = 0; this.hi = null;
     this.blink = 2 + Math.random() * 3; this.lookAt = null; this.sac = [0, 0]; this.sacT = 0; this.talkT = 0; this.wind = 0; this.last = V(); this.creamed = [];
     this.root.userData.hero = this; for (let i = 0; i < 40; i++) this.step(0.016);
   }
   act(pose, face, hold) { if (pose !== this.pose) { this.pose = pose; this.poseT = 0; } if (face) this.feel(face, hold); return this; }
   feel(f, hold = 0) { if (hold) { this.held = { f, t: hold }; } else this.faceName = f; return this; }
   squash(k = 0.6, v = -5) { this.s.x[1] = k; this.s.v[1] = v; return this; }
+  /** On the spot, on top of whatever a game is doing with this character, so it works in every one of them. Neither makes a sound. */
+  jump() { if (this.hop) return false; this.hv = 6.6; this.hop = .01; this.hi = { pose: 'air', t: 1 }; this.squash(1.3, 3).feel('joy', .6); return true; }
+  emote(pose, face) { this.hi = { pose, t: 1.5 }; this.squash(.65).feel(face, 1.5); }
   say(sec) { this.talkT = sec; return this; }
   setName(n) { this.name = n; return this; }
   /** Shot on twelves: the body holds each pose, trembles a little between them, and only the place it stands in is smooth. */
   update(dt) {
+    if (this.hop || this.hv) { this.hv -= 23 * dt; this.hop += this.hv * dt; if (this.hop <= 0) { this.hop = this.hv = 0; this.squash(.72); if (this.hi?.pose === 'air') this.hi = null; } this.inner.position.y = this.hop - this.pivot; } if (this.hi && (this.hi.t -= dt) <= 0) this.hi = null;
     this.held12 = (this.held12 || 0) + Math.min(dt, .1); if (this.held12 < 1 / FPS) return; const n = Math.min(3, Math.ceil(this.held12 / .045)), d = this.held12 / n; this.held12 = 0; for (let i = 0; i < n; i++) this.step(d);
     const b = this.pose === 'collapse' ? .4 : 1; this.boil = [(Math.random() - .5) * .035 * b, (Math.random() - .5) * .05 * b, (Math.random() - .5) * .03 * b]; this.body.rotation.x += this.boil[0]; this.body.rotation.z += this.boil[2]; this.body.rotation.y += this.boil[1];
   }
   step(dt) {
     dt = Math.min(dt, 0.05); const H = this.H, h = this.s, P = { by: 0, sq: 1, lx: 0, lz: 0, tw: 0, wide: 1, hl: [-(H.w + .26), H.sh - .34, .16], hr: [H.w + .26, H.sh - .34, .16], fl: [-.21, 0, .02], fr: [.21, 0, .02], fpl: 0, fpr: 0, gl: 'open', gr: 'open' };
-    this.poseT += dt; this.runPhase += dt * (6 + this.speed * 1.9); POSES[this.pose](P, this, this.poseT);
+    this.poseT += dt; this.runPhase += dt * (6 + this.speed * 1.9); POSES[this.hi?.pose || this.pose](P, this, this.poseT);
     // body-space reach scales with how wide the character is
     const steps = dt > 0.02 ? 2 : 1, d = dt / steps;
     for (let s = 0; s < steps; s++) { for (const k of ['by', 'sq', 'lx', 'lz', 'tw', 'wide']) spring(h, IX[k], P[k], k === 'sq' ? 260 : this.stiff, k === 'sq' ? 13 : this.damp, d); for (const k of ['hl', 'hr', 'fl', 'fr']) for (let i = 0; i < 3; i++) spring(h, IX[k] + i, P[k][i], 330, 24, d); spring(h, 18, P.fpl, 300, 26, d); spring(h, 19, P.fpr, 300, 26, d); }

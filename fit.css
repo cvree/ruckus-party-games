@@ -16,6 +16,8 @@ body.phone #ph .mid{justify-content:safe center;overflow:hidden auto;touch-actio
 #ph :is(.faces,.heck,.gone) .btn{container-type:inline-size}#ph :is(.faces,.heck,.gone) .btn span{white-space:nowrap;font-size:min(1em,140cqw/var(--n,8))}
 /* the ready screen: your thumbs, big, and one button */
 #ph .brf .ctl{flex-direction:column;gap:18px;padding:20px 14px;font-size:20px}#ph .brf .ctl .padpic{width:min(78%,300px,34dvh)}#ph .brf .does{display:grid;grid-template-columns:auto auto;gap:8px 16px;text-align:left}#ph .brf .does div{display:contents}#ph .brf .does dd{margin:0;align-self:center}
+/* waiting for GO: the picture and the two buttons give way, the words do not */
+body.phone #ph .wait>:is(img,.acts){flex-shrink:1}body.phone #ph .wait>img{min-height:44px}body.phone #ph .wait>.acts{min-height:64px}
 /* keys as wide as the glass allows */
 @media(orientation:portrait){#ph .kr{gap:4px}#ph .kr>div{gap:4px}#ph .keys{margin:0 -12px}}
 /* cards share the row evenly */

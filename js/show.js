@@ -74,7 +74,7 @@ export class Show {
     const dt = this.E.tick(raw); this.now += dt; this.A.tick(this.W.hype * (this.W.seats ? 1 : 0));
     for (const t of [...this.timers]) if ((t.t -= t.real ? raw : dt) <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.f(); }
     for (const w of [...this.waits]) { if (w.fn() || (w.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.res(); } }
-    this.local && this.localInput(); const ek = 1 - Math.exp(-raw * 24); for (const p of this.players) if (p.tok && !p.bot) { p.axis.x = lerp(p.axis.x, p.to[0], ek); p.axis.y = lerp(p.axis.y, p.to[1], ek); } this.cam?.apply?.(this); this.game?.update?.(dt, raw); for (const k in this.heroes) { const h = this.heroes[k]; if (h.root.visible) h.update(dt); } this.W.update(dt); this.fx.update(dt); this.E.update(raw); if (draw && !this.still) { this.ui.place(); this.E.render(raw); if (this.snap) { const f = this.snap; this.snap = null; f(); } }
+    this.local && this.localInput(); const ek = 1 - Math.exp(-raw * 24); for (const p of this.players) if (p.tok && !p.bot) { p.axis.x = lerp(p.axis.x, p.to[0], ek); p.axis.y = lerp(p.axis.y, p.to[1], ek); } this.cam?.apply?.(this); if (this.held) for (const p of this.players) { p.axis.x = p.axis.y = 0; p.btn = false; } this.game?.update?.(dt, raw); for (const k in this.heroes) { const h = this.heroes[k]; if (h.root.visible) h.update(dt); } this.W.update(dt); this.fx.update(dt); this.E.update(raw); if (draw && !this.still) { this.ui.place(); this.E.render(raw); if (this.snap) { const f = this.snap; this.snap = null; f(); } }
     this.seats.tick(raw); this.idle(raw); this.fuse?.(raw); if (this.trial && (this.trial.t += raw) > this.trial.max) this.endTrial();
   }
   idle(raw) { if ((this.netT -= raw) <= 0) { this.netT = .07; this.publish(); } }
@@ -102,13 +102,26 @@ export class Show {
   act(p, kind, v) {
     if (this.choosing) { if (kind === 'peek' && GUIDE[v]) this.peek(v, p); else if (kind === 'game' && GUIDE[v]) this.choose_(v); else if (kind === 'lucky') this.lucky(); else if (kind === 'done') this.done(true); return; }
     if (this.verdict) { if (kind === 'ready') this.ready(p); else if (kind === 'practice' || kind === 'back' && this.canBack) this.verdict(kind); return; }
-    if (kind === 'endtrial') { this.endTrial?.(); return; } if (kind === 'emote' && this.phase === 'title') { p.hero.act(pick(['cheer', 'dance', 'floss', 'flex', 'wave']), pick(['joy', 'happy', 'sly'])); p.hero.squash(.65); this.A.play('pop', .8 + Math.random() * .6); return; } if (['start', 'pick', 'carry'].includes(kind) && this.phase === 'title') return this.go?.(kind === 'pick' ? 'pick' : kind === 'carry' && this.seats.saved ? 'carry' : 'full'); if (kind === 'again') return this.again?.(); if (kind === 'cam') { this.dirty = true; return; } if (p.ask && kind === 'pick') { const id = Array.isArray(v) ? v[0] : v, o = p.screen.opts?.find(o => o.id === id && !o.off); if (o) p.ask(id, Array.isArray(v) ? v[1] : undefined); return; } this.game?.act?.(p, kind, v); }
+    if (kind === 'endtrial') { this.endTrial?.(); return; } if (kind === 'emote' && this.phase === 'title') { p.hero.act(pick(['cheer', 'dance', 'floss', 'flex', 'wave']), pick(['joy', 'happy', 'sly'])); p.hero.squash(.65); this.A.play('pop', .8 + Math.random() * .6); return; } if (['start', 'pick', 'carry'].includes(kind) && this.phase === 'title') return this.go?.(kind === 'pick' ? 'pick' : kind === 'carry' && this.seats.saved ? 'carry' : 'full'); if (kind === 'again') return this.again?.(); if (kind === 'cam') { this.dirty = true; return; } if (p.ask && kind === 'pick') { const id = Array.isArray(v) ? v[0] : v, o = p.screen.opts?.find(o => o.id === id && !o.off); if (o) p.ask(id, Array.isArray(v) ? v[1] : undefined); return; } if (this.held) return this.greet(p, kind); this.game?.act?.(p, kind, v); }
   /** How far a phone's clock is from ours. The quickest round trip is the most honest one, so that is the one kept. */
   clock(p, c) { if (!Array.isArray(c) || !c.every(Number.isFinite)) return; const [sent, ours, got] = c, now = performance.now(), rtt = now - ours - (sent - got); if (rtt < 0 || rtt > 3000 || sent < got) return; const off = ((ours - got) + (now - sent)) / 2; const b = p.sync; if (!b || rtt <= b.rtt || now - b.at > 25000) p.sync = { off, rtt, at: now }; }
   /** The people who can hold a phone, and the ones whose phone everybody can see. */
   get hands() { return this.humans.filter(p => !p.donor && !p.away); }
   shy(p) { return !p.bot && !p.away && (p.donor || (p.local && !this.solo)); }
-  screen(p, s) { p.screen = s; this.dirty = true; if (p.local) this.pad?.show(s); }
+  screen(p, s) {
+    if (this.held && s.go !== 0 && !['look', 'heckle'].includes(s.k)) this.unhold(); else if (!this.held && s.go === 0 && this.game) this.hold(); // a real control means it has started, go: 0 means it is about to
+    if (this.held && this.players.includes(p)) return this.lock(p, s); p.screen = s; this.dirty = true; if (p.local) this.pad?.show(s);
+  }
+  // ---------------------------------------------------------------- locked in until GO
+  /** From the moment a set is up until its game starts, nobody goes anywhere. They can jump and emote, without a sound, to find themselves.
+   *  Whatever a game puts on the phones meanwhile is kept in p.want and turns up when it starts. */
+  hold() { if (this.held) return; this.held = true; for (const p of this.players) this.lock(p, p.screen); this.ui.help(this.ui.hint); }
+  lock(p, s) { p.want = s; p.screen = { k: 'wait', v: s.w || p.screen.k === 'wait' && p.screen.v || '' }; this.dirty = true; if (p.local) this.pad?.show(p.screen); }
+  unhold() { if (!this.held) return; this.held = false; for (const p of this.players) { p.hero.hi = null; if (p.want) { p.screen = p.want; p.want = null; if (p.local) this.pad?.show(p.screen); } } this.dirty = true; this.ui.help(this.ui.hint); }
+  greet(p, kind) {
+    const h = p.hero, X = h.root.position; if (kind === 'btn' || kind === 'click') { if (h.jump() && h.root.visible) this.fx.ring(X.x, (h.groundY ?? X.y) + .07, X.z, p.color, 2.2 * Math.max(.7, h.root.scale.x), .45); }
+    else if (kind === 'btn2') { const E = [['wave', 'joy'], ['dance', 'happy'], ['flex', 'sly'], ['floss', 'joy'], ['cheer', 'joy'], ['clap', 'happy']]; h.emote(...E[p.emo = ((p.emo ?? -1) + 1) % E.length]); }
+  }
   screens(ps, f) { for (const p of ps) this.screen(p, typeof f === 'function' ? f(p) : f); }
   look(msg = 'Look up!', sub = '', ps = this.players) { this.screens(ps, { k: 'look', msg, sub }); }
   publish() { if (!this.net) return; const now = performance.now(); if (!this.dirty && now - (this.lastPub || 0) < (this.quick ? 180 : 1500)) return; this.dirty = false; this.lastPub = now; const s = {}; for (const p of this.everyone) if (p.tok) s[p.tok] = { ...p.screen, n: p.name, h: p.heroId, pts: p.score, fx: p.fx, ...(this.trial && !p.away ? { pr: 1 } : {}) }; for (const t of this.full || []) s[t] = { k: 'look', msg: 'Party is full', sub: 'Eight is the limit. It is a fire regulation. Shout abuse instead.' }; this.net.send({ host: 1, ck: performance.now(), ph: this.phase, taken: this.everyone.filter(p => !p.bot && (p.tok || this.phase !== 'title')).map(p => p.heroId), gone: this.seats.gone(), s }); }
@@ -170,9 +183,9 @@ export class Show {
   async files(list, t = 4.2) { if (!list.length) return; this.ui.awards(list.slice(0, 4)); this.A.play('pop'); await this.wait(t); $('awards').hidden = true; $('awards').replaceChildren(); }
   valOff() { this.val.root.visible = false; }
   async intro({ name, verb, how, song, mood = 'day', c = '#e3a81b', set }) {
-    await this.ui.wipe(pick(this.players).heroId, () => { this.reset(); this.ui.unboard(); this.ui.chips(this.players); this.W.setMood(mood); set(); this.E.warm(); }); this.A.song(song); this.A.scene = ''; this.A.play('hit'); this.A.scene = this.gid || ''; this.ui.slam(name, how, { t: 2.7, c }); await this.wait(2.8); this.verb = verb;
+    await this.ui.wipe(pick(this.players).heroId, () => { this.reset(); this.ui.unboard(); this.ui.chips(this.players); this.W.setMood(mood); set(); this.E.warm(); this.hold(); }); this.A.song(song); this.A.scene = ''; this.A.play('hit'); this.A.scene = this.gid || ''; this.ui.slam(name, how, { t: 2.7, c }); await this.wait(2.8); this.verb = verb;
   }
-  async countdown(verb) { for (const n of ['3', '2', '1']) { this.ui.slam(n, '', { t: .52, c: '#d9cdae' }); this.A.play('count', +n); await this.wait(.58); } this.ui.slam(verb, '', { t: .9, c: '#c22a1a' }); this.A.play('whistle'); this.A.play('cheer', .6); }
+  async countdown(verb) { for (const n of ['3', '2', '1']) { this.ui.slam(n, '', { t: .69, c: '#d9cdae' }); this.A.play('count', +n); await this.wait(.75); } this.unhold(); this.ui.slam(verb, '', { t: .9, c: '#c22a1a' }); this.A.play('whistle'); this.A.play('cheer', .6); }
   /** The end of a game: groups are best first. Points, a close look at the winner, and one line about why. */
   async crown(groups, sub = '', { k = 1, shot = true, t = 3.2, title } = {}) { const g = groups[0], w = g[0]; this.A.speed(1); this.A.song(null); this.ui.panel(); this.ui.help(''); this.place(groups, k); this.look('Look up!', '', this.players); for (const p of this.players) if (!g.includes(p) && p.hero.root.visible) p.hero.act(pick(['clap', 'shrug', 'sulk', 'wail']), pick(['sad', 'betrayed', 'neutral'])); this.confettiWin(w); g.slice(1).forEach((p, i) => { p.hero.act('cheer', 'joy'); this.after(.95 + i * .3, () => this.reward(p, 'first')); }); if (shot) { const X = w.hero.root.position; this.E.shot([X.x * .85, X.y + 2.7, X.z + 7.6], [X.x, X.y + 1.6, X.z], 34, 3); this.ui.untag(); this.ui.unpin(); } this.ui.slam(title || (g.length > 1 ? 'A DEAD HEAT' : `${w.name.toUpperCase()} WINS`), g.length > 1 && !title ? g.map(p => p.name).join(' and ') + (sub ? '. ' + sub : '') : sub, { t: t - .2, size: 'lo', c: g.length > 1 ? undefined : w.color }); await this.wait(t); }
   confettiWin(p) { this.fx.cannon(); this.A.play('fanfare'); this.A.play('cheer'); this.after(.7, () => this.reward(p, 'first')); this.W.hypeG = 1; p.hero.act(pick(['cheer', 'floss', 'dance', 'flex']), 'joy'); }
@@ -217,7 +230,7 @@ export class Show {
     let k = 0, was = 0; const T = last ? .7 : 1.25; await new Promise(res => this.fx.job(dt => { k = Math.min(1, k + dt / T); const c = turn(k); if (c !== was) { was = c; this.A.play('clink', .8); } if (k < 1) return true; res(); return false; })); this.A.play('slam'); this.A.play('clang', .8); this.E.shake(.5); await this.wait(last ? .75 : .7);
   }
   async run(id) { this.gid = this.A.scene = id; $('hud').dataset.g = id; /* Val moves out of the way: see style.css */ for (const p of this.players) p.h3 = p.lobT = 0; /* nothing carries over from the last game */ const g = this.game = new GAMES[id](this); if (LIT[id]) this.E.u.exposure.value = LIT[id]; try { await g.play(); } finally { this.played = true; this.tidy(g); } }
-  tidy(g) { this.look(); this.quick = false; this.gid = this.A.scene = ''; this.ui.val(''); delete $('hud').dataset.g; g?.dispose?.(); this.E.u.exposure.value = 1; this.game = null; this.ui.unask(); this.ui.help(''); }
+  tidy(g) { this.unhold(); this.look(); this.quick = false; this.gid = this.A.scene = ''; this.ui.val(''); delete $('hud').dataset.g; g?.dispose?.(); this.E.u.exposure.value = 1; this.game = null; this.ui.unask(); this.ui.help(''); }
   async party(mode) {
     this.phase = 'game'; this.W.signM.visible = true; this.gain.clear(); const Q = this.seats; if (mode === 'carry') Q.restore(); if (mode === 'pick' || mode === 'carry' && Q.saved.pick) { Q.saved = null; return this.picks(); }
     await Q.settle(); this.ui.chips(this.players); if (GAMES[mode]) return this.picks(mode);

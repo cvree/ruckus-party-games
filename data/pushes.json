@@ -1,6 +1,12 @@
 {
  "pushes": [
   {
+   "id": "9bec65b",
+   "at": "2026-12-28T02:03:47Z",
+   "who": "cv",
+   "what": "Patch notes sheet: nobody moves until GO. Lock screen fits every phone, nobody starts inside a desk in Sick Leave"
+  },
+  {
    "id": "98a14be",
    "at": "2026-12-28T01:52:09Z",
    "who": "cv",
@@ -150,6 +156,9 @@
   ],
   "2026-12-28-every-phone": [
    "98a14be"
+  ],
+  "2026-12-28-locked-in": [
+   "9bec65b"
   ],
   "2026-12-28-main-screen": [
    "a82e5da"
