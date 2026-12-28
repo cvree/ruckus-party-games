@@ -12,7 +12,7 @@ const DROID = [['Swipe down from the top of your screen, twice'], ['Tap Smart Vi
 export const start = root => new Promise(done => {
   const page = (...x) => { const m = el('div', 'mid'); m.append(...x); root.replaceChildren(m); };
   const home = () => {
-    const l = el('h1', 'out logo'), crew = el('div', 'crew'); l.append(el('span', 'r', 'Ruck'), el('span', 'u', 'Us')); crew.append(pic('keith-joy'), pic('lefty-joy'), pic('bunn-joy'));
+    const l = el('h1', 'out logo'), crew = el('div', 'crew'); l.append(el('span', 'r', 'Ruck'), el('span', 'u', 'Us')); crew.append(pic('lefty-joy'), pic('ella-joy'), pic('bunn-joy'));
     const n = savedNight(); page(l, crew, ...(n ? [btn('be-back', carryText(n), () => { Motion.ask(); done('host'); }, '#8fb3a6')] : []), btn('be-tv', 'Put it on the TV', cast), btn('be-phone', 'Join a party', () => done('phone'), '#d9cdae'), el('p', 'small', 'One phone goes on the TV. Everyone else joins it. Adults only: cartoon gore and bad language.'));
   };
   const cast = () => {

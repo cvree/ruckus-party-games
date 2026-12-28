@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sculpt as clay, S, smooth, clamp } from './sdf.js';
 import { mat as dirty, glow } from './materials.js';
 import { LITE } from './device.js';
+import { merge } from './geo.js';
 
 const mat = o => dirty({ mute: .22, tx: 13, ...o }); // the staff stay brighter than the building, so you can find yourself
 const sculpt = LITE ? (f, b, cell) => clay(f, b, cell * 1.18, true) : clay;
@@ -44,6 +45,56 @@ const stick = (r, h, m) => mesh(new THREE.CapsuleGeometry(r, h, 6, 14), m);
 // ------------------------------------------------------------------ cast
 // w: half width at shoulder, sh: shoulder height, top: hat height, face: eyes+mouth layout
 export const HEROES = {
+  // Ella Gance, inmate 0001. The first person in the building who is one. Who she is: docs/16-ella.md
+  ella: {
+    name: 'Ella', title: 'Breaking, entering and vacuuming.', color: '#35d3e6', ink: '#06272c', glove: '#ffd42e', shoe: '#ff8fb8', limb: '#e9dfc8', stripes: ['#efe6d0', '#2c2b33'], leg: .76, foot: .88,
+    face: { y: 1.2, eye: 0.155, gap: 0.17, my: 0.945, mw: 0.2, lids: '#58c4cf', brow: '#8a3514', lip: '#c4143f', lid: .06 }, sh: 0.63, w: 0.31, top: 2.28, voice: 1.12,
+    mat: () => mat({ vertexColors: true, roughness: 0.8, pat: 'jail', p: [5.1, .1, 0.745, 0], c2: '#2c2b33', rim: 0.65 }),
+    body: (x, y, z, c) => {
+      const W = '#efe6d0', K = '#eeb08c';
+      c.add(ell(x, y - 0.16, z, 0.35, 0.23, 0.29), 0, W).add(cap(x, y, z, 0, 0.32, 0, 0, 0.52, 0.01, 0.2, 0.255), 0.1, W).add(cap(x, y, z, -0.21, 0.635, 0, 0.21, 0.635, 0, 0.105, 0.105), 0.08, W);
+      c.add(cap(x, y, z, 0, 0.72, 0, 0, 0.95, 0, 0.11, 0.115), 0.03, K).add(ell(x, y - 1.24, z, 0.405, 0.38, 0.37), 0.04, K).add(ell(x, y - 0.985, z - 0.05, 0.25, 0.185, 0.255), 0.13, K);
+    }, b: [-0.55, -0.1, -0.5, 0.55, 1.72, 0.5],
+    gear: g => {
+      // hair, rolled up like a cinnamon bun, with what she could get from the kitchen stuck through it
+      const hm = mat({ vertexColors: true, roughness: 0.75, rim: 0.8 }), A = '#d85f22', B = '#f59a4c', hair = new THREE.Group(); hair.position.set(0, 1.52, -0.07);
+      g.add(mesh(G('ellacap', () => sculpt((x, y, z, c) => {
+        c.add(ell(x, y - 1.33, z + 0.09, 0.465, 0.41, 0.42), 0, A).sub(ell(x, y - 1.06, z - 0.42, 0.4, 0.46, 0.42), 0.04);
+        c.add(cap(x, y, z, -0.31, 1.52, 0.2, 0.27, 1.62, 0.2, 0.085, 0.13), 0.04, B); for (const s of [-1, 1]) c.add(ell(x - s * 0.42, y - 1.06, z + 0.07, 0.11, 0.17, 0.17), 0.07, A).add(sphere(x - s * 0.5, y - 0.91, z + 0.03, 0.095), 0.05, B);
+      }, [-0.68, 0.76, -0.6, 0.68, 1.85, 0.45], 0.045)), hm));
+      hair.add(mesh(G('ellabun', () => sculpt((x, y, z, c) => { [[0.12, 0.37, 0.155, A], [0.32, 0.31, 0.14, B], [0.5, 0.235, 0.125, A], [0.655, 0.14, 0.11, B]].forEach(([h, r, w, k], i) => { const X = x - 0.02 * i; c.add(torusY(X, y - h - 0.05 * Math.sin(Math.atan2(x, z) + i), z, r * 0.72, w), i ? 0.02 : 0, k).add(ell(X, y - h, z, r * 0.8, w, r * 0.8), 0.02, k); }); }, [-0.55, -0.1, -0.55, 0.55, 0.85, 0.55], 0.045)), hm));
+      const wood = mat({ color: '#c98a4b', roughness: 0.8 }), steel = mat({ color: '#c9d2d6', roughness: 0.35, metalness: 0.7 }), spoon = new THREE.Group(); spoon.add(stick(0.032, 0.95, wood), mesh(G('ellaspoon', () => new THREE.SphereGeometry(0.13, 10, 8).scale(0.85, 1.15, 0.4)), wood, 0, 0.56, 0)); spoon.position.set(0.12, 0.36, 0.12); spoon.rotation.set(0.15, 0, -0.95); hair.add(spoon);
+      const file = mesh(new THREE.BoxGeometry(0.07, 1.15, 0.025), steel, -0.05, 0.42, 0.05); file.rotation.set(0.1, 0.2, 0.85); hair.add(file); g.add(hair);
+      // apron, with a frill, a pocket and her number, which she asked for
+      const F = '#fff6e6', am = mat({ vertexColors: true, roughness: 0.8, rim: 0.7 });
+      g.add(mesh(G('ellaapron', () => sculpt((x, y, z, c) => {
+        const body = Math.min(ell(x, y - 0.16, z, 0.4, 0.3, 0.345), cap(x, y, z, 0, 0.32, 0, 0, 0.5, 0.01, 0.25, 0.3)), cut = Math.max(0.07 - z, Math.abs(x) - (y > 0.36 ? 0.2 : 0.42), y - 0.62); c.add(Math.max(body, cut, -0.02 - y), 0, '#35d3e6');
+        for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.5; c.add(sphere(x - Math.sin(a) * 0.4, y - 0.0, z - Math.cos(a) * 0.35, 0.082), 0.03, F); }
+        c.add(torusY(x, y - 0.35, z, 0.255, 0.045), 0.02, F);
+      }, [-0.55, -0.14, -0.4, 0.55, 0.68, 0.5], 0.042)), am));
+      const plate = new THREE.Group(), ink = mat({ color: '#2c2b33', roughness: 0.7 }); plate.position.set(0, 0.52, 0.335); plate.rotation.x = -0.08; plate.add(mesh(new THREE.BoxGeometry(0.31, 0.13, 0.03), mat({ color: F, roughness: 0.6 }))); for (let i = 0; i < 3; i++) { const o = mesh(new THREE.TorusGeometry(0.026, 0.009, 5, 9).scale(0.85, 1.25, 1), ink, -0.105 + i * 0.07, 0, 0.018); plate.add(o); } plate.add(mesh(new THREE.BoxGeometry(0.02, 0.08, 0.015), ink, 0.1, 0, 0.018)); g.add(plate);
+      // pearls (soap), nose, glasses
+      g.add(mesh(G('ellapearls', () => sculpt((x, y, z, c) => { for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; c.add(sphere(x - Math.sin(a) * 0.225, y + 0.045 * Math.cos(a), z - Math.cos(a) * 0.21, 0.066), 0, '#fff'); } }, [-0.3, -0.14, -0.3, 0.3, 0.14, 0.3], 0.03)), mat({ color: '#fffaf0', roughness: 0.45, rim: 1 }), 0, 0.775, 0.015));
+      g.add(mesh(new THREE.SphereGeometry(0.062, 8, 6).scale(0.85, 0.8, 1.1), mat({ color: '#e79a78', roughness: 0.7 }), 0, 1.1, 0.385));
+      const fr = mat({ color: '#e0224e', roughness: 0.45, rim: 0.9 }), ring = G('ellaring', () => new THREE.TorusGeometry(0.174, 0.02, 6, 18).scale(1, 0.98, 1)), wing = G('ellawing', () => new THREE.ConeGeometry(0.045, 0.17, 5));
+      for (const s of [-1, 1]) { const e = new THREE.Group(); e.position.set(s * 0.18, 1.197, 0.4); e.rotation.y = s * 0.3; e.add(mesh(ring, fr)); const w = mesh(wing, fr, s * 0.168, 0.115, 0); w.rotation.z = -s * 0.95; e.add(w); g.add(e); } g.add(mesh(new THREE.BoxGeometry(0.06, 0.025, 0.025), fr, 0, 1.21, 0.425));
+      // the guards' keys, as earrings
+      const gold = mat({ color: '#ffc42e', roughness: 0.3, metalness: 0.7, rim: 0.8 }), kg = G('ellakey', () => { const t = [new THREE.TorusGeometry(0.05, 0.017, 5, 10).translate(0, -0.06, 0), new THREE.BoxGeometry(0.03, 0.17, 0.026).translate(0, -0.19, 0), new THREE.BoxGeometry(0.06, 0.028, 0.026).translate(0.035, -0.26, 0), new THREE.BoxGeometry(0.045, 0.026, 0.026).translate(0.03, -0.21, 0)]; return merge(t.map(q => [q, '#ffffff'])); }), ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * 0.43, 0.95, 0.13); e.add(mesh(kg, gold)); g.add(e); return e; });
+      // the ball and chain is a handbag now
+      const bag = new THREE.Group(), iron = mat({ color: '#3a3b44', roughness: 0.4, metalness: 0.5, rim: 1 }); bag.position.set(-0.37, 0.32, 0.08); const link = G('ellalink', () => new THREE.TorusGeometry(0.043, 0.014, 5, 9).scale(0.8, 1.2, 1)); for (let i = 0; i < 3; i++) { const l = mesh(link, steel, -0.02 * i, -0.04 - i * 0.075, 0); l.rotation.y = i * 1.4; bag.add(l); }
+      bag.add(mesh(G('ellaball', () => new THREE.SphereGeometry(0.19, 12, 9)), iron, -0.07, -0.4, 0), mesh(G('ellacosy', () => sculpt((x, y, z, c) => { c.add(Math.max(Math.abs(sphere(x, y, z, 0.21)) - 0.02, y + 0.02), 0, '#ff8fb8'); for (let i = 0; i < 8; i++) c.add(sphere(x - Math.sin(i * 0.785) * 0.21, y + 0.01, z - Math.cos(i * 0.785) * 0.21, 0.048), 0.02, F); }, [-0.28, -0.26, -0.28, 0.28, 0.1, 0.28], 0.035)), am, -0.07, -0.4, 0)); g.add(bag);
+      g.userData.dangle = [hair, ...ears, bag];
+    },
+    // she does not stand about, she receives people
+    pose: {
+      idle(P, c, t) { const b = Math.sin(t * 2.1 + c.seed); P.by = b * 0.015; P.sq = 1 + b * 0.014; P.lz = 0.07 + Math.sin(t * 0.9 + c.seed) * 0.035; P.tw = -0.12; P.hr = [0.4, 0.24, 0.12]; P.gr = 'fist'; P.hl = [-0.78, 0.66 + b * 0.04, 0.12]; P.fr = [0.27, 0, 0.12]; P.fpr = Math.max(0, Math.sin(t * 4)) * -0.25; },
+      run(P, c, t) { const f = c.runPhase, s = clamp(c.speed / 6, 0.25, 1.2), a = Math.sin(f), b = Math.cos(f); P.by = Math.abs(a) * 0.13 * s; P.sq = 1.05; P.lx = 0.1 * s; P.lz = a * 0.13; P.tw = a * 0.2 * s; P.fl = [-0.14, Math.max(0, a) * 0.36 * s, b * 0.4 * s]; P.fr = [0.14, Math.max(0, -a) * 0.36 * s, -b * 0.4 * s]; P.fpl = -b * 0.6 * s; P.fpr = b * 0.6 * s; P.hl = [-0.74, 0.55 + a * 0.16, 0.12]; P.hr = [0.74, 0.55 - a * 0.16, 0.12]; },
+      clap(P, c, t) { const k = Math.abs(Math.sin(t * 8 + c.seed)); P.hl = [-0.06 - k * 0.2, 0.42, 0.62]; P.hr = [0.06 + k * 0.2, 0.42, 0.62]; P.lz = 0.08; P.by = k * 0.03; },
+      wave(P, c, t) { P.hr = [0.6, 1.3, 0.3]; P.hr[0] += Math.sin(t * 5) * 0.07; P.hrUp = true; P.hl = [-0.4, 0.24, 0.12]; P.gl = 'fist'; P.lz = -0.06 + Math.sin(t * 2.5) * 0.04; P.tw = Math.sin(t * 5) * 0.08; },
+      // a kiss from the chef, then arms out for the applause
+      cheer(P, c, t) { const k = (t * 0.75 + c.seed * 0) % 1; if (k < 0.42) { P.hr = [0.12, 0.88, 0.6]; P.gr = 'point'; P.hl = [-0.4, 0.24, 0.12]; P.gl = 'fist'; P.lx = 0.1; P.sq = 0.94; } else { const j = Math.abs(Math.sin((k - 0.42) * 10.8)); P.hr = [0.88, 1.35, 0.3]; P.hl = [-0.88, 1.35, 0.3]; P.lx = -0.18; P.by = j * 0.32; P.fl[1] = P.fr[1] = j * 0.28; P.fpl = P.fpr = j * 0.5; P.sq = 1.08; } },
+    },
+  },
   lefty: {
     name: 'Lefty', title: 'One mitten. No next of kin.', color: '#f2402c', ink: '#fff', glove: '#fff1d4', shoe: '#2d6bff', limb: '#c92f20',
     face: { y: 0.98, eye: 0.215, gap: 0.235, my: 0.63, mw: 0.33 }, sh: 0.62, w: 0.56, top: 1.72, voice: 1.15,
@@ -197,4 +248,4 @@ export const HEROES = {
     },
   },
 };
-export const CAST = ['lefty', 'keith', 'queenie', 'argyle', 'bunn', 'doublea', 'crisp', 'tuppence'];
+export const CAST = ['ella', 'lefty', 'keith', 'queenie', 'argyle', 'bunn', 'doublea', 'crisp', 'tuppence'];

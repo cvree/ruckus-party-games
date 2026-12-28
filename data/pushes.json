@@ -1,6 +1,18 @@
 {
  "pushes": [
   {
+   "id": "87cf404",
+   "at": "2026-12-28T07:03:27Z",
+   "who": "cv",
+   "what": "New character: Ella, with her own walk and 21 lines of gibberish"
+  },
+  {
+   "id": "9a62b00",
+   "at": "2026-12-28T03:33:11Z",
+   "who": "cv",
+   "what": "Test pictures do not belong in the repository"
+  },
+  {
    "id": "25db862",
    "at": "2026-12-28T03:32:42Z",
    "who": "cv",
@@ -159,6 +171,9 @@
   "2026-12-27": [
    "6de9617",
    "6a1c03f"
+  ],
+  "2026-12-28-ella": [
+   "87cf404"
   ],
   "2026-12-28-every-phone": [
    "98a14be"
