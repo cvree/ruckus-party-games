@@ -41,7 +41,7 @@ export class Arcade {
     this.active = [];
   }
   attach(x, out) {
-    this.buses = ['motion','crowd','val'].map(() => {
+    this.buses = ['motion','crowd','val','prize'].map(() => {
       const bus = x.createGain(); bus.connect(out); return bus;
     });
   }
@@ -56,6 +56,7 @@ export class Arcade {
     }
   }
   cut(q, t) {
+    q.gain.gain.cancelScheduledValues(t);
     q.gain.gain.setTargetAtTime(0, t, .001);
     q.source?.stop(t + .005);
     this.active.splice(this.active.indexOf(q), 1);
@@ -71,14 +72,15 @@ export class Arcade {
     const peers = this.active.filter(q => q.channel === channel);
     if (peers.length >= (caps[channel] || 2)) {
       const low = peers.reduce((a,b) => a.level <= b.level ? a : b);
-      if (level <= low.level || channel === 'crowd') return false;
+      if (level <= low.level) return false;
       this.cut(low, now);
     }
     const gain = x.createGain(), pan = pos && x.createStereoPanner?.();
-    const out = channel === 'crowd' ? this.buses[1] : name === 'horn' ? A.sfx : this.buses[0];
+    const out = name === 'horn' && A.scene !== 'hugs' ? A.sfx : this.buses[channel === 'crowd' || isVoice ? 1 : 0];
+    if (channel === 'crowd') this.focus(1, now, .36);
     if (pan) { pan.pan.value = clip(pos)*.4; gain.connect(pan).connect(out); }
     else gain.connect(out);
-    const q = { channel, gain, level, end: now + .01 + Math.max(...group.map(a => a[1])) };
+    const q = { channel, gain, level, end: now + (channel === 'crowd' ? 2.6 : 1.1) };
     this.active.push(q);
     if (!this.bank) {
       gain.gain.value = volume;
@@ -88,13 +90,22 @@ export class Arcade {
     const index = take ?? this.bags.get(name).next(group.length);
     const [offset, length, trim] = group[index];
     const source = q.source = x.createBufferSource();
-    const speed = duration ? length / duration : rate;
+    // Take 03 has a second laugh from a toy. Keep that tail for safe gaps only.
+    const toy = name === 'laugh' && index === 2;
+    const S = A.show;
+    const safe = S && !S.held && !S.trial && !S.game && !S.verdict && !S.choosing && !S.fuse;
+    const odd = safe && (toy || name === 'creak') && now >= (this.nextOdd || 0) && Math.random() < .025;
+    if (odd) this.nextOdd = now + 180;
+    const seconds = S && toy && !odd ? .66 : length;
+    const speed = duration ? seconds/duration : odd && !toy ? rate*.61 : rate;
     source.buffer = this.bank.raw;
     source.playbackRate.value = speed;
     gain.gain.value = level * trim;
     source.connect(gain);
-    q.end = now + length/speed;
-    source.start(now, this.bank.zero + offset, length);
+    q.end = now + seconds/speed;
+    gain.gain.setValueAtTime(level * trim, q.end - .015);
+    gain.gain.linearRampToValueAtTime(0, q.end);
+    source.start(now, this.bank.zero + offset, seconds);
     A.trace?.(name, index+1, q.end, this.active);
     return true;
   }

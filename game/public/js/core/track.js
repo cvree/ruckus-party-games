@@ -64,6 +64,10 @@ export class Track {
   /** Several people hop at once, along the walk, each by exactly what they earned. Whoever is standing in the way gets shoved. */
   hop(ps, sec, all = this.all) {
     const { S } = this, L = ps.map(p => { const a = this.from.get(p), b = this.to.get(p), g = this.gain.get(p) || 0, moved = b.d - a.d; return { p, a, b, g, n: clamp(Math.round(moved / 2.2), 1, 5), k: 0, i: 0, lag: Math.random() * .12 }; }), still = all.filter(p => !ps.includes(p)); let t = 0, hits = 0; const job = this.job = {};
+    if (L.some(q => q.g > 0)) {
+      const duration = Math.max(...L.map(q => q.lag + sec * mix(.7, 1, q.n/5)));
+      S.A.play('tickets', 1, 0, {duration});
+    }
     for (const q of L) { q.p.hero.act('air', q.p.away ? undefined : 'happy'); q.now = q.a.d; }
     S.fx.job(dt => {
       if (this.job !== job) return false; t += dt; let live = 0;
@@ -75,7 +79,7 @@ export class Track {
     });
   }
   knock(p, s, o) { // elbowed to one side, and back when it is safe
-    const { S } = this, X = p.hero.root.position, side = s.o >= o ? 1 : -1; let t = 0; const job = this.job; p.hero.act('panic', p.away ? undefined : 'shock'); p.hero.squash(.7, 4); S.A.play('bonk', .9 + Math.random() * .3); S.E.shake(.25); S.W.hype = 1; S.fx.puff(X.x, Y + .8, X.z, 5, 2.6); S.fx.job(dt => { if (this.job !== job) { p.hero.tilt.rotation.z = 0; return false; } t = Math.min(1, t + dt / .75); const k = Math.sin(Math.PI * Math.sqrt(t)); this.stand(p, s.d, s.o + side * k * .8, k * .35); p.hero.tilt.rotation.z = -side * k * .6; if (t < 1) return true; if (p.hero.pose === 'panic') p.hero.act('idle', p.away ? undefined : 'angry'); return false; });
+    const { S } = this, X = p.hero.root.position, side = s.o >= o ? 1 : -1; let t = 0; const job = this.job; p.hero.act('panic', p.away ? undefined : 'shock'); p.hero.squash(.7, 4); S.A.play('bonk', .9 + Math.random() * .3, S.pan(p)); S.voice(p, 'hurt'); S.A.play('laugh'); S.E.shake(.25); S.W.hype = 1; S.fx.puff(X.x, Y + .8, X.z, 5, 2.6); S.fx.job(dt => { if (this.job !== job) { p.hero.tilt.rotation.z = 0; return false; } t = Math.min(1, t + dt / .75); const k = Math.sin(Math.PI * Math.sqrt(t)); this.stand(p, s.d, s.o + side * k * .8, k * .35); p.hero.tilt.rotation.z = -side * k * .6; if (t < 1) return true; if (p.hero.pose === 'panic') p.hero.act('idle', p.away ? undefined : 'angry'); return false; });
   }
   /** The one thing worth saying about this round: who it is about, and Val's line. */
   story() {
@@ -92,7 +96,7 @@ export class Track {
   /** The whole beat, about eight seconds. */
   async play() {
     const { S, all, gain } = this, st = this.story(), go = all.filter(p => gain.get(p)), star = go.includes(st.p) && (st.good || this.r1.get(st.p) < this.r0.get(st.p)) ? st.p : [...go].sort((a, b) => gain.get(b) - gain.get(a))[0], rest = go.filter(p => p !== star), ends = [...all].flatMap(p => [this.from.get(p), this.to.get(p)]);
-    S.A.play('grind'); S.A.play('steam'); await S.wait(.7); this.view(ends, 2.6); await S.wait(.8); // the gains are over their heads
+    S.A.play('creak', 1, 0, {volume:.65}); S.A.play('steam'); await S.wait(.7); this.view(ends, 2.6); await S.wait(.8); // the gains are over their heads
     if (rest.length) { this.hop(rest, 1.45); S.W.hypeG = .6; await S.wait(1.6); } if (star) { this.view([...ends.filter(q => Math.abs(q.d - this.to.get(star).d) < 9), this.from.get(star), this.to.get(star)], 2.4); this.hop([star], 1.15); await S.wait(1.2); }
     for (const p of all) this.label(p, p.score, this.r1.get(p)); const last = Math.min(...all.map(p => p.score)), top = Math.max(...all.map(p => p.score)); for (const p of all) if (!p.away) p.hero.act(p.score === top ? pick(['smug', 'flex']) : p.score === last ? 'sulk' : 'idle', p.score === top ? 'smug' : p.score === last ? 'sad' : 'neutral');
     if (st.good) { S.W.hypeG = 1; S.W.hype = 1; S.A.play('cheer', .7); S.reward(st.p, 'round'); } else S.A.play('gasp'); const sec = S.val_(st.t); this.view([...all].map(p => this.to.get(p)), 1.6); await S.wait(Math.max(2.2, sec + .3)); S.W.hypeG = .3;

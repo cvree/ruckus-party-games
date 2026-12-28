@@ -13,14 +13,14 @@ export class Seats {
   }
   tell(p) { p.told = true; p.hero.feel('asleep', 999); this.S.ui.note(p, p.out ? `${p.name} stepped out` : `${p.name} dropped out`, 'Seat and points saved'); this.S.A.play('glitch'); this.mark(p); }
   back(p) {
-    const { S } = this, told = p.told; p.away = p.out = p.told = false; p.awayT = 0; S.dirty = true; p.hero.feel('joy', 1.5); this.mark(p); if (told) { S.ui.note(p, `${p.name} is back`, S.bench.includes(p) ? 'In from the next game' : 'Same seat, same points'); S.A.play('boing'); }
+    const { S } = this, told = p.told; p.away = p.out = p.told = false; p.awayT = 0; S.dirty = true; p.hero.feel('joy', 1.5); this.mark(p); if (told) { S.ui.note(p, `${p.name} is back`, S.bench.includes(p) ? 'In from the next game' : 'Same seat, same points'); S.A.play('click'); }
     if (S.phase === 'game' && (S.bench.includes(p) || p.left)) S.screen(p, { k: 'look', msg: 'Welcome back', sub: 'Your points are safe. You are in from the next game.' }); p.left = false; if (S.paused) { S.paused = false; this.card(0); }
   }
   /** Somebody we do not know, in the middle of a party. */
   late(d, name) {
     const { S } = this, gone = this.people.filter(p => p.away); let p = gone.find(p => p.heroId === d.claim) || gone.find(p => p.name.toLowerCase() === name.toLowerCase()); if (p) { p.tok = d.tok; return p; } // the same person on another phone, or a phone that forgot
-    const b = S.players.find(q => q.bot && q.heroId === d.hero) || S.players.find(q => q.bot); if (b) { b.bot = false; b.tok = d.tok; b.name = name; b.hero.setName(name); if (S.ui.tags.has(b)) { S.ui.untag(b); S.ui.tag(b); } b.chip && (b.chip.children[1].textContent = name); S.val_(`${name} has taken over from a robot. The robot has been melted down.`); return b; }
-    if (this.people.length > 7) { const old = gone.filter(p => p.awayT > 60 || S.bench.includes(p)).sort((a, b) => b.awayT - a.awayT)[0]; if (old && S.bench.includes(old)) S.drop(old); } p = S.add({ name, hero: d.hero, tok: d.tok, late: true }); if (!p) return null; S.screen(p, { k: 'look', msg: 'You’re in!', sub: 'From the next game. Watch how the others die.' }); S.ui.note(p, `${name} just turned up`, S.choosing ? 'Ready to play' : 'In from the next game'); S.A.play('boing'); return p;
+    const b = S.players.find(q => q.bot && q.heroId === d.hero) || S.players.find(q => q.bot); if (b) { b.bot = false; b.tok = d.tok; b.name = name; b.hero.setName(name); if (S.ui.tags.has(b)) { S.ui.untag(b); S.ui.tag(b); } b.chip && (b.chip.children[1].textContent = name); S.A.play('token'); S.val_(`${name} has taken over from a robot. The robot has been melted down.`); return b; }
+    if (this.people.length > 7) { const old = gone.filter(p => p.awayT > 60 || S.bench.includes(p)).sort((a, b) => b.awayT - a.awayT)[0]; if (old && S.bench.includes(old)) S.drop(old); } p = S.add({ name, hero: d.hero, tok: d.tok, late: true }); if (!p) return null; S.screen(p, { k: 'look', msg: 'You’re in!', sub: 'From the next game. Watch how the others die.' }); S.ui.note(p, `${name} just turned up`, S.choosing ? 'Ready to play' : 'In from the next game'); S.A.play('token'); return p;
   }
   gone() { return this.people.filter(p => p.away && this.S.phase !== 'title').map(p => [p.heroId, p.name]); }
   mark(p) { p.chip?.classList.toggle('away', !!p.away); this.S.ui.tags.get(p)?.classList.toggle('away', !!p.away); }
@@ -48,6 +48,10 @@ export class Seats {
   home() { const { S } = this; S.players = this.people.filter(p => !p.away); for (const p of S.bench) if (p.away) { p.hero.root.visible = false; p.chip?.remove(); } S.bench = []; for (const p of S.players) p.sat = true; for (const k in S.heroes) if (k !== 'val' && !S.players.some(p => p.heroId === k)) S.heroes[k].root.visible = false; const b = $('carry'); b.hidden = !this.saved; if (this.saved) b.textContent = carryText(this.saved); }
   // ---------------------------------------------------------------- the phone on the TV can drop out too
   /** set 'pick': there is no list, only points. */
+  saveCurrentBand() {
+    const night = savedNight();
+    if (night) saveNight({ ...night, bandPlayed: true });
+  }
   save(set, i = 0) { saveNight(set && { ...(set === 'pick' ? { pick: 1, set: [] } : { set }), i, ps: this.people.map(p => ({ name: p.name, hero: p.heroId, tok: p.tok, local: p.local, score: p.score, stats: p.stats })) }); }
   restore() {
     const { S } = this; for (const o of this.saved.ps) { let p = S.players.find(q => o.local ? q.local : q.tok && q.tok === o.tok); if (!p && o.local && S.local) p = S.local; if (!p) { if (!o.tok || !(p = S.add({ name: o.name, hero: o.hero, tok: o.tok, late: true }))) continue; Object.assign(p, { away: true, told: true, awayT: 9 }); } p.score = +o.score || 0; p.sat = true; for (const k in p.stats) p.stats[k] = +o.stats?.[k] || 0; }
