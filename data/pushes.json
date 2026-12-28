@@ -10,67 +10,67 @@
    "id": "e55a795",
    "at": "2026-12-28T07:52:44Z",
    "who": "cv",
-   "what": "You pick the bots"
+   "what": "You pick the bots: how many, and easy or medium, from the TV or any phone"
   },
   {
    "id": "1644461",
    "at": "2026-12-28T07:41:58Z",
    "who": "cv",
-   "what": "Everybody is a household item: new Crumbs and Bob"
+   "what": "Every character is a household item: Ella is a spray bottle, new Crumbs the toaster and Bob the rubber duck"
   },
   {
    "id": "0f62b04",
    "at": "2026-12-28T07:39:01Z",
    "who": "cv",
-   "what": "Only Lefty, the battery and the sock can talk"
+   "what": "Only Lefty, the battery and the sock have a voice; Ella's is gone"
   },
   {
    "id": "b10949f",
    "at": "2026-12-28T07:28:26Z",
    "who": "cv",
-   "what": "Voice lines are extremely rare"
+   "what": "Voice lines are extremely rare: one win in four, then ten minutes of quiet"
   },
   {
    "id": "87cf404",
    "at": "2026-12-28T07:03:27Z",
    "who": "cv",
-   "what": "New character: Ella"
+   "what": "New character: Ella, with her own walk and 21 lines of gibberish"
   },
   {
    "id": "9a62b00",
    "at": "2026-12-28T03:33:11Z",
    "who": "cv",
-   "what": "Tidying up"
+   "what": "Test pictures do not belong in the repository"
   },
   {
    "id": "25db862",
    "at": "2026-12-28T03:32:42Z",
    "who": "cv",
-   "what": "Turn the sound up: 58 new sounds"
+   "what": "Turn the sound up: 58 new sounds in all eighteen games, a director for who gets heard, a mix button"
   },
   {
    "id": "9bec65b",
    "at": "2026-12-28T02:03:47Z",
    "who": "cv",
-   "what": "Nobody moves until GO"
+   "what": "Patch notes sheet: nobody moves until GO. Lock screen fits every phone, nobody starts inside a desk in Sick Leave"
   },
   {
    "id": "98a14be",
    "at": "2026-12-28T01:52:09Z",
    "who": "cv",
-   "what": "Fits every phone now"
+   "what": "Patch notes sheet: fits every phone now"
   },
   {
    "id": "a82e5da",
    "at": "2026-12-28T01:38:08Z",
    "who": "cv",
-   "what": "New main screen, sharp and easy to read"
+   "what": "Main screen is sharp and easy to read, the games look the same"
   },
   {
    "id": "dc3c6d4",
    "at": "2026-12-27T09:21:09Z",
    "who": "cv",
-   "what": "Patch notes say who and when"
+   "what": "Patch notes say who each patch is from and when it was pushed"
   },
   {
    "id": "9eb80bc",
@@ -202,6 +202,7 @@
    "6de9617",
    "6a1c03f"
   ],
+  "2026-12-28-arms": [],
   "2026-12-28-bots": [
    "e55a795"
   ],
@@ -219,9 +220,6 @@
   ],
   "2026-12-28-main-screen": [
    "a82e5da"
-  ],
-  "2026-12-28-newest-first": [
-   "bee15fc"
   ],
   "2026-12-28-shhh": [
    "b10949f"
