@@ -67,7 +67,7 @@ Before every game a short demo plays beside its three rules and its controls. It
 
 **Motion.** Tilting is for the simple games, where it is the only thing to do. Games that also need a button use a joystick under the left thumb and a button under the right. An iPhone asks once for permission to read how it is being moved. Saying no is fine: every game also works by dragging a thumb, and "Joystick instead" switches at any time. "Re-centre" makes the way you hold the phone now the new middle. Nothing asks you to swing or shake the phone.
 
-**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Small slips cost little and the mark falls off gently, but an untouched face is always 0. The face can be any of the eight characters, never the same one twice running, and the first one is never somebody a person is playing. The sums are in `public/js/core/warp.js`.
+**Face Value marks.** Both the photo and every copy are bent by the same eight points, so they can be compared exactly. 60% of the mark is how far apart the two faces are where people look, with the eyes and the mouth counting most. 40% is how far each point is from where it should be. Small slips cost little and the mark falls off gently, but an untouched face is always 0. The face can be any of the nine characters, never the same one twice running, and the first one is never somebody a person is playing. The sums are in `public/js/core/warp.js`.
 
 ## Room Cam
 
@@ -84,5 +84,7 @@ Not tested: a phone as the Room Cam with a real person in view, the motion senso
 ## Third-party code
 
 The judge in `public/data/` was trained for this game on [Google's Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), made available by Google under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The drawings themselves are not included.
+
+Ella's voice was made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The model is not included, only the sounds. See `tools/ella.py`.
 
 three.js (MIT), MediaPipe Tasks Vision and its pose model (Apache 2.0), Trystero (MIT), qrcode-generator (MIT), Saira Stencil One and Rubik fonts (SIL OFL), Special Elite font (Apache 2.0). Licences for three.js and MediaPipe are next to the code in `public/vendor/`, and for the fonts in `public/fonts/`.

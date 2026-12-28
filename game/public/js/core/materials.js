@@ -23,6 +23,7 @@ const PAT = {
   scuff: `float n=ns(p*vec3(3.,30.,3.)); float e=smoothstep(.72,.8,ns(p*5.)*.6+n*.4); h=n*.25-e*.4; return mix(c,c*.72,e*.5);`,
   weave: `vec3 q=p*uP.x; float a=sin(q.x*6.2831)*sin(q.z*6.2831+q.y*6.2831); float b=sin((q.x+q.y)*6.2831); h=.5+.3*a+.2*b; 
     float n=ns(p*uP.y); return c*(.88+.13*h)*(.93+.14*n);`,
+  jail: `h=0.; return p.y<uP.z&&fract(p.y*uP.x+uP.y)<.5?uC2*step(.01,dot(c,vec3(1.))):c;`, // stripes up to the neck, uP.z
   sole: `return dot(c,vec3(1.))<.012?uC2:c;`,
   velvet: `float n=ns(p*uP.y)*.6+ns(p*uP.y*2.7)*.4; h=n*.6; return c*(.80+.36*n);`,
   wood: `float g=sin((p.x*uP.x+ns(p*vec3(1.5,1.,9.)*uP.y)*5.)*3.); h=.5+.3*g; return c*(.9+.12*g);`,

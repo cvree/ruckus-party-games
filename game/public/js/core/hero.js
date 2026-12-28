@@ -62,22 +62,22 @@ export const FACES = {
 };
 const FK = ['eo', 'lt', 'by', 'br', 'sm', 'op', 'mw', 'wob', 'pu', 'tg', 'skew', 'brow1', 'spin', 'grit', 'tears'];
 
-const mouthMat = () => new THREE.ShaderMaterial({
+const mouthMat = (lip = '', own = lip ? 1 : 0) => new THREE.ShaderMaterial({
   transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  uniforms: { sm: { value: 0 }, op: { value: 0 }, mw: { value: 1 }, wob: { value: 0 }, tg: { value: 0 }, skew: { value: 0 }, grit: { value: 0 }, uTime: shared.uTime, lit: { value: 1 } },
+  uniforms: { sm: { value: 0 }, op: { value: 0 }, mw: { value: 1 }, wob: { value: 0 }, tg: { value: 0 }, skew: { value: 0 }, grit: { value: 0 }, uLip: { value: lip ? new THREE.Color(lip) : new THREE.Color().setRGB(.035, .012, .01) }, own: { value: own }, uTime: shared.uTime, lit: { value: 1 } },
   vertexShader: 'varying vec2 u; void main(){u=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec2 u; uniform float sm,op,mw,wob,tg,skew,grit,uTime,lit;
+  fragmentShader: `varying vec2 u; uniform float sm,op,mw,wob,tg,skew,grit,uTime,lit,own; uniform vec3 uLip;
   void main(){ float w=.78*min(mw,1.2)/1.2; float x=u.x/w; float ax=abs(x); float q=clamp(1.-x*x,0.,1.);
     float wv=sin(u.x*17.+uTime*9.)*.045*wob; float mid=.12*op+ sm*(.42*(x*x)-.21) + skew*x*.22 + wv;
     float up=mid + op*.34*sqrt(q)*(1.-.55*max(sm,0.)); float lo=mid - op*.92*sqrt(q)*(1.-.35*max(-sm,0.));
-    float t=.085*(1.-.35*ax); float d=max(u.y-up, lo-u.y); float side=(ax-1.)*w;
+    float t=mix(.085,.125,own)*(1.-.35*ax); float d=max(u.y-up, lo-u.y); float side=(ax-1.)*w;
     d=max(d,side); float outer=ax<1.? d : length(vec2(side,u.y-(mid)));
     float e=fwidth(outer)+.004; float a=1.-smoothstep(t-e,t+e,outer); if(a<.01) discard;
-    float in_=1.-smoothstep(-e,e,d); vec3 lip=vec3(.035,.012,.01); vec3 c=lip;
+    float in_=1.-smoothstep(-e,e,d); vec3 lip=uLip; vec3 c=lip;
     vec3 inside=vec3(.10,.008,.008); float ty=lo+op*.5*tg; float tong=1.-smoothstep(-e,e,length(vec2(u.x*.9,(u.y-lo+.02)*1.05))-.42*tg*min(op,1.));
     inside=mix(inside,vec3(.5,.10,.10),tong); float th=mix(.2*min(op*1.6,1.),.9,grit); float teeth=1.-smoothstep(-e,e,up-th-u.y); 
     if(grit>.5){ float g=abs(fract(u.x*4.5)-.5); teeth*=smoothstep(.03,.07,g)*.25+.75; teeth*= .82+.18*smoothstep(.01,.03,abs(u.y-mix(lo,up,.5))); }
-    float gap=step(.09,abs(fract(u.x*3.6+.2)-.5)); inside=mix(inside,mix(vec3(.55,.42,.16),vec3(.74,.64,.36),step(.3,fract(u.x*1.9))),teeth*gap*step(.12,op)); c=mix(lip,inside,in_*step(.03,op));
+    float gap=max(own,step(.09,abs(fract(u.x*3.6+.2)-.5))); inside=mix(inside,mix(mix(vec3(.55,.42,.16),vec3(.74,.64,.36),step(.3,fract(u.x*1.9))),vec3(.86,.83,.72),own),teeth*gap*step(.12,op)); c=mix(lip,inside,in_*step(.03,op));
     gl_FragColor=vec4(c*lit,a); }`,
 });
 
@@ -101,12 +101,14 @@ function liteFur(len) {
 }
 
 // ---------------------------------------------------------------- noodle limb
+/** Where the rings of a striped limb sit: every seam twice, once in each colour, so the stripes have an edge. */
+export const STRIPE = { t: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7].map(i => i / 7), c: i => (i >> 1) % 2 };
 class Limb {
-  constructor(m, r0, r1) {
-    this.n = 6; this.k = 5; this.r0 = r0; this.r1 = r1; const g = this.g = new THREE.BufferGeometry(); const c = this.n * (this.k + 1);
+  constructor(m, r0, r1, bands) {
+    this.ts = bands ? STRIPE.t : null; this.n = bands ? this.ts.length : 6; this.k = 5; this.r0 = r0; this.r1 = r1; const g = this.g = new THREE.BufferGeometry(); const c = this.n * (this.k + 1);
     this.p = new Float32Array(c * 3); this.nr = new Float32Array(c * 3); const ix = [];
     for (let i = 0; i < this.n - 1; i++) for (let j = 0; j < this.k; j++) { const a = i * (this.k + 1) + j, b = a + this.k + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
-    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nr, 3)); g.setIndex(ix);
+    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nr, 3)); g.setIndex(ix); if (bands) { const q = new Float32Array(c * 3); for (let i = 0; i < this.n; i++) for (let j = 0; j <= this.k; j++) bands[STRIPE.c(i)].toArray(q, (i * (this.k + 1) + j) * 3); g.setAttribute('color', new THREE.BufferAttribute(q, 3)); }
     this.mesh = new THREE.Mesh(g, m); this.mesh.castShadow = true; this.mesh.frustumCulled = false; this.end = V(); this.ctl = new Float32Array([0, 0, 0, r0, 0, 0, 0, r1, 0, 0, 0, 0]);
   }
   set(ax, ay, az, bx, by, bz, L, dx, dy, dz) {
@@ -115,7 +117,7 @@ class Limb {
     if (LITE) { const c = this.ctl; c[0] = ax; c[1] = ay; c[2] = az; c[4] = mx; c[5] = my; c[6] = mz; c[8] = bx; c[9] = by; c[10] = bz; this.end.set(bx - mx, by - my, bz - mz).normalize(); return; }
     let ux = 0, uy = 0, uz = 0;
     for (let i = 0; i < n; i++) {
-      const t = i / (n - 1), s = 1 - t; const x = s * s * ax + 2 * s * t * mx + t * t * bx, y = s * s * ay + 2 * s * t * my + t * t * by, z = s * s * az + 2 * s * t * mz + t * t * bz;
+      const t = this.ts ? this.ts[i] : i / (n - 1), s = 1 - t; const x = s * s * ax + 2 * s * t * mx + t * t * bx, y = s * s * ay + 2 * s * t * my + t * t * by, z = s * s * az + 2 * s * t * mz + t * t * bz;
       let tx = s * (mx - ax) + t * (bx - mx), ty = s * (my - ay) + t * (by - my), tz = s * (mz - az) + t * (bz - mz); const l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l;
       if (i === 0) { if (Math.abs(ty) < 0.9) { ux = 0; uy = 1; uz = 0; } else { ux = 1; uy = 0; uz = 0; } }
       const dt = ux * tx + uy * ty + uz * tz; ux -= dt * tx; uy -= dt * ty; uz -= dt * tz; const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
@@ -180,7 +182,7 @@ export class Hero {
     const H = this.H = HEROES[id]; this.id = id; this.name = name || H.name; this.seed = Math.random() * 10; this.color = H.color;
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt); // tilt = tumbling pivot
     this.pivot = 0.95; this.tilt.position.y = this.pivot; this.inner = new THREE.Group(); this.inner.position.y = -this.pivot; this.tilt.add(this.inner);
-    this.body = new THREE.Group(); this.body.position.y = LEG; this.inner.add(this.body);
+    this.body = new THREE.Group(); this.leg = H.leg ?? LEG; this.body.position.y = this.leg; this.inner.add(this.body);
     const geo = G('body' + id, () => sculpt(H.body, H.b, LITE ? 0.056 : 0.05, true)); this.geo = geo;
     this.bodyMat = H.mat(); const bm = this.bodyMesh = new THREE.Mesh(geo, this.bodyMat); bm.castShadow = true; bm.receiveShadow = true; this.body.add(bm);
     if (H.fur && LITE) { const g = G('fur' + id, () => sculpt(H.body, H.b, 0.055)), n = 7, m = new THREE.InstancedMesh(g, liteFur(0.17), n), M = new THREE.Matrix4(); for (let i = 0; i < n; i++) m.setMatrixAt(i, M); g.setAttribute('fh', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => (i + 1) / n), 1)); m.userData.fur = 1; m.frustumCulled = false; this.body.add(m); }
@@ -189,11 +191,11 @@ export class Hero {
     this.dangles = []; this.gear.traverse(o => { if (o.userData.dangle) for (const d of o.userData.dangle) this.dangles.push({ o: d, rx: d.rotation.x, rz: d.rotation.z, x: 0, v: 0, x2: 0, v2: 0 }); });
     this.capeMesh = this.gear.userData.cape;
     // face
-    const f = H.face, D = geo.userData.sdf, lid = new THREE.Color((id === 'tuppence' ? '#e59a18' : id === 'queenie' ? '#e9d3a6' : id === 'doublea' ? '#d96f10' : id === 'val' ? '#4a4075' : H.color));
+    const f = H.face, D = geo.userData.sdf, lid = new THREE.Color((id === 'tuppence' ? '#e59a18' : id === 'queenie' ? '#e9d3a6' : id === 'doublea' ? '#d96f10' : id === 'val' ? '#4a4075' : H.face.lids || H.color));
     this.eyes = [];
     const white = G('mwhite', () => new THREE.MeshStandardMaterial({ map: canvasTex(64, 32, bloodshot), roughness: .35, emissive: '#8a7a40', emissiveIntensity: .1 }));
     const dark = G('mdark', () => new THREE.MeshStandardMaterial({ color: '#0a0705', roughness: .3 })), spark = G('mspark', () => new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-    const lidM = mat({ color: lid, roughness: 0.7, rim: 0.4 }), browM = mat({ color: id === 'val' ? '#ffffff' : id === 'doublea' ? '#1a1d2b' : lid.clone().multiplyScalar(0.33), roughness: 0.8 });
+    const lidM = mat({ color: lid, roughness: 0.7, rim: 0.4 }), browM = mat({ color: id === 'val' ? '#ffffff' : id === 'doublea' ? '#1a1d2b' : H.face.brow ? new THREE.Color(H.face.brow) : lid.clone().multiplyScalar(0.33), roughness: 0.8 });
     this.lidM = lidM;
     for (const s of [-1, 1]) {
       const x = s * f.gap, y = f.y, z = frontZ(D, x, y) ?? 0.3; const e = new THREE.Group(); e.position.set(x, y, z - f.eye * 0.12 + (H.fur ? 0.05 : 0)); e.scale.set(1, 1.12, 0.62); e.rotation.y = s * 0.1;
@@ -209,12 +211,12 @@ export class Hero {
     }
     const mg = new THREE.PlaneGeometry(2, 2, 16, 12), mp = mg.attributes.position; const mh = f.mw * 0.86;
     for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) * f.mw, y = f.my + mp.getY(i) * mh; mp.setXYZ(i, x, y, (frontZ(D, x, y) ?? frontZ(D, x * 0.8, y) ?? 0.2) + 0.014 + (H.fur ? 0.045 : 0)); }
-    this.mouthM = mouthMat(); this.mouth = new THREE.Mesh(mg, this.mouthM); this.mouth.renderOrder = 2; this.body.add(this.mouth);
+    this.mouthM = mouthMat(f.lip); this.mouth = new THREE.Mesh(mg, this.mouthM); this.mouth.renderOrder = 2; this.body.add(this.mouth);
     // limbs
-    const lm = mat({ color: H.limb, roughness: 0.75, rim: 0.7 }); const gm = this.gloveM = mat({ color: H.glove, vertexColors: true, roughness: 0.6, rim: 0.8 }), sm = this.shoeM = mat({ color: H.shoe, vertexColors: true, pat: 'sole', c2: '#fbf6ff', roughness: 0.42, clearcoat: 0.5, rim: 0.7 });
-    this.arms = [new Limb(lm, 0.105, 0.075), new Limb(lm, 0.105, 0.075)]; this.legs = [new Limb(lm, 0.12, 0.095), new Limb(lm, 0.12, 0.095)];
+    const bands = H.stripes?.map(c => new THREE.Color(c)), lm = mat({ color: bands ? '#ffffff' : H.limb, vertexColors: !!bands, roughness: 0.75, rim: 0.7 }); const gm = this.gloveM = mat({ color: H.glove, vertexColors: true, roughness: 0.6, rim: 0.8 }), sm = this.shoeM = mat({ color: H.shoe, vertexColors: true, pat: 'sole', c2: '#fbf6ff', roughness: 0.42, clearcoat: 0.5, rim: 0.7 });
+    this.arms = [new Limb(lm, 0.105, 0.075, bands), new Limb(lm, 0.105, 0.075, bands)]; this.legs = [new Limb(lm, 0.12, 0.095, bands), new Limb(lm, 0.12, 0.095, bands)];
     this.hands = [0, 1].map(i => { const g = new THREE.Group(); const m = new THREE.Mesh(glove('open'), gm); m.castShadow = true; m.scale.set(i ? -1.12 : 1.12, 1.12, 1.12); if (i) m.scale.x = -1.12; g.add(m); g.userData.m = m; return g; });
-    this.feet = [0, 1].map(() => { const m = new THREE.Mesh(shoe(), sm); m.castShadow = true; m.scale.setScalar(1.08); return m; });
+    this.feet = [0, 1].map(() => { const m = new THREE.Mesh(shoe(), sm); m.castShadow = true; m.scale.setScalar(1.08 * (H.foot ?? 1)); return m; });
     for (const o of [...this.arms, ...this.legs]) this.inner.add(o.mesh); this.inner.add(...this.hands, ...this.feet);
     if (shadowBlob) { this.blob = new THREE.Mesh(G('blobg', () => new THREE.PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: G('blobt', () => canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(10,0,40,.62)'); r.addColorStop(.5, 'rgba(10,0,40,.3)'); r.addColorStop(1, 'rgba(10,0,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); })), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); this.blob.position.y = 0.02; this.root.add(this.blob); }
     if (LITE) this.skin = new HeroSkin(this, Object.keys(GLOVES).map(glove), G('low' + id, () => sculpt(H.body, H.b, 0.08)));
@@ -240,20 +242,20 @@ export class Hero {
   }
   step(dt) {
     dt = Math.min(dt, 0.05); const H = this.H, h = this.s, P = { by: 0, sq: 1, lx: 0, lz: 0, tw: 0, wide: 1, hl: [-(H.w + .26), H.sh - .34, .16], hr: [H.w + .26, H.sh - .34, .16], fl: [-.21, 0, .02], fr: [.21, 0, .02], fpl: 0, fpr: 0, gl: 'open', gr: 'open' };
-    this.poseT += dt; this.runPhase += dt * (6 + this.speed * 1.9); POSES[this.hi?.pose || this.pose](P, this, this.poseT);
+    this.poseT += dt; this.runPhase += dt * (6 + this.speed * 1.9); { const q = this.hi?.pose || this.pose; (H.pose?.[q] || POSES[q])(P, this, this.poseT); }
     // body-space reach scales with how wide the character is
     const steps = dt > 0.02 ? 2 : 1, d = dt / steps;
     for (let s = 0; s < steps; s++) { for (const k of ['by', 'sq', 'lx', 'lz', 'tw', 'wide']) spring(h, IX[k], P[k], k === 'sq' ? 260 : this.stiff, k === 'sq' ? 13 : this.damp, d); for (const k of ['hl', 'hr', 'fl', 'fr']) for (let i = 0; i < 3; i++) spring(h, IX[k] + i, P[k][i], 330, 24, d); spring(h, 18, P.fpl, 300, 26, d); spring(h, 19, P.fpr, 300, 26, d); }
-    const x = h.x, sq = clamp(x[1], .3, 1.7), wd = clamp(x[5], .6, 1.6) / Math.sqrt(sq); this.body.position.y = LEG * clamp(.35 + .65 * sq, .3, 1.2) + x[0]; this.body.scale.set(wd, sq, wd); this.body.rotation.set(x[2], x[4], x[3]); this.body.updateMatrix();
+    const x = h.x, sq = clamp(x[1], .3, 1.7), wd = clamp(x[5], .6, 1.6) / Math.sqrt(sq); this.body.position.y = this.leg * clamp(.35 + .65 * sq, .3, 1.2) + x[0]; this.body.scale.set(wd, sq, wd); this.body.rotation.set(x[2], x[4], x[3]); this.body.updateMatrix();
     const m = this.body.matrix;
     for (let i = 0; i < 2; i++) {
-      const s = i ? 1 : -1, k = i ? 9 : 6; X.set(s * H.w * .92, H.sh, 0).applyMatrix4(m); Y.set(x[k], x[k + 1], x[k + 2]); if (!P.hroot) Y.applyMatrix4(m); else Y.y += LEG;
+      const s = i ? 1 : -1, k = i ? 9 : 6; X.set(s * H.w * .92, H.sh, 0).applyMatrix4(m); Y.set(x[k], x[k + 1], x[k + 2]); if (!P.hroot) Y.applyMatrix4(m); else Y.y += this.leg;
       const L = 1.02 + Math.max(0, H.w - .45) * .6; const dd = X.distanceTo(Y), R = L * 1.5; if (dd > R) Y.lerp(X, 1 - R / dd);
       this.arms[i].set(X.x, X.y, X.z, Y.x, Y.y, Y.z, L * .5 + dd * .32, s * .75, -.55, -.35);
       const hd = this.hands[i]; hd.position.copy(Y); const e = this.arms[i].end; if ((i && P.hrUp) || P.hroot) Q.setFromUnitVectors(UP, Z.set(0, 1, .12).normalize()); else Q.setFromUnitVectors(UP, e); hd.quaternion.slerp(Q, 1 - Math.exp(-dt * 22));
       const g = glove(i ? P.gr : P.gl); if (hd.userData.m.geometry !== g) hd.userData.m.geometry = g;
       const f = i ? 15 : 12; X.set(s * .2, .02, 0).applyMatrix4(m); const fy = Math.max(0, x[f + 1]) + Math.max(0, x[0] - .25) * .5; const ft = this.feet[i]; ft.position.set(x[f], fy, x[f + 2]); ft.rotation.set(x[18 + i], s * .22, 0);
-      this.legs[i].set(X.x, X.y, X.z, x[f], fy + .26, x[f + 2] - .02, .28, s * .1, 0, .9);
+      this.legs[i].set(X.x, X.y, X.z, x[f], fy + .26, x[f + 2] - .02, this.leg - .18, s * .1, 0, .9);
     }
     // cloth and dangly things follow late
     this.root.getWorldPosition(X); const vy = (X.y - this.last.y) / Math.max(dt, .001), vv = Math.hypot(X.x - this.last.x, X.z - this.last.z) / Math.max(dt, .001); this.last.copy(X); const sp = Math.min(vv, 12);
@@ -275,7 +277,7 @@ export class Hero {
   }
   flash(v) { this.bodyMat.userData.u.uFlash.value = v; }
   /** Boots, gloves, eyes: what is left when somebody bursts. */
-  spares() { const eye = G('spareeye', () => merge([[new THREE.IcosahedronGeometry(1, 1), '#d8cb9c'], [new THREE.SphereGeometry(.6, 7, 4), '#0a0705', at(0, 0, .5)], [new THREE.CylinderGeometry(.16, .1, 1.3, 5), '#8c1a18', at(0, 0, -1.4, Math.PI / 2)]])), em = G('sparem', () => mat({ vertexColors: true, roughness: .45, mute: 0 })); const l = []; for (let i = 0; i < 2; i++) { const e = new THREE.Mesh(eye, em), g = new THREE.Mesh(glove(i ? 'open' : 'point'), this.gloveM), f = new THREE.Mesh(this.feet[i].geometry, this.shoeM); e.scale.setScalar(this.H.face.eye); g.scale.setScalar(1.1); f.scale.setScalar(1.08); l.push(e, g, f); } for (const m of l) m.castShadow = true; return l; }
+  spares() { const eye = G('spareeye', () => merge([[new THREE.IcosahedronGeometry(1, 1), '#d8cb9c'], [new THREE.SphereGeometry(.6, 7, 4), '#0a0705', at(0, 0, .5)], [new THREE.CylinderGeometry(.16, .1, 1.3, 5), '#8c1a18', at(0, 0, -1.4, Math.PI / 2)]])), em = G('sparem', () => mat({ vertexColors: true, roughness: .45, mute: 0 })); const l = []; for (let i = 0; i < 2; i++) { const e = new THREE.Mesh(eye, em), g = new THREE.Mesh(glove(i ? 'open' : 'point'), this.gloveM), f = new THREE.Mesh(this.feet[i].geometry, this.shoeM); e.scale.setScalar(this.H.face.eye); g.scale.setScalar(1.1); f.scale.setScalar(1.08 * (this.H.foot ?? 1)); l.push(e, g, f); } for (const m of l) m.castShadow = true; return l; }
   // canteen food or blood, applied generously
   cream(n = 1, blood = false) {
     if (this.creamed.length > 9) return () => false;

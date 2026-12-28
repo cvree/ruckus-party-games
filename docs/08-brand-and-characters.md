@@ -134,6 +134,8 @@ It also gives the name meaning. The **Us** in RuckUs is a pile of leftovers that
 
 ## 5. Characters
 
+> **Changed 2026-12-28 (owner).** The cast is being reinvented, one at a time. The first new one is Ella, a person: [16-ella.md](16-ella.md).
+
 | Character | Object | Shape and colour | Personality | Greatest hope |
 |---|---|---|---|---|
 | **Lefty** | One mitten | Mitten, tomato | Boundless optimism, zero evidence | Righty |

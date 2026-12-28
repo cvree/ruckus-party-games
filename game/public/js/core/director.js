@@ -2,6 +2,7 @@
 // It never changes the game: it has its own random numbers, its own list of plans, and nothing waits for it.
 import { MIX, FAMILY, VOICE, BITS, MADE, URGENT, OUTCOME, OWN, DETAIL } from './cues.js';
 import { PACK } from './pack.js';
+import { ELLA } from './ella.js';
 const db = v => 10 ** (v / 20), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const LEVEL = -15; // every take is evened out to this before its family's loudness
 const lift = take => Math.min(2.4, db(LEVEL - PACK[take][2])); // the quietest takes are not dragged all the way up, their hiss would come too
@@ -41,8 +42,8 @@ export class Director {
 
   // ---------------------------------------------------------------- which take
   /** A shuffled bag: every ordinary take comes round before any repeats, the odd ones only in every other bag, and never the same one twice running. */
-  take(n) {
-    const F = FAMILY[n], b = this.bags[n] ||= { l: [], k: 0, was: 0 }; if (!b.l.length) { const l = []; for (let i = 1; i <= F.n; i++) if (!F.odd?.includes(i) || b.k % 2) l.push(i); b.k++; for (let i = l.length - 1; i > 0; i--) { const j = this.rnd() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } if (l[0] === b.was && l.length > 1) l.push(l.shift()); b.l = l; } return b.was = b.l.shift();
+  take(n, F = FAMILY[n]) {
+    const b = this.bags[n] ||= { l: [], k: 0, was: 0 }; if (!b.l.length) { const l = []; for (let i = 1; i <= F.n; i++) if (!F.odd?.includes(i) || b.k % 2) l.push(i); b.k++; for (let i = l.length - 1; i > 0; i--) { const j = this.rnd() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } if (l[0] === b.was && l.length > 1) l.push(l.shift()); b.l = l; } return b.was = b.l.shift();
   }
   has(n) { return !!(FAMILY[n] && this.A.pk); }
   /** One recorded take. k: speed, take: exactly this one, from and d: only this piece of it, in seconds, v: dB more or less, at: where in the room it happens. */
@@ -56,7 +57,10 @@ export class Director {
     const A = this.A, B = BITS[n]; if (!B || !A.pk || !this.rested(n, .065)) return false; const [take, a, d, w] = B[this.rnd() * B.length | 0], r = clamp(k, .5, 2) * (1 + (this.rnd() - .5) * .06), q = this.voice(n, p, .05, d / r, { at, v: db(w + v) * Math.min(4, db(LEVEL - PACK[take][2])) }); if (!q) return false; A.clip(A.pk, PACK[take][0] + a, d, r, q.g, .006); this.note('played', n); return d / r;
   }
   /** A character's own voice, for the ones who have one. */
-  say(who, what, o = {}) { const V = VOICE[who]?.[what], A = this.A; if (!V || !A.pk || !this.rested(who + what, V.gap)) return false; const name = V.of + '_01', [s, len] = PACK[name], q = this.voice(name, o.p ?? OUTCOME, len * .8, len, { at: o.at, v: db(V.v) * lift(name) }); if (!q) return false; A.clip(A.pk, s, len, 1, q.g, .01); this.note('played', name); return len; }
+  say(who, what, o = {}) {
+    const V = VOICE[who]?.[what], A = this.A; if (!V || !A.x || !(V.own ? A.ek : A.pk) || !this.rested(who + what, V.gap)) return false; const name = `${V.of}_0${V.n ? this.take(V.of, V) : 1}`, [s, len, loud] = (V.own ? ELLA : PACK)[name], q = this.voice(name, o.p ?? V.p ?? OUTCOME, len * .8, len, { at: o.at, v: db(V.v) * Math.min(2.4, db(LEVEL - loud)) });
+    if (!q) return false; A.clip(V.own ? A.ek : A.pk, s, len, 1, q.g, .01); this.note('played', name); return len;
+  }
 
   // ---------------------------------------------------------------- the shelves
   /** The little things on the shelves react. One reaction at a time, with rests between them; only a win may talk over another. big: the whole take. */

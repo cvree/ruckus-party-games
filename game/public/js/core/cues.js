@@ -37,6 +37,11 @@ export const FAMILY = {
 // Who has a voice. Nobody borrows another person's: when a character gets recordings, add a line here.
 export const VOICE = {
   lefty: { hurt: { of: 'lefty_hurt', v: -4, gap: 3 }, win: { of: 'lefty_win', v: -3, gap: 6 }, fall: { of: 'lefty_fall', v: -5, gap: 4 } },
+  // Ella has a file of her own (own: snd/ella.mp3, made by tools/ella.py) and three takes of everything (n). None of it is a word in any language.
+  ella: {
+    hi: { of: 'ella_hi', own: 1, n: 3, v: -4, gap: 2 }, win: { of: 'ella_win', own: 1, n: 3, v: -3, gap: 6 }, hurt: { of: 'ella_hurt', own: 1, n: 3, v: -4, gap: 3 }, fall: { of: 'ella_fall', own: 1, n: 3, v: -4, gap: 4 },
+    gloat: { of: 'ella_gloat', own: 1, n: 3, v: -5, gap: 7, p: OWN }, lose: { of: 'ella_lose', own: 1, n: 3, v: -5, gap: 6, p: OWN }, mutter: { of: 'ella_mutter', own: 1, n: 3, v: -9, gap: 20, p: DETAIL },
+  },
 };
 // Pieces of a take, for things a hand does and for things that click. [take, from, seconds, dB, speed]
 export const BITS = {
