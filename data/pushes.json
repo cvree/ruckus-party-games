@@ -1,6 +1,12 @@
 {
  "pushes": [
   {
+   "id": "e55a795",
+   "at": "2026-12-28T07:52:44Z",
+   "who": "cv",
+   "what": "You pick the bots: how many, and easy or medium, from the TV or any phone"
+  },
+  {
    "id": "1644461",
    "at": "2026-12-28T07:41:58Z",
    "who": "cv",
@@ -189,6 +195,9 @@
   "2026-12-27": [
    "6de9617",
    "6a1c03f"
+  ],
+  "2026-12-28-bots": [
+   "e55a795"
   ],
   "2026-12-28-ella": [
    "87cf404"

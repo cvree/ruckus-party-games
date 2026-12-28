@@ -7,6 +7,7 @@ export function dash(S, p, { cd = 1.2, v = 13 } = {}) { const k = p.k; if (!k ||
 export function jump(S, p, v = 7.4) { const k = p.k; if (!k || k.stun > 0) return false; if (k.air > 0) { k.want = .14; return false; } k.vy = v; k.air = .01; k.want = 0; p.hero.squash(1.3, 3); S.A.play('boing', p.hero.H.voice || 1, k); return true; }
 /** One step for one runner. Returns the hero so the caller can pose it further. */
 export function run(p, dt, { sp = 5.4, grip = 9, y = 0, pushX = 0, pushZ = 0 } = {}) {
+  if (p.bot) sp *= .84 + p.skill * .2; // an easy bot is a slow one, and no bot is as fast as a person
   const k = p.k, h = p.hero; let ax = p.bot ? k.ax : p.axis.x, az = -(p.bot ? k.ay : p.axis.y); const l = Math.hypot(ax, az); if (l < .13) ax = az = 0; else { const q = Math.min(1, (l - .1) / .62) / l; ax *= q; az *= q; } k.cd = Math.max(0, k.cd - dt); k.inv = Math.max(0, k.inv - dt); if (k.stun > 0) { k.stun -= dt; ax = az = 0; } if (k.dash > 0) k.dash -= dt; else { const e = 1 - Math.exp(-dt * (k.stun > 0 ? 3 : grip)); k.vx = lerp(k.vx, ax * sp, e); k.vz = lerp(k.vz, az * sp, e); }
   if (k.want > 0) k.want -= dt; if (k.air > 0) { k.vy -= 23 * dt; k.air += k.vy * dt; if (k.air <= 0) { k.air = k.vy = 0; h.squash(.72); if (k.want > 0) { k.vy = 7.4; k.air = .01; k.want = 0; } } }
   k.x += (k.vx + pushX) * dt; k.z += (k.vz + pushZ) * dt; const v = Math.hypot(k.vx, k.vz); if (v > .5 && !(k.stun > 0)) { const w = Math.atan2(k.vx, k.vz); k.h += Math.atan2(Math.sin(w - k.h), Math.cos(w - k.h)) * (1 - Math.exp(-dt * 14)); }

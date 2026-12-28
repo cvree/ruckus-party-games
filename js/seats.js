@@ -1,10 +1,26 @@
 // Who is sitting where: dropping out, coming back, turning up late, and when the robots are allowed in.
 // A seat belongs to a person, not to a connection. Losing the phone costs nothing: the name, the character and the points wait.
 import { el, img } from './ui.js';
+import { CAST } from './core/meta.js';
+import { clamp } from './core/sdf.js';
 import { savedNight, saveNight, carryText } from './core/night.js';
+/** Easy and medium, and no two bots alike inside a level (owner, 2026-12-28). Every game reads p.skill, from 0 to 1. */
+export const LEVELS = ['Easy', 'Medium'], skill = lv => .1 + lv * .4 + Math.random() * .2;
 const $ = id => document.getElementById(id), names = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 export class Seats {
-  constructor(S) { this.S = S; this.saved = savedNight(); }
+  constructor(S) {
+    this.S = S; this.saved = savedNight(); const lv = []; while (lv.length < 8) { const a = Math.random() < .5 ? 1 : 0; lv.push(a, 1 - a); } // one of each in every pair
+    this.bots = { n: [2, 0], lv, order: [...CAST].sort(() => Math.random() - .5) }; const b = this.saved?.bots; if (Array.isArray(b?.n) && Array.isArray(b.lv)) { this.bots.n = [0, 1].map(i => clamp(b.n[i] | 0, 0, 7)); this.bots.lv = lv.map((v, i) => b.lv[i] ? 1 : 0); }
+  }
+  // ---------------------------------------------------------------- the bots
+  /** How many bots play with this many people: 2 with one person, none with more, until somebody says otherwise. Alone there is always one. n[0] is alone, n[1] with friends. */
+  range(people) { return [people < 2 ? 1 : 0, Math.max(0, 8 - people)]; }
+  want(people) { const [a, b] = this.range(people); return clamp(this.bots.n[people > 1 ? 1 : 0], a, b); }
+  /** Who they will be: [[character, level], ...]. */
+  crew(people) { const t = new Set(this.people.map(p => p.heroId)); return this.bots.order.filter(h => !t.has(h)).slice(0, this.want(people)).map((h, i) => [h, this.bots.lv[i]]); }
+  /** One more or one less, from the TV or any phone. False if that is not possible. */
+  more(d) { const n = this.S.humans.length, was = this.want(n), [a, b] = this.range(n), now = clamp(was + Math.sign(d), a, b); if (now === was) return false; this.bots.n[n > 1 ? 1 : 0] = now; return true; }
+  level(i) { if (!(i in this.crew(this.S.humans.length))) return false; this.bots.lv[i] ^= 1; return true; }
   get people() { return this.S.everyone.filter(p => !p.bot); }
   get here() { return this.people.filter(p => !p.away); }
   // ---------------------------------------------------------------- one person at a time
@@ -29,16 +45,19 @@ export class Seats {
     if (n && asleep === n && !this.holding && this.people.every(p => p.awayT > 3)) { S.paused = true; this.card(2, 'Everybody walked out', 'The game has stopped. It carries on the moment one of you is back.', [['Start again', () => location.reload()]]); }
   }
   // ---------------------------------------------------------------- between games
-  /** Empty seats go to the bench, everyone who is here gets a place. Two or more people play without robots; one person alone gets a roomful. */
+  /** Empty seats go to the bench, everyone who is here gets a place. Then as many bots as the lobby asked for. */
   async settle() {
     const { S } = this, had = S.players.some(p => p.bot); let was = S.players.filter(p => !p.bot).length; for (const p of this.people.filter(p => p.away && !p.told)) this.tell(p);
     if (this.here.length < 2 && this.people.some(p => p.away && !p.out && !p.waited)) { const w = this.people.filter(p => p.away && !p.out); await this.wait(w); for (const p of w) p.waited = true; }
     while (!this.here.length && this.people.length) await this.wait(this.people); // nobody at all: the TV waits, however long it takes
-    const here = this.here.sort((a, b) => a.no - b.no), fresh = here.filter(p => !p.sat), solo = here.length === 1; for (const p of S.players.filter(p => p.bot)) if (!solo) S.drop(p);
-    S.bench = this.people.filter(p => p.away); S.players = [...here, ...S.players.filter(p => p.bot)]; for (const p of S.bench) { p.hero.root.visible = false; S.ui.untag(p); } if (solo) this.fill(); for (const p of here) { p.sat = true; p.waited = false; p.hero.setName(p.name); } S.ui.clearChips(); S.dirty = true;
-    if (!was || !here.length) return; if (had && !solo) { S.ui.slam('ROBOTS OUT', `${here.length} real people. That is a staff`, { t: 1.8, size: 'hi', c: '#8fb3a6' }); S.A.play('whistle'); await S.line('Real people. The robots may go in the skip.'); } else if (!had && solo && S.played) await S.line(`Only ${here[0].name} left. Agency robots are filling in.`); else if (fresh.length && S.played) { S.A.play('cheer'); await S.line(`Welcome, ${names(fresh.map(p => p.name))}. We saved you a mop.`); }
+    const here = this.here.sort((a, b) => a.no - b.no), fresh = here.filter(p => !p.sat), solo = here.length === 1, want = this.want(here.length); for (const p of S.players.filter(p => p.bot).slice(want)) S.drop(p);
+    S.bench = this.people.filter(p => p.away); S.players = [...here, ...S.players.filter(p => p.bot)]; for (const p of S.bench) { p.hero.root.visible = false; S.ui.untag(p); } this.fill(want); for (const p of here) { p.sat = true; p.waited = false; p.hero.setName(p.name); } S.ui.clearChips(); S.dirty = true;
+    if (!was || !here.length) return; if (had && !want) { S.ui.slam('BOTS OUT', `${here.length} real people. That is a staff`, { t: 1.8, size: 'hi', c: '#8fb3a6' }); S.A.play('whistle'); await S.line('Real people. The bots may go in the skip.'); } else if (!had && want && solo && S.played) await S.line(`Only ${here[0].name} left. Agency bots are filling in.`); else if (fresh.length && S.played) { S.A.play('cheer'); await S.line(`Welcome, ${names(fresh.map(p => p.name))}. We saved you a mop.`); }
   }
-  fill() { const { S } = this; while (S.players.length < 8 && S.add({ bot: true })); if (S.players.length < 4) { const b = S.bench; S.bench = []; while (S.players.length < 4 && S.add({ bot: true })); S.bench = b; } }
+  fill(want) {
+    const { S } = this, n = () => S.players.filter(p => p.bot).length, one = () => { const i = n(), p = S.add({ bot: true, hero: this.bots.order.find(h => !S.everyone.some(q => q.heroId === h)) }); if (p) p.skill = skill(this.bots.lv[i]); return p; };
+    while (n() < want && one()); if (S.players.length < 2) { const b = S.bench; S.bench = []; one(); S.bench = b; } // every character belongs to somebody who dropped out: borrow one
+  }
   /** One person left, somebody missing: give them a moment before the robots move in. */
   async wait(w) {
     const { S } = this, n = names(w.map(p => p.name)); let go = 0; this.holding = 1; const end = S.now + 20, enough = () => go || this.here.length > 1 || this.here.length && S.now >= end; const skip = () => { go = 1; }; this.card(2, `Waiting for ${n}`, 'Scan the code or open the link again. Your seat is saved.', this.here.length ? [['Play on without them', skip]] : []); for (const p of this.here) { p.ask = skip; S.screen(p, { k: 'choose', q: `Waiting for ${n}`, opts: [{ id: 'go', t: 'Play on without them', c: '#e3a81b' }] }); } await S.until(enough); for (const p of this.here) p.ask = null; this.holding = 0; this.card(0); S.look();
@@ -48,7 +67,7 @@ export class Seats {
   home() { const { S } = this; S.players = this.people.filter(p => !p.away); for (const p of S.bench) if (p.away) { p.hero.root.visible = false; p.chip?.remove(); } S.bench = []; for (const p of S.players) p.sat = true; for (const k in S.heroes) if (k !== 'val' && !S.players.some(p => p.heroId === k)) S.heroes[k].root.visible = false; const b = $('carry'); b.hidden = !this.saved; if (this.saved) b.textContent = carryText(this.saved); }
   // ---------------------------------------------------------------- the phone on the TV can drop out too
   /** set 'pick': there is no list, only points. */
-  save(set, i = 0) { saveNight(set && { ...(set === 'pick' ? { pick: 1, set: [] } : { set }), i, ps: this.people.map(p => ({ name: p.name, hero: p.heroId, tok: p.tok, local: p.local, score: p.score, stats: p.stats })) }); }
+  save(set, i = 0) { saveNight(set && { ...(set === 'pick' ? { pick: 1, set: [] } : { set }), i, bots: { n: this.bots.n, lv: this.bots.lv }, ps: this.people.map(p => ({ name: p.name, hero: p.heroId, tok: p.tok, local: p.local, score: p.score, stats: p.stats })) }); }
   restore() {
     const { S } = this; for (const o of this.saved.ps) { let p = S.players.find(q => o.local ? q.local : q.tok && q.tok === o.tok); if (!p && o.local && S.local) p = S.local; if (!p) { if (!o.tok || !(p = S.add({ name: o.name, hero: o.hero, tok: o.tok, late: true }))) continue; Object.assign(p, { away: true, told: true, awayT: 9 }); } p.score = +o.score || 0; p.sat = true; for (const k in p.stats) p.stats[k] = +o.stats?.[k] || 0; }
   }
