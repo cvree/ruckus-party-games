@@ -54,7 +54,7 @@ export class Arena {
   score(p, n) { (this.tot ||= new Map()).set(p, (this.tot.get(p) || 0) + n); }
   /** Everybody lined up in front of the camera, best in the middle of it, and the points. */
   async finish(groups, sub, facts = []) {
-    const { S, P } = this, w = groups[0][0]; this.on = this.live = 0; this.unghost(); S.ui.panel(); S.ui.help(''); S.ui.untag(); S.ui.unpin(); S.A.speed(1); S.look(); this.lineup?.(w); await S.crown(groups, sub, { shot: !this.lineup, t: 3.4 }); const seen = new Set(); await S.files(facts.filter(f => f && !seen.has(f[0]) && seen.add(f[0])), 4);
+    const { S, P } = this, w = groups[0][0]; this.on = this.live = 0; this.unghost(); S.ui.panel(); S.ui.help(''); S.ui.untag(); S.ui.unpin(); S.A.speed(1); S.look(); this.lineup?.(w); await S.crown(groups, sub, { shot: !this.lineup, t: 3.4, title: this.title }); const seen = new Set(); await S.files(facts.filter(f => f && !seen.has(f[0]) && seen.add(f[0])), 4);
   }
   /** The person with the most of something, if it is worth mentioning. */
   most(f, min = 1) { const p = [...this.P].sort((a, b) => f(b) - f(a))[0]; return p && f(p) >= min ? p : null; }

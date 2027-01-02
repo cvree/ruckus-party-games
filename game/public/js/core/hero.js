@@ -151,6 +151,8 @@ export const POSES = {
   sneeze(P, c, t) { const a = t < .55; P.lx = a ? -.45 : .6; P.sq = a ? 1.15 : .82; P.hl = a ? [-.4, .9, .5] : [-.8, .5, -.4]; P.hr = a ? [.4, .9, .5] : [.8, .5, -.4]; },
   present(P, c, t) { P.hr = [.95, 1.1, .4]; P.lz = -.08; P.hl = [-.3, .5, .5]; P.gl = 'fist'; P.by = abs(sin(t * 4)) * .03; },
   talk(P, c, t) { P.hl = [-.6, .75 + sin(t * 7) * .22, .45]; P.hr = [.6, .75 + sin(t * 8.3 + 1) * .22, .45]; P.by = abs(sin(t * 6)) * .05; P.lz = sin(t * 4.1) * .07; P.sq = 1 + sin(t * 12) * .025; },
+  /** Heaving on a rope. c.a.pull 0 to 1: how hard. */
+  pull(P, c, t) { const k = c.a.pull || 0, j = sin(t * 19 + c.seed) * .05 * k; P.lx = -.3 - k * .38; P.sq = .94 - k * .1 + j; P.by = -.1 * k; P.hl = [-.12, .78 + j, .95 - k * .2]; P.hr = [.16, .74 - j, .72 - k * .2]; P.gl = P.gr = 'fist'; P.fl = [-.26, 0, .4 + k * .12]; P.fr = [.26, 0, .12]; P.fpl = -.3; },
   float(P, c, t) { P.hl = [-.35, 1.95, .1]; P.hr = [.35, 1.95, .1]; P.gl = P.gr = 'fist'; P.fl = [-.15, -.05, .05 + sin(t * 5) * .15]; P.fr = [.15, -.05, .05 - sin(t * 5) * .15]; P.lz = sin(t * 3) * .12; P.sq = 1.08; },
 };
 

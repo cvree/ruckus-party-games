@@ -30,6 +30,12 @@ import { Hugs } from './games/hugs.js';
 import { Menu } from './games/menu.js';
 import { Loaded } from './games/loaded.js';
 import { Claw } from './games/claw.js';
+import { HubertGame } from './games/hubert.js';
+import { Rope } from './games/rope.js';
+import { Garden } from './games/garden.js';
+import { Tug } from './games/tug.js';
+import { Foos } from './games/foos.js';
+import { Count } from './games/count.js';
 import { Picker } from './picker.js';
 import { GUIDE, ORDER } from './guide.js';
 import { carryText } from './core/night.js';
@@ -40,7 +46,7 @@ import { Track } from './core/track.js';
 export const pick = a => a[Math.random() * a.length | 0];
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const $ = id => document.getElementById(id);
-export const GAMES = { finders: Finders, fragile: Fragile, hugs: Hugs, menu: Menu, cereal: Cereal, claw: Claw, sick: Sick, build: Build, loaded: Loaded, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
+export const GAMES = { hubert: HubertGame, rope: Rope, garden: Garden, tug: Tug, foos: Foos, count: Count, finders: Finders, fragile: Fragile, hugs: Hugs, menu: Menu, cereal: Cereal, claw: Claw, sick: Sick, build: Build, loaded: Loaded, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
 for (const id in GAMES) GAMES[id].info = { ...GAMES[id].info, name: GUIDE[id].name, tag: GUIDE[id].tag }; // the words live in guide.js, the phones need them too
 /** Sets that were too dark for a living room with the lights on. */
 const LIT = { trust: 1.45, face: 1.35, enemy: 1.6, slope: 1.25, flinch: 1.15 };
@@ -110,9 +116,11 @@ export class Show {
       if (!p) { (this.full || (this.full = new Set())).add(d.tok); return; } this.full?.delete(d.tok); p.seq = 0; this.dirty = true;
     }
     if (p.away) this.seats.back(p); p.seen = this.now; p.mo = !!d.mo; p.eye = !!d.eye; if (typeof d.art === 'string') p.art = d.art.slice(0, 7000); if (typeof d.cu === 'string') p.cu = d.cu.slice(0, 60); this.clock(p, d.c);
-    if (d.cam && typeof d.cam === 'object') { if (!p.donor) { p.donor = true; this.val_(`${p.name} has given up their phone. ${p.name} still plays, with their whole body. Avert your eyes.`); this.dirty = true; if (this.phase === 'title') this.picker?.draw(); } import('./roomcam.js').then(({ RoomCam }) => { if (p.donor) (this.cam ||= new RoomCam(this)).remote(p, d.cam); }); return; } if (p.donor) { p.donor = false; p.hup = false; if (this.cam?.owner === p) this.cam.stop(); this.dirty = true; } if (Array.isArray(d.ax)) { p.to[0] = clamp(+d.ax[0] || 0, -1, 1); p.to[1] = clamp(+d.ax[1] || 0, -1, 1); } p.btn = !!d.dn;
+    if (d.cam && typeof d.cam === 'object') { if (!p.donor) { p.donor = true; this.val_(`${p.name} has given up their phone. ${p.name} still plays, with their whole body. Avert your eyes.`); this.dirty = true; if (this.phase === 'title') this.picker?.draw(); } import('./roomcam.js').then(({ RoomCam }) => { if (p.donor) (this.cam ||= new RoomCam(this)).remote(p, d.cam); }); return; } if (p.donor) { p.donor = false; p.hup = false; if (this.cam?.owner === p) this.cam.stop(); this.dirty = true; } if (Array.isArray(d.ax)) { p.to[0] = clamp(+d.ax[0] || 0, -1, 1); p.to[1] = clamp(+d.ax[1] || 0, -1, 1); } p.btn = !!d.dn; if (Number.isFinite(d.tap)) this.tapped(p, d.tap);
     if (Array.isArray(d.acts)) for (const a of d.acts) { if (!Array.isArray(a) || !(a[0] > p.seq)) continue; p.seq = a[0]; this.act(p, a[1], a[2]); }
   }
+  /** Mashing. A phone counts its own taps and sends the total, so a lost message loses nothing. A game that wants them has tap(p, n). */
+  tapped(p, n) { const d = n - (p.tapN ?? n); p.tapN = n; if (d > 0 && !this.held) this.game?.tap?.(p, Math.min(d, 9)); }
   act(p, kind, v) {
     if (this.choosing) { if (kind === 'peek' && GUIDE[v]) this.peek(v, p); else if (kind === 'game' && GUIDE[v]) this.choose_(v); else if (kind === 'lucky') this.lucky(); else if (kind === 'done') this.done(true); return; }
     if (this.verdict) { if (kind === 'ready') this.ready(p); else if (kind === 'practice' || kind === 'back' && this.canBack) this.verdict(kind); return; }
@@ -314,7 +322,7 @@ export class Show {
   /** Why a game cannot run right now, or nothing if it can. Every game works from one person (against robots) and from two (without). */
   why(id) { return GAMES[id].info.need?.(this.kit) || ''; }
   setlist() { // a different night every time: something frantic, some lying, a duel, a mess, then the couch gives way
-    const k = this.kit, ok = l => l.filter(g => !this.why(g)), last = this.lastSet || [], one = (l, n = 1) => shuffle(ok(l)).sort((a, b) => last.includes(a) - last.includes(b)).slice(0, n), mates = k.people > 1; const out = [...one(['finders', 'damage', 'slope', 'hugs', 'menu', 'cereal', 'sick'], 2), ...one(['trust', 'loaded']), ...one(['flinch', 'face', 'build']), ...(mates ? ['champs'] : []), ...one(['fetch', 'champs']), ...one(['enemy', 'fragile', 'claw']), 'cushion']; const set = [...new Set(out)], a = set.slice(0, -2), keep = a.filter(g => ['trust', 'loaded', 'flinch', 'face', 'build', 'champs', 'fetch'].includes(g)), act = a.filter(g => !keep.includes(g)); return this.lastSet = [act[0], keep[0], act[1], ...keep.slice(1), ...set.slice(-2)].filter(Boolean);
+    const k = this.kit, ok = l => l.filter(g => !this.why(g)), last = this.lastSet || [], one = (l, n = 1) => shuffle(ok(l)).sort((a, b) => last.includes(a) - last.includes(b)).slice(0, n), mates = k.people > 1; const out = [...one(['finders', 'damage', 'slope', 'hugs', 'menu', 'cereal', 'sick', 'garden', 'rope'], 2), ...one(['trust', 'loaded', 'count']), ...one(['tug', 'foos']), ...one(['flinch', 'face', 'build']), ...(mates ? ['champs'] : []), ...one(['fetch', 'champs']), ...one(['hubert', 'enemy', 'fragile', 'claw']), 'cushion']; const set = [...new Set(out)], a = set.slice(0, -2), keep = a.filter(g => ['trust', 'loaded', 'count', 'flinch', 'face', 'build', 'champs', 'fetch'].includes(g)), act = a.filter(g => !keep.includes(g)); return this.lastSet = [act[0], keep[0], act[1], ...keep.slice(1), ...set.slice(-2)].filter(Boolean);
   }
   async opening() { await this.ui.wipe('val', () => { this.reset(); this.ui.chips(this.players, false); this.W.setMood('day'); this.lineup(this.players, 2.4); this.players.forEach((p, i) => { p.hero.act(['wave', 'cheer', 'dance', 'flex', 'clap', 'smug', 'floss', 'thumbs'][i % 8], 'happy'); this.ui.tag(p); }); this.valAt(0, 5.6); this.E.shot([0, 2.5, 12.4], [0, 2, 4], 30, 1.4, true); }); this.W.hypeG = .9; this.look('Clocked in', 'Watch the TV'); if (this.opened) this.A.play('cheer'); else { this.opened = 1; this.E.dimG = .85; if (this.A.D.cue('wake', { take: 2 })) this.room('cheer', 2.2, { big: 1 }); this.after(.8, () => { this.E.dimG = .4; }); this.after(1.45, () => { this.E.dimG = 0; }); await this.wait(1.6, true); this.E.dimG = 0; } await this.line('Evening. I am Val Volume, floor manager. The last one is in the carpet.'); this.E.shot([0, 4.4, 15.5], [0, 2.2, 0], 36, 1.6); await this.line('You were lost property. Now you are staff. One of you gets to leave. The rest of you get mopped.'); }
   async finale() {
