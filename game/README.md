@@ -53,7 +53,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Sole Survivors | Phone sideways, turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
-Two ways to play. "The full shift" picks a varied night from the list, with the scores between games and a finale. "Pick a game" lets the room choose, again and again: every game still pays points, and "Finish the night" crowns the winner.
+Two ways to play. "Play" picks a varied night from the list, with the scores between games and a finale. "Pick a game" lets the room choose, again and again: every game still pays points, and "Finish the night" crowns the winner.
 
 Before every game a short demo plays beside its three rules and its controls. It starts when everybody is ready, or after 26 seconds. "Practice first" plays the real game without points. The demos are made from the game itself with `tools/demos.mjs`.
 
