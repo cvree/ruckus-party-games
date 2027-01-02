@@ -135,7 +135,7 @@ export class Show {
   /** From the moment a set is up until its game starts, nobody goes anywhere. They can jump and emote, without a sound, to find themselves.
    *  Whatever a game puts on the phones meanwhile is kept in p.want and turns up when it starts. */
   hold() { if (this.held) return; this.held = true; for (const p of this.players) this.lock(p, p.screen); this.ui.help(this.ui.hint); }
-  lock(p, s) { p.want = s; p.screen = { k: 'wait', v: s.w || p.screen.k === 'wait' && p.screen.v || '' }; this.dirty = true; if (p.local) this.pad?.show(p.screen); }
+  lock(p, s) { p.want = s; p.screen = { k: 'wait', v: s.w || p.screen.k === 'wait' && p.screen.v || '', ...(GUIDE[this.gid]?.side ? { side: 1 } : {}) }; this.dirty = true; if (p.local) this.pad?.show(p.screen); }
   unhold() { if (!this.held) return; this.held = false; for (const p of this.players) { p.hero.hi = null; if (p.want) { p.screen = p.want; p.want = null; if (p.local) this.pad?.show(p.screen); } } this.dirty = true; this.ui.help(this.ui.hint); }
   greet(p, kind) {
     const h = p.hero, X = h.root.position; if (kind === 'btn' || kind === 'click') { if (h.jump() && h.root.visible) this.fx.ring(X.x, (h.groundY ?? X.y) + .07, X.z, p.color, 2.2 * Math.max(.7, h.root.scale.x), .45); }

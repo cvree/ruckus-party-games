@@ -5,7 +5,7 @@ import { G, put, sign, text } from '../core/set.js';
 import { merge, at } from '../core/geo.js';
 import { C } from '../core/grunge.js';
 import { Arena, V, pick, loose, floor, grime, HEART } from '../core/arena.js';
-const ALL = ['stock', 'body', 'mag', 'barrel', 'scope', 'horn'], CAP = 100, R = Math.PI / 2;
+const ALL = ['stock', 'body', 'mag', 'barrel', 'scope', 'horn'], CAP = 80, R = Math.PI / 2;
 let GEO; const geos = () => GEO ||= {
   bench: merge([[G.box(2.3, .2, 1.1, .03), '#a8794a', at(0, .95, 0)], [G.box(.2, .95, .9, .02), '#5c6b6f', at(-.95, .46, 0)], [G.box(.2, .95, .9, .02), '#5c6b6f', at(.95, .46, 0)], [G.box(1.8, .5, .1, .02), '#5c6b6f', at(0, .5, .4)], [G.box(.5, .24, .4, .02), '#d9b878', at(-.8, 1.17, .2, 0, .3)], [G.cyl(.05, .05, .5, 5), '#b3261a', at(.8, 1.1, .3, 0, 0, R)]]),
   stock: merge([[G.box(.8, .34, .24, .04), '#a8602c', at(-1.0, -.08, 0, 0, 0, .12)], [G.box(.16, .56, .28, .03), '#5b2d12', at(-1.42, -.14, 0)]]), body: merge([[G.box(1.15, .42, .32, .04), '#ffc21f'], [G.box(.24, .5, .24, .03), '#c98a0a', at(-.2, -.4, 0, 0, 0, -.25)]]), mag: merge([[G.box(.28, .75, .22, .03), '#e0301a', at(.3, -.5, 0, 0, 0, .22)]]),
@@ -43,7 +43,7 @@ export class Build extends Arena {
     const { S, P } = this, n = P.length; for (const p of P) { p.x = p.j = p.jt = p.out = 0; p.shots = p.dmg = p.kills = p.jams = 0; p.lives = n < 4 ? 4 : n < 6 ? 3 : 2; p.pace = 1.15 - p.skill * .6 + Math.random() * .12; }
     await S.intro({ name: 'Some Assembly Required', how: 'Tap the matching part. Finish the gun. Shoot a friend.', song: 'duel', mood: 'day', c: '#ffd21f', set: () => { S.W.solo(true); this.seat(); for (const p of P) this.hearts(p); S.E.shot([-6, 4.6, 11], [0, 1.4, 0], 40, 1, true); S.E.shadowSize(12); } });
     const low = S.local ? 1.5 : 0; S.E.shot(P.length > 4 ? [0, 8.4, 14.6] : [0, 6, 12.4], [0, (P.length > 4 ? .9 : 1.7) - low, -.4 + low * .4], 41, 2.2); this.live = 1; S.look('Get ready', 'Tap the part that matches'); S.val_('Every box contains one gun and one spare screw. The screw is important.'); await S.countdown('BUILD!'); this.on = 1; this.help(S.touch ? '' : '[1] [2] [3] [4] the part that matches'); for (const p of this.up) this.order(p);
-    let hot = 0; await S.until(() => { if (!hot && this.t > 55) { hot = 1; S.A.speed(1.25); } return this.up.length < 2 || this.t > CAP || this.gone_; }); this.on = 0; for (const p of P) { p.ask = null; p.gun.visible = false; } S.ui.unask(); S.look(); await S.wait(.8);
+    let hot = 0; await S.until(() => { if (!hot && this.t > 45) { hot = 1; S.A.speed(1.25); } return this.up.length < 2 || this.t > CAP || this.gone_; }); this.on = 0; for (const p of P) { p.ask = null; p.gun.visible = false; } S.ui.unask(); S.look(); await S.wait(.8);
     const g = S.rank(P, p => p.up ? 1000 + p.lives * 20 + p.dmg : p.out), w = g[0][0], a = this.most(p => p.kills, 2), b = this.most(p => p.shots, 3), c = this.most(p => p.jams, 3); this.lineup = w => { for (const p of g[0]) if (p.up) S.put(p, p.k.x, 0, p.k.z); const X = w.k; S.E.shot([X.x * .85, 3.4, X.z + 8.4], [X.x, 1.7, X.z], 34, 3); };
     await this.finish(g, `${w.shots} guns built, ${w.dmg} friends hit`, [a && [a, 'Customer Service', ` closed ${a.kills} accounts`], b && b !== a && [b, 'Handy', ` built ${b.shots} guns`], c && [c, 'Quality Control', ` jammed ${c.jams} guns from beyond`]]);
   }

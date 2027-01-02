@@ -1,10 +1,16 @@
 {
  "pushes": [
   {
+   "id": "cf0c24d",
+   "at": "2027-01-02T02:50:38Z",
+   "who": "cv",
+   "what": "Your playtest notes: hot potato virus, endless Cereal Killer, calmer hugs, sideways steering, shorter rounds"
+  },
+  {
    "id": "7b7eaa9",
    "at": "2027-01-02T02:45:46Z",
    "who": "cv",
-   "what": "Joining is a name and one button, one person starts the games, everything else is behind More and Settings"
+   "what": "Simpler joining, one person in charge"
   },
   {
    "id": "75c39c7",
@@ -249,6 +255,7 @@
   ],
   "2027-01-02-joining": [
    "7b7eaa9"
-  ]
+  ],
+  "2027-01-02-playtest": []
  }
 }
