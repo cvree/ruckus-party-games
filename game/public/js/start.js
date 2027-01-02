@@ -13,12 +13,12 @@ export const start = root => new Promise(done => {
   const page = (...x) => { const m = el('div', 'mid'); m.append(...x); root.replaceChildren(m); };
   const home = () => {
     const l = el('h1', 'out logo'), crew = el('div', 'crew'); l.append(el('span', 'r', 'Ruck'), el('span', 'u', 'Us')); crew.append(pic('lefty-joy'), pic('ella-joy'), pic('bob-joy'));
-    const n = savedNight(); page(l, crew, ...(n ? [btn('be-back', carryText(n), () => { Motion.ask(); done('host'); }, '#8fb3a6')] : []), btn('be-tv', 'Put it on the TV', cast), btn('be-phone', 'Join a party', () => done('phone'), '#d9cdae'), el('p', 'small', 'One phone goes on the TV. Everyone else joins it. Adults only: cartoon gore and bad language.'));
+    const n = savedNight(); page(l, crew, ...(n ? [btn('be-back', carryText(n), () => { Motion.ask(); done('host'); }, '#8fb3a6')] : []), btn('be-phone', 'Join a game', () => done('phone')), btn('be-tv', 'Start one on a TV', cast, '#d9cdae'), el('p', 'small', 'Adults only. Cartoon gore and bad language.'));
   };
   const cast = () => {
     const ol = el('ol', 'steps'); for (const [t, svg] of IOS ? APPLE : DROID) { const li = el('li', '', t); if (svg) { const s = el('span', 'sym'); s.innerHTML = svg; li.append(s); } ol.append(li); }
     const no = el('details'); no.append(el('summary', '', 'I can’t see my TV')); const ul = el('ul'); for (const t of ['Put the phone and the TV on the same Wi‑Fi.', ...(IOS ? ['On a Roku: Settings, Apple AirPlay and HomeKit, then set AirPlay to On.', 'Still hiding? Restart the Roku from Settings, System.'] : ['On a Roku: Settings, System, Screen mirroring, then choose Prompt.'])]) ul.append(el('li', '', t)); no.append(ul);
-    const top = el('div', 'uptop'), bk = btn('back', '‹ Back', home); bk.className = 'link'; top.append(bk); page(top, el('h1', 'out', 'Wire it up'), ol, btn('on-tv', 'I’m on the TV', async () => { Motion.ask(); try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhones say no, and that is fine */ } done('host'); }), no);
+    const top = el('div', 'uptop'), bk = btn('back', '‹ Back', home); bk.className = 'link'; top.append(bk); page(top, el('h1', 'out', 'Put it on the TV'), ol, btn('on-tv', 'I’m on the TV', async () => { Motion.ask(); try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch { /* iPhones say no, and that is fine */ } done('host'); }), no);
   };
   home();
 });
