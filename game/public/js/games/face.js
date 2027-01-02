@@ -29,9 +29,9 @@ export class Face {
     this.badge = sign(g, 6.1, 1.1, (c, w, h) => { c.fillStyle = C.ink; c.fillRect(0, 0, w, h); text(c, 'STAFF PHOTO', w * .5, h * .54, 92, C.hazard, { max: w * .84 }); }, 0, .95, 1.5, { k: 1.1 });
     const s = this.shutter = new THREE.Group(); s.userData.noBatch = 1; g.add(s); s.position.set(0, OPEN, 1.05); for (let i = 0; i < 9; i++) put(s, G.box(5.9, .64, .2, .07), { color: i % 2 ? '#59584f' : '#66655a', roughness: .6, metalness: .5, rim: .4 }, 0, -2.6 + i * .66, 0).userData.noBatch = 1; for (const y of [-2.98, 2.98]) put(s, G.box(6, .24, .34, .05), { color: C.hazard, roughness: .7 }, 0, y, .04).userData.noBatch = 1;
     sign(s, 4.6, 2, (c, w, h) => { text(c, 'PHOTO', w / 2, h * .28, 118, C.paper, { max: w * .9 }); text(c, 'PENDING', w / 2, h * .74, 104, C.red, { max: w * .96 }); }, 0, .1, .13, { clear: true });
-    // the benches: up to eight, half on each side
-    const n = this.P.length, per = Math.ceil(n / 2), wide = per > 2 ? 2 : 1, rows = Math.ceil(per / wide); this.k = n < 3 ? 2 : n < 5 ? 1.62 : 1.5;
-    this.spots = this.P.map((p, i) => { const side = i % 2 ? 1 : -1, j = i >> 1, row = rows - 1 - Math.floor(j / wide), x = side * (wide > 1 ? j % 2 ? 9.05 : 5.35 : 7), y = rows > 1 ? .5 + row * 4.5 : 2.2, z = .3, w = wide > 1 ? 3.45 : 5;
+    // the benches: half the people on each side, three rows when there are more than eight
+    const n = this.P.length, per = Math.ceil(n / 2), wide = per > 2 ? 2 : 1, rows = Math.ceil(per / wide); this.k = n < 3 ? 2 : n < 5 ? 1.62 : rows > 2 ? 1 : 1.5;
+    this.spots = this.P.map((p, i) => { const side = i % 2 ? 1 : -1, j = i >> 1, row = rows - 1 - Math.floor(j / wide), x = side * (wide > 1 ? j % 2 ? 9.05 : 5.35 : 7), y = rows > 2 ? .2 + row * 3.05 : rows > 1 ? .5 + row * 4.5 : 2.2, z = .3, w = wide > 1 ? 3.45 : 5;
       put(g, G.box(w, .35, 3, .08), RUST, x, y - .18, z); put(g, G.box(w, .14, .12, .04), { color: p.color, roughness: .6, rim: .5 }, x, y - .12, z + 1.52); for (const q of [-1, 1]) put(g, G.box(.18, y + .4, .3, .04), IRON, x + q * (w / 2 - .15), y / 2 - .3, z - 1.2); put(g, G.cyl(.62 * this.k, .7 * this.k, .3, 10), steel, x + .3, y + .12, z - .2);
       return { p, x: x + .3, y: y + .26, z: z - .2, hx: x - w * .36, hy: y, hz: z + 1.05, head: null, v: 0 }; });
   }
@@ -54,7 +54,7 @@ export class Face {
   seat() { const { S } = this; for (const s of this.spots) { S.put(s.p, s.hx, s.hy, s.hz, .5); s.p.hero.root.scale.setScalar(.62); s.p.hero.act('idle', 'happy'); s.p.low = 1; S.ui.tag(s.p, s.p.name, s.p.fv ? Math.round(s.p.fv) : ''); } }
   /** Somebody at this computer has the pad on the right of the screen, so the photo moves to the left of it, at the same size. */
   desk(k = 3) { const x = 3.35, d = 13.2; this.S.E.shot([x, 5.1, d], [x, 4.85, 0], 38, k); this.turn = Math.atan2(x, d); }
-  wide(k = 2.4) { this.turn = 0; this.S.E.shot([0, 5.3, 19.4], [0, 4.75, 0], 38, k); }
+  wide(k = 2.4) { this.turn = 0; this.S.E.shot([0, 5.3, this.P.length > 8 ? 21 : 19.4], [0, 4.75, 0], 38, k); }
   async round(r, id, i) {
     const { S, P } = this, name = S.heroes[id].H.name; this.x = `f${i}${Math.random().toString(36).slice(2, 6)}`; this.on = 0; if (i) await S.ui.wipe(id, () => { S.ui.unpin(); this.drop = this.dropG = OPEN; this.model(id); this.seat(); }); this.want = accident(this.photo.P, r.n); for (const p of P) { p.pulled = null; p.done = 0; p.art = ''; p.hero.act('think', 'confused'); }
     const mine = S.local && !S.local.donor ? S.local : null, rnd = () => S.ui.stat('Face', `${i + 1}/${ROUNDS.length}`); this.drop = this.dropG = SHUT; this.photo.pull(this.want, true); this.photo.bouncy = 1;

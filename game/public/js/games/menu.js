@@ -8,7 +8,8 @@ import { run, steer, dash, apart, fence } from '../core/run.js';
 import { hazard } from '../core/world.js';
 import { C } from '../core/grunge.js';
 import { Arena, pick, loose } from '../core/arena.js';
-const NX = 8, NZ = 6, T = 1.8, N = NX * NZ, X = i => (i % NX - (NX - 1) / 2) * T, Z = i => ((i / NX | 0) - (NZ - 1) / 2) * T, SOUP = -3.6, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), CO = new THREE.Color();
+let NX = 8, NZ = 6, N = 48; // how many lunches the floor has, set by how many people eat
+const T = 1.8, X = i => (i % NX - (NX - 1) / 2) * T, Z = i => ((i / NX | 0) - (NZ - 1) / 2) * T, SOUP = -3.6, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), CO = new THREE.Color();
 const dot = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }, blob = (c, f, pts) => { c.fillStyle = f; c.beginPath(); pts.forEach(p => c.lineTo(...p)); c.closePath(); c.fill(); }, bar = (c, f, x, y, w, h, r = 8) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 /** Six dishes, told apart by colour and by shape. Drawn 128 wide. */
 const DISH = [
@@ -21,7 +22,7 @@ const DISH = [
 ];
 export class Menu extends Arena {
   static info = {};
-  constructor(S) { super(S); this.build(); }
+  constructor(S) { super(S); const n = S.players.length; [NX, NZ] = n < 4 ? [7, 5] : n < 9 ? [8, 6] : n < 11 ? [9, 7] : [10, 7]; N = NX * NZ; this.sz = NX / 8; this.build(); }
   build() {
     const g = this.g; this.tiles = Array.from({ length: N }, (_, i) => ({ i, f: 0, y: 0, v: 0, r: 0, on: 1 }));
     this.slab = new THREE.InstancedMesh(G.box(T * .95, .5, T * .95, .06), mat({ color: '#ffffff', roughness: .7, mute: .25 }), N); this.slab.castShadow = this.slab.receiveShadow = true; for (let i = 0; i < N; i++) this.slab.setColorAt(i, CO.set('#fff'));
@@ -40,10 +41,10 @@ export class Menu extends Arena {
   draw() { const n = DISH.map(() => 0); for (const t of this.tiles) { const s = t.shake ? .05 : 0, a = Math.sin(this.t * 60 + t.i * 7) * s; E.set(t.r + a, 0, a); M.compose(this.v3 ||= new THREE.Vector3(), Q.setFromEuler(E), this.one ||= new THREE.Vector3(1, 1, 1)); M.setPosition(X(t.i), t.y - .26, Z(t.i)); this.slab.setMatrixAt(t.i, M); this.slab.setColorAt(t.i, CO.set(DISH[t.f][1])); M.setPosition(X(t.i), t.y + .012, Z(t.i)); this.tops[t.f].setMatrixAt(n[t.f]++, M); } this.slab.instanceMatrix.needsUpdate = this.slab.instanceColor.needsUpdate = true; this.tops.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true; }); }
   async play() {
     const { S, P } = this; await S.intro({ name: 'Off the Menu', how: 'Get on the dish Val shouts. Everything else falls in the soup.', song: 'galop', mood: 'day', c: C.hazard, set: () => {
-      S.W.solo(true); this.serve(0, 8); this.draw(); P.forEach((p, i) => { const a = i / P.length * 6.283; this.spawn(p, Math.sin(a) * 3.6, Math.cos(a) * 2.6, a + 3.14, .82); p.lives = 2; p.out = 0; p.shoved = 0; this.hearts(p); }); S.E.shot([-5, 7, 15], [0, 0, -1], 40, 1, true); S.E.shadowSize(12); } });
-    S.E.shot([0, 14.4, 14.6], [0, .1, -1.7], 42, 2.2); this.pads(P, 'SHOVE', 0, 'Run to the dish Val shouts'); this.live = 1; this.help('[W] [A] [S] [D] or [mouse] run  [space] shove', 'Run to the dish Val shouts'); S.val_('Lunch. The floor is lunch. I will call a dish. Be on it.'); await S.countdown('LUNCH!'); this.on = 1; this.pads(P, 'SHOVE', 1, 'Run to the dish Val shouts');
+      S.W.solo(true); this.serve(0, 8); this.draw(); P.forEach((p, i) => { const a = i / P.length * 6.283; this.spawn(p, Math.sin(a) * 3.6 * this.sz, Math.cos(a) * 2.6 * this.sz, a + 3.14, .82); p.lives = 2; p.out = 0; p.shoved = 0; this.hearts(p); }); S.E.shot([-5, 7, 15], [0, 0, -1], 40, 1, true); S.E.shadowSize(12 * Math.max(1, this.sz)); } });
+    this.wide([0, 14.4, 14.6], [0, .1, -1.7], 42, 2.2); this.pads(P, 'SHOVE', 0, 'Run to the dish Val shouts'); this.live = 1; this.help('[W] [A] [S] [D] or [mouse] run  [space] shove', 'Run to the dish Val shouts'); S.val_('Lunch. The floor is lunch. I will call a dish. Be on it.'); await S.countdown('LUNCH!'); this.on = 1; this.pads(P, 'SHOVE', 1, 'Run to the dish Val shouts');
     const ck = S.ui.clock(); let last = -1, r = 0; for (; r < 16 && this.up.length > 1 && !this.gone_; r++) {
-      const n = this.up.length; let f; do f = Math.random() * 6 | 0; while (f === last); last = f; if (r) { this.serve(f, Math.max(r > 9 ? 1 : 2, Math.min(9, Math.round(n * (1.25 - r * .11)) + (r < 3 ? 2 : 0)))); this.back(); } else this.serve(f, Math.min(9, n + 3)); await S.wait(r ? .75 : .3);
+      const n = this.up.length; let f; do f = Math.random() * 6 | 0; while (f === last); last = f; if (r) { this.serve(f, Math.max(r > 9 ? 1 : 2, Math.min(13, Math.round(n * (1.25 - r * .11)) + (r < 3 ? 2 : 0)))); this.back(); } else this.serve(f, Math.min(15, n + 3)); await S.wait(r ? .75 : .3);
       this.f = f; this.menu(f); S.A.play(r % 5 ? 'bell' : 'horn', 1.1); S.ui.slam(DISH[f][0] + '!', '', { t: 1.1, size: 'hi', c: DISH[f][2] }); const sec = Math.max(1.9, 3.9 - r * .19), end = this.t + sec; S.ui.panel(ck); let rattle = 0; await S.until(() => { ck.set(end - this.t); if (!rattle && end - this.t < .7) { rattle = 1; S.A.play('creak'); S.breath(end - this.t); for (const t of this.tiles) t.shake = t.f !== f; } return this.t >= end; });
       S.ui.panel(); S.A.play('slam'); S.after(.75, () => { if (this.on && !this.P.some(p => p.fall || p.dunk)) S.A.play('steam'); }); S.E.shake(.35); for (const t of this.tiles) { t.shake = 0; if (t.f !== f) { t.on = 0; t.v = -1 - Math.random() * 2; t.w = (Math.random() - .5) * 5; } } this.f = -1; await S.wait(1.7); this.menu(-1, pick(['NEXT!', 'SECONDS?', 'STILL HUNGRY?', 'NO REFUNDS'])); if (r === 7) { S.A.speed(1.2); S.val_('Portions are getting smaller. Head office.'); }
     }

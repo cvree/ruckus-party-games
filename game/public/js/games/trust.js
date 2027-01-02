@@ -7,7 +7,7 @@ import { merge, at } from '../core/geo.js';
 import { el } from '../ui.js';
 import { pick, shuffle } from '../show.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let GEO;
-const PRIZE = { case: ['Briefcase', 1000], gold: ['Gold bar', 750], cup: ['Trophy', 600], gem: ['Diamond', 500], duck: ['Rubber duck', 350], sand: ['Suspicious sandwich', 250] }, SHORT = { case: 'BRIEFCASE', gold: 'GOLD', cup: 'TROPHY', gem: 'DIAMOND', duck: 'DUCK', sand: 'SANDWICH', door: 'THE EXIT' };
+const PRIZE = { case: ['Briefcase', 1000], gold: ['Gold bar', 750], cup: ['Trophy', 600], gem: ['Diamond', 500], ring: ['Wedding ring', 450], duck: ['Rubber duck', 350], ham: ['Whole ham', 300], sand: ['Suspicious sandwich', 250] }, SHORT = { case: 'BRIEFCASE', gold: 'GOLD', cup: 'TROPHY', gem: 'DIAMOND', ring: 'RING', duck: 'DUCK', ham: 'HAM', sand: 'SANDWICH', door: 'THE EXIT' };
 export const prizes = () => GEO ||= {
   case: merge([[G.box(1.7, 1.1, .5, .12), '#8a4a24'], [G.box(1.76, .1, .54, .04), '#5b2d12'], [G.torus(.26, .06, Math.PI), '#5b2d12', at(0, .54, 0)], [G.box(.22, .2, .1, .04), '#e3a81b', at(-.45, .04, .26)], [G.box(.22, .2, .1, .04), '#e3a81b', at(.45, .04, .26)]]),
   gold: (() => { const g = new THREE.CylinderGeometry(.62, .92, .56, 4, 1).toNonIndexed().rotateY(Math.PI / 4).scale(1.2, 1, .68); g.computeVertexNormals(); return g; })(),
@@ -15,13 +15,15 @@ export const prizes = () => GEO ||= {
   cup: merge([[G.lathe('cup', [[0, -.05], [.14, 0], [.16, .1], [.4, .3], [.56, .62], [.6, 1], [.54, 1], [.48, .62], [0, .3]]), '#ffffff'], [G.torus(.26, .06), '#ffffff', at(-.62, .66)], [G.torus(.26, .06), '#ffffff', at(.62, .66)], [G.cyl(.12, .2, .3, 20), '#ffffff', at(0, -.18)], [G.box(.8, .3, .8, .06), '#6b3a1d', at(0, -.45)]]),
   duck: sculpt((x, y, z, c) => { c.add(D.ell(x, y, z, .72, .46, .56), 0, '#ffd21f').add(D.sphere(x - .34, y - .58, z, .38), .16, '#ffd21f').add(D.cap(x, y, z, -.5, .1, 0, -.86, .36, 0, .2, .06), .14, '#ffd21f').add(D.ell(x - .74, y - .52, z, .22, .08, .17), .02, '#ff7a1a').add(D.ell(x + .05, y - .1, Math.abs(z) - .46, .34, .2, .12), .05, '#ffbf12').add(D.sphere(x - .55, y - .7, Math.abs(z) - .24, .075), .004, '#1c0a33'); }, [-1, -.55, -.7, 1.05, 1.05, .7], .055),
   sand: sculpt((x, y, z, c) => { const w = .05 * Math.sin(Math.atan2(z, x) * 9); c.add(D.box(x, y + .3, z, .8, .13, .55, .12), 0, '#d99a4e').add(D.box(x, y + .1, z, .88 + w, .05, .62 + w, .05), .02, '#6fe05c').add(D.box(x + .03, y - .02, z, .8, .07, .55, .06), .02, '#a86a5a').add(D.box(x - .02, y - .14, z, .86 - w, .04, .6 - w, .04), .02, '#e3a81b').add(D.ell(x, y - .22, z, .84, .36, .58) < 0 && y < .16 ? 1 : D.ell(x, y - .22, z, .84, .36, .58), .03, '#eab567'); for (const s of [-1, 1]) c.add(D.sphere(x - s * .26, y - .5, z - .34, .15), .01, '#ffffff').add(D.sphere(x - s * .24, y - .5, z - .47, .07), .004, '#1c0a33'); }, [-1.05, -.55, -.8, 1.05, .8, .8], .05),
+  ring: merge([[G.torus(.6, .13), '#e3a81b', at(0, -.1, 0)], [G.cone(.3, .34, 8), '#58dcff', at(0, .72, 0, Math.PI)], [G.cyl(.2, .3, .14, 8), '#b8f0ff', at(0, .96, 0)], [G.cyl(.16, .1, .14, 8), '#c98a0a', at(0, .56, 0)]]),
+  ham: merge([[G.ball(.66, 14), '#c8506a', at(-.16, 0, 0, 0, 0, 0, 1.15, .9, .9)], [G.ball(.5, 12), '#ff9fb0', at(-.52, 0, .12, 0, 0, 0, .8, .95, .95)], [G.cyl(.14, .14, .7, 8), '#f4e6d0', at(.72, .12, 0, 0, 0, -1.3)], [G.ball(.17, 8), '#f4e6d0', at(1.02, .3, 0)], [G.ball(.17, 8), '#f4e6d0', at(1.08, .06, 0)]]),
   dome: new THREE.SphereGeometry(1.2, 32, 16, 0, 6.3, 0, Math.PI / 2),
 };
-export const LOOKS = { case: { vertexColors: true, roughness: .5, pat: 'scuff', bump: .01 }, gold: { ...gold, clearcoat: 1 }, gem: { color: '#58dcff', roughness: .02, metalness: .25, clearcoat: 1, rim: 1.4, emissive: '#1c8bff', emissiveIntensity: .35 }, cup: { ...gold, vertexColors: true }, duck: { vertexColors: true, roughness: .25, clearcoat: 1 }, sand: { vertexColors: true, roughness: .7 } };
+export const LOOKS = { case: { vertexColors: true, roughness: .5, pat: 'scuff', bump: .01 }, gold: { ...gold, clearcoat: 1 }, gem: { color: '#58dcff', roughness: .02, metalness: .25, clearcoat: 1, rim: 1.4, emissive: '#1c8bff', emissiveIntensity: .35 }, cup: { ...gold, vertexColors: true }, duck: { vertexColors: true, roughness: .25, clearcoat: 1 }, sand: { vertexColors: true, roughness: .7 }, ring: { vertexColors: true, roughness: .2, metalness: .5, clearcoat: 1 }, ham: { vertexColors: true, roughness: .5 } };
 
 export class Trust {
   static info = { with: k => k.secret ? '' : 'Best with friends on their own phones' };
-  constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; const n = S.players.length; this.ids = n < 4 ? ['sand', 'gem', 'case'] : n < 5 ? ['sand', 'gem', 'gold', 'case'] : n < 7 ? ['sand', 'duck', 'gem', 'gold', 'case'] : ['sand', 'duck', 'gem', 'cup', 'gold', 'case']; this.build(); }
+  constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; const n = S.players.length; this.ids = n < 4 ? ['sand', 'gem', 'case'] : n < 5 ? ['sand', 'gem', 'gold', 'case'] : n < 7 ? ['sand', 'duck', 'gem', 'gold', 'case'] : n < 9 ? ['sand', 'duck', 'gem', 'cup', 'gold', 'case'] : ['sand', 'ham', 'duck', 'ring', 'gem', 'cup', 'gold', 'case']; this.build(); }
   build() {
     const g = this.g, N = this.ids.length, wide = 19; put(g, G.box(46, 1, 30, .1), { color: '#2a2620', roughness: .95, pat: 'velvet', p: [0, 6, 0, 0], rim: .3 }, 0, -.5, 0); put(g, G.box(7, .06, 14, .03), { color: '#5a1c14', roughness: .95, pat: 'velvet', p: [0, 9, 0, 0] }, 0, .02, 6); for (const s of [-1, 1]) put(g, G.box(.24, .08, 14, .03), gold, s * 3.5, .04, 6);
     put(g, G.box(wide + 3, 1.1, 4.4, .16), { color: '#6b2a12', roughness: .4, clearcoat: .8, pat: 'wood', p: [.8, .5, 0, 0] }, 0, .55, -2.8); put(g, G.box(wide + 3.2, .16, 4.6, .07), gold, 0, 1.08, -2.8);
@@ -36,7 +38,7 @@ export class Trust {
   home(p) { const P = this.S.players, i = P.indexOf(p), n = P.length; return [(i - (n - 1) / 2) * Math.min(2.5, 15.6 / n), 0, 3.4 - (n > 6 && i % 2 ? 1.3 : 0)]; }
   worth(s) { return s.v * (this.r === 2 ? 2 : 1); }
   opts() { return [...this.slots].reverse().map(s => ({ id: s.id, n: PRIZE[s.id][0], v: this.worth(s) })); }
-  price(s) { this.S.ui.pin('p' + s.id, () => s.gone ? null : V(s.x, 4.62, -2.8), 'price' + (this.r === 2 ? ' x2' : ''), PRIZE[s.id][0], el('b', '', this.worth(s))); }
+  price(s) { this.S.ui.pin('p' + s.id, () => s.gone ? null : V(s.x, 4.62, -2.8), 'price' + (this.r === 2 ? ' x2' : ''), this.ids.length > 6 && s.id === 'sand' ? 'Sandwich' : PRIZE[s.id][0], el('b', '', this.worth(s))); }
   async play() {
     const { S } = this, P = S.players; P.forEach(p => { p.loot = 0; p.log = []; p.clean = 0; p.boom = 0; });
     await S.intro({ name: 'Trust Issues', how: 'Pick a prize in secret. If two of you pick the same one, it goes off in your faces.', song: 'sneak', mood: 'gold', c: '#e3a81b', set: () => { S.W.solo(true); P.forEach(p => { S.put(p, ...this.home(p)); p.hero.act('idle', pick(['sly', 'smug', 'happy'])); }); S.E.shot([0, 6.4, 20], [0, 4, 0], 36, 2, true); S.E.shadowSize(15); } });
