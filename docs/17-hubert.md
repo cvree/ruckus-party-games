@@ -22,6 +22,7 @@ He drank the water to cool himself (The Last Drop), turns the rope (Live Wire), 
 | `garden` | The Last Drop | Stand under the leaking bath, biggest plant wins | 60 s |
 | `tug` | Tug of Gore | Two teams mash, hands off when he looks, losers are shredded | 30 to 75 s |
 | `foos` | Eye on the Ball | Table football from the pole's point of view | 40 to 90 s |
+| `plug` | Pull the Plug | Everybody against him at the end of the night: hammers in his eye, then all pull his plug | 50 to 90 s |
 | `count` | Head Count | Count what runs past, closest wins, three rounds | 80 to 90 s |
 
 Lengths are from simulated players, 2 to 12.
@@ -40,4 +41,4 @@ Real thumbs, a real TV's delay in Live Wire, whether easy and medium bots feel r
 
 ## Where he could go
 
-Nothing below is built. He could interrupt an ordinary game for five seconds, hold the door at the EXIT on the board, or be the finale everybody fights together.
+Nothing below is built. He could interrupt an ordinary game for five seconds, or hold the door at the EXIT on the board. (The finale everybody fights together was built on 2027-01-02: `plug`.)

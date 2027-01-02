@@ -11,6 +11,7 @@ const WORDS = {
   '1262269': 'Two more goodbyes for Val', b462871: 'Factory makeover, gore switch, party energy', '508c99b': 'New game: Face Value', db3729b: 'Face Value update', '204d1db': 'Harder tire, easier Face Value, more Fetch! colors, volume slider',
   '0708b6f': 'Fewer stutters, more drawing colors, new portraits', '6de9617': 'Eight new games, 18 now', '6a1c03f': 'Pick a game, practice rounds, demos', '9eb80bc': 'Patch notes',
   dc3c6d4: 'Patch notes say who and when', a82e5da: 'New main screen, sharp and easy to read', '98a14be': 'Fits every phone now', '9bec65b': 'Nobody moves until GO', '25db862': 'Turn the sound up: 58 new sounds', '9a62b00': 'Tidying up', '87cf404': 'New character: Ella',
+  cf0c24d: 'Your playtest notes, fixed', '770f89e': 'Six new games and Hubert', '86665a4': 'Up to 12 players, maps that fit',
   b10949f: 'Voice lines are extremely rare', '0f62b04': 'Only Lefty, the battery and the sock can talk', '1644461': 'Everybody is a household item: new Crumbs and Bob', e55a795: 'You pick the bots', '7b7eaa9': 'Simpler joining, one person in charge',
 };
 // which pushes a sheet is about, when that is not simply the push that added the sheet

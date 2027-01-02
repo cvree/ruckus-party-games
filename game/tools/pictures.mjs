@@ -8,7 +8,7 @@ let pw; try { pw = await import('playwright'); } catch { pw = createRequire(proc
 const { chromium } = pw.default || pw, OUT = path.join(import.meta.dirname, '../public/img'), URL_ = process.env.URL || 'http://localhost:4321/', only = process.argv.slice(2);
 const HEROES = ['ella', 'lefty', 'queenie', 'argyle', 'doublea', 'tuppence', 'crumbs', 'bob', 'ella2', 'lefty2', 'queenie2', 'argyle2', 'doublea2', 'tuppence2', 'crumbs2', 'bob2', 'val'], kin = id => id.replace(/2$/, ''); // a 2 is the same character in other colors
 // game: [seconds in, seed]. Change the seconds if a picture caught a dull moment
-const CARDS = { hubert: 24, rope: 14.5, garden: 18, tug: 7, foos: 9, count: 11.5, finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, face: 8, cushion: 10, champs: 30, damage: 12, fragile: 15, hugs: 13, menu: 13.5, cereal: 9.5, claw: 12, sick: 17, build: 11, loaded: 9 };
+const CARDS = { plug: 12, hubert: 24, rope: 14.5, garden: 18, tug: 7, foos: 9, count: 11.5, finders: 21, trust: 12, flinch: 12, enemy: 15, fetch: 15, slope: 13, face: 8, cushion: 10, champs: 30, damage: 12, fragile: 15, hugs: 13, menu: 13.5, cereal: 9.5, claw: 12, sick: 17, build: 11, loaded: 9 };
 // everybody's everyday face: [pose, face, turned, seconds in, how wide the lens is, height it looks at, where the eyes go]
 const TALL = { ella: [15.2, 1.62] }; // who does not fit the ordinary frame: [lens, height it looks at]
 // The last one is where the hands go, for this picture only: { hl, hr } left and right as [x, y, z], { gl, gr } the glove, hrUp the right one upright. The picker is a square that shows

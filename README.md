@@ -37,7 +37,8 @@ Open **https://cvree.github.io/ruckus-party-games/** on an iPhone, tap **Put it 
 | [14 First prototype prompt](docs/14-first-prototype-prompt.md) | 25 Claude Code prompt |
 | [15 Sound](docs/15-sound.md) | What every game sounds like, where to tune it, tests |
 | [16 Ella](docs/16-ella.md) | The first of the new cast: who she is, how she looks and sounds, how to add the next one |
-| [17 Hubert](docs/17-hubert.md) | The villain, and the six games around him |
+| [17 Hubert](docs/17-hubert.md) | The villain, and the games around him |
+| [18 Motion games research](docs/18-motion-games-research.md) | Added 24 December: best-loved party games, Roblox, ranked motion games |
 | [Sources](docs/sources.md) | Every external link used |
 
 Data: [`data/minigames.json`](data/minigames.json) and [`data/minigame-scores.csv`](data/minigame-scores.csv).
