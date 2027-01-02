@@ -5,7 +5,7 @@ import { G, put, sign, text } from '../core/set.js';
 import { merge, at } from '../core/geo.js';
 import { C } from '../core/grunge.js';
 import { Arena, V, pick, loose, floor, grime, flat, HEART } from '../core/arena.js';
-const R = Math.PI / 2, CARDS = [{ id: 'live', n: 'Live', v: 'It goes off' }, { id: 'dud', n: 'Dud', v: 'It does not' }], CAP = 80;
+const R = Math.PI / 2, CARDS = [{ id: 'live', n: 'Live', v: 'It goes off' }, { id: 'dud', n: 'Dud', v: 'It does not' }], CAP = 65;
 let GEO; const geos = () => GEO ||= {
   base: merge([[G.cyl(1.25, 1.6, .5, 10), '#3a3833', at(0, .25, 0)], [G.cyl(.7, .9, .7, 10), '#6d746f', at(0, .8, 0)], ...[0, 1, 2, 3, 4, 5].map(i => [G.cyl(.12, .12, .14, 6), '#e3a81b', at(Math.sin(i * 1.047) * 1.3, .52, Math.cos(i * 1.047) * 1.3)])]),
   gun: merge([[G.box(1.2, .95, 1.5, .08), '#7a3d1c', at(0, 0, -.1)], [G.cyl(.4, .46, 2.2, 9), '#3a3833', at(0, .05, 1.6, R)], [G.cyl(.56, .56, .45, 9), '#e3a81b', at(0, .05, 2.6, R)], [G.cyl(.3, .3, .47, 9), '#14110d', at(0, .05, 2.62, R)], [G.box(1.26, .2, .3, .03), '#e3a81b', at(0, .3, -.3)], [G.ball(.2, 7), '#f4efdc', at(-.35, .56, .62)], [G.ball(.2, 7), '#f4efdc', at(.35, .56, .62)], [G.ball(.1, 6), '#14110d', at(-.35, .58, .78)], [G.ball(.1, 6), '#14110d', at(.35, .58, .78)]]),

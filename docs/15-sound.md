@@ -53,9 +53,9 @@ Most repeated is what a player hears most. "New" is what this update added; the 
 | **Fragile** `fragile.js` | The sniper's shot | The right box: somebody bursts, gasp | Hit nothing: a bolt rolls away | An empty box: crash, silence, one cough, laugh | Home, and the reward |
 | **Free Hugs** `hugs.js` | Dash | Caught a robot: latch, then a throw | The robot misses: clang, laugh | It leaps: spring and a held breath | Thrown robot: clang. Wriggled free: steam |
 | **Off the Menu** `menu.js` | Hops and bumps | Still on the right tile: steam | In the soup: splat, laugh | Tiles rattle: creak and silence | Last one dry |
-| **Cereal Killer** `cereal.js` | The ping you send | Getting away from the harvester: steam | Into the harvester: grind, a spring, laugh | It comes near you: creak | First one out, and the reward |
+| **Cereal Killer** `cereal.js` | The ping you send | Getting away from the harvester: steam | Into the harvester: grind, a spring, laugh | It comes near you: creak | Further than the record, and the reward |
 | **Claw Enforcement** `claw.js` | Claw moves: tick | In the bin: crash, grind, cheer | A miss: clang | Letting go: steam and silence | Nobody wins it: a big aww |
-| **Sick Leave** `sick.js` | Squish and coughs, no closer than 2.6 s | A cure: a short puff of steam, 2.4 s apart | Every third catch is a sneeze, laugh | A desk with pills lights up: relay | Everybody ill: three coughs from three sides |
+| **Sick Leave** `sick.js` | Squish when it is passed on, a sneeze no closer than 2.6 s | Getting rid of it: the reward | It bursts: blast, squish, gasp | It ticks faster and faster as it swells | Two left: the music speeds up, gasp |
 | **Some Assembly Required** `build.js` | A latch for each part, rising | Aimed: clang | Wrong part: refusal, on the phone too | Jammed: grind | Somebody comes apart: bits, a bolt, a laugh |
 | **Loaded Question** `loaded.js` | Latch | Survived your own shot: cheer | A dud: click, then a very small official horn | Trigger: drum and a held breath | Live: blast, gasp |
 | **End of a game** `show.js` | | | | A moment of nothing first | Fanfare, their reward, Lefty's voice if it is Lefty, then the shelves |

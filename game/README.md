@@ -38,9 +38,9 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Fragile | Joystick only. The guard slides to aim and presses FIRE | Go home in a cardboard box. Standing still, you are post. Moving, you have legs, and a friend has a gun. | WASD or mouse, space |
 | Free Hugs | Joystick and DASH, which turns into THROW | A cuddle robot leaps on people and squeezes. Dodge it, pick it up while it is dizzy, throw it at somebody. Out? Point it at people. | WASD or mouse, space |
 | Off the Menu | Joystick and SHOVE | The floor is lunch. Val shouts a dish and everything else falls in the soup. Fewer safe tiles every time. Out? Drop hams. | WASD or mouse, space |
-| Cereal Killer | Joystick and PING | Run at the camera through a hidden minefield with a combine harvester behind you. PING shows the mines for a moment. Harvested people plant more. | WASD, space |
+| Cereal Killer | Joystick and PING | Run at the camera through a hidden minefield with a combine harvester behind you. PING shows the mines for a moment. The field never ends and the harvester gets faster: whoever gets furthest in two runs wins. Harvested people plant more. | WASD, space |
 | Claw Enforcement | One lever each. The prize gets a joystick | Friends share the controls of a claw machine and try to drop you in the bin. Swing the cage and smash their booths. | WASD, space |
-| Sick Leave | Joystick and DASH | One person is ill and one touch passes it on. Pills in the glowing desks cure you, or cure whoever touches you. Longest healthy wins. With 2 or 3 people it is simply passed around. | WASD or mouse, space |
+| Sick Leave | Joystick and DASH | Hot potato with a virus. Touch somebody to pass it on. It swells, and whoever holds it when it bursts is dead. Last one alive wins. Two or three go round when there are many people. | WASD or mouse, space |
 | Some Assembly Required | Tap the part that matches, then tap a face | Build a flat-pack gun, shoot a friend, build another. Out? Jam somebody's gun. | 1 to 4, click |
 | Loaded Question | Hold a card to load it, tap a face to shoot | Everybody secretly loads a live shell or a dud. The shell shows who loaded it, and you choose who it points at. A dud on yourself wins a heart. | click |
 | Trust Issues | Sealed cards, held down to lock | Everyone grabs a prize in secret. Same pick as somebody else and nobody gets it. Three rounds, the last one doubles. | click |
@@ -49,8 +49,8 @@ Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm star
 | Fetch! | Point the camera at something that color | Color hunt in the real room, then show and tell. | color mixer |
 | Unqualified Champions | Draw, or type what it is | One person draws, everyone else guesses. A faster guess is worth more, and the artist earns from every right answer. | mouse, letters |
 | Property Damage | Joystick and SMASH | Smash the floor out from under each other. One fall and you are out. Last one standing wins the floor, best of three. Fell? Drop pianos through theirs. | WASD, space |
-| Face Value | Drag eight points on a face | A staff photo of somebody badly stretched. Pull your copy into the same shape in 30 seconds, twice. Marked out of 100. | mouse |
-| Sole Survivors | Turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
+| Face Value | Drag eight points on a face | A staff photo of somebody badly stretched. Pull your copy into the same shape in 25 seconds, twice. Marked out of 100. | mouse |
+| Sole Survivors | Phone sideways, turn it like a steering wheel, tap HOP | A downhill race in slippers. | A D, space |
 | The Last Cushion | Joystick and SHOVE | Shove everyone off a sinking couch. The fallen drop pies. Double points. | WASD or mouse, space |
 
 Two ways to play. "Play" picks a varied night from the list, with the scores between games and a finale. "Pick a game" lets the room choose, again and again: every game still pays points, and "Finish the night" crowns the winner.

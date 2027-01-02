@@ -7,7 +7,7 @@ const clamp = (v, a = -1, b = 1) => min(b, max(a, v)), wrap = a => atan2(sin(a),
 const page = () => ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360;
 export class Motion {
   constructor() {
-    this.at = 0; this.u = null; this.zero = null; this.mode = '';
+    this.at = 0; this.side = 0; this.u = null; this.zero = null; this.mode = '';
     this.f = e => { if (e.beta === null || e.gamma === null) return; this.at = performance.now(); this.read(e.alpha || 0, e.beta, e.gamma); };
     addEventListener('deviceorientation', this.f);
   }
@@ -33,10 +33,13 @@ export class Motion {
   }
   /** A shaky hand is not an instruction: ignore the first degree or two, start gently, and smooth out the rest. */
   calm(x, y) { const f = v => { const a = min(1, max(0, abs(v) - .05) / .95); return Math.sign(v) * a ** 1.3; }, t = performance.now(), k = 1 - Math.exp(-min(100, t - (this.ct || 0)) / 55), o = this.co ||= [0, 0]; this.ct = t; o[0] += (f(x) - o[0]) * k; o[1] += (f(y) - o[1]) * k; return [clamp(o[0]), clamp(o[1])]; }
+  /** Which way round it is held sideways: 1 with its top to the left, -1 to the right, 0 when it is not. For pages that turn themselves (core/side.js). */
+  get roll() { const u = this.ok && this.u; return !u || abs(u.x) < .4 || abs(u.x) < abs(u.y) ? 0 : Math.sign(u.x); }
   wheel(u) {
-    const flat = hypot(u.x, u.y), th = atan2(-u.x, u.y), z = this.zero ||= { b: round(th / (PI / 2)) * PI / 2, r: asin(clamp(-u.sx)), t: 0 }; let s = wrap(th - z.b) / (42 * R);
+    const sx = this.side ? -this.side * u.y : u.sx; // the picture is turned and the page is not
+    const flat = hypot(u.x, u.y), th = atan2(-u.x, u.y), z = this.zero ||= { b: round(th / (PI / 2)) * PI / 2, r: asin(clamp(-sx)), t: 0 }; let s = wrap(th - z.b) / (42 * R);
     if (flat > .5 && abs(s) > 1.9) { if (!z.t) z.t = performance.now(); else if (performance.now() - z.t > 700) this.zero = null; } else z.t = 0; // turned the phone round mid-race
-    const k = clamp((flat - .3) / .25, 0, 1), f = (asin(clamp(-u.sx)) - z.r) / (34 * R); s = s * k + f * (1 - k); return [this.calm(s, 0)[0], 0];
+    const k = clamp((flat - .3) / .25, 0, 1), f = (asin(clamp(-sx)) - z.r) / (34 * R); s = s * k + f * (1 - k); return [this.calm(s, 0)[0], 0];
   }
   point() {
     if (!this.zero) this.zero = { up: this.top[2] > .82 }; const z = this.zero, v = z.up ? this.back : this.top, h = atan2(v[0], v[1]), p = asin(clamp(v[2])); z.h ??= h; z.p ??= p; const H = 19 * R, P = 12 * R; let x = wrap(h - z.h) / H, y = (p - z.p) / P;

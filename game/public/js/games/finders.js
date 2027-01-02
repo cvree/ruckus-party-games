@@ -17,7 +17,7 @@ const geos = () => GEO ||= {
 // how far out a thing lies is what it is worth
 const ZONE = [[-5.2, -.9, 10], [.2, 4.9, 25], [6, 10.2, 50]], KIND = { button: 10, duck: 25, gem: 25, cup: 50, case: 50, gold: 100 }, SIZE = { button: .78, duck: .78, gem: .72, cup: .85, case: .68, gold: .92 }, NEAR = [['button'], ['duck', 'gem'], ['cup', 'case']], BUT = ['#b3412f', '#5a7a86', '#e3a81b', '#a87a6a', '#ffffff'];
 // each time it comes, it gives you less time and moves faster: [seconds until it wakes, seconds to cross the carpet]
-const WAKE = [[9.5, 5.2], [9, 4.6], [8.5, 4.1], [8.5, 3.7]], WARN = 2.2;
+const WAKE = [[8.5, 5.2], [7.8, 4.6], [7.2, 4.1], [7.2, 3.7]], WARN = 2.2;
 
 export class Finders {
   static info = { verb: 'GRAB IT' };

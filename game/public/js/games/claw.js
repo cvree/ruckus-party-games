@@ -7,7 +7,7 @@ import { hazard } from '../core/world.js';
 import { canvasTex } from '../core/materials.js';
 import { C } from '../core/grunge.js';
 import { Arena, V, pick, loose, floor, grime, flat } from '../core/arena.js';
-const HX = 7.2, Z0 = -3.4, Z1 = 3.4, SEC = 30, TOP = 8.2, HANG = 1.9, HOLE = 1.5, R = Math.PI / 2, W2 = 5.2, KO = 5;
+const HX = 7.2, Z0 = -3.4, Z1 = 3.4, SEC = 25, TOP = 8.2, HANG = 1.9, HOLE = 1.5, R = Math.PI / 2, W2 = 5.2, KO = 5;
 const JOB = { x: ['LEFT / RIGHT', '#5fa8e8'], z: ['BACK / FORTH', '#5fbf4a'], d: ['DROP', '#e0301a'], zd: ['BACK / FORTH + DROP', '#5fbf4a'], xzd: ['THE LOT', '#ffc21f'] };
 let GEO; const geos = () => GEO ||= {
   booth: merge([[G.box(2.1, 1.05, .3, .04), '#ffffff', at(0, .5, .75)], [G.box(.2, 2.6, 1.5, .03), '#6d746f', at(-1.05, 1.3, 0)], [G.box(.2, 2.6, 1.5, .03), '#6d746f', at(1.05, 1.3, 0)], [G.box(2.5, .22, 1.8, .03), '#ffffff', at(0, 2.7, 0)], [G.cyl(.06, .06, .6, 5), '#c9d3ea', at(0, 1.3, .7)], [G.ball(.16, 7), '#e0301a', at(0, 1.62, .7)]]),
