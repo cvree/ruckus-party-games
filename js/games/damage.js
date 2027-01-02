@@ -25,7 +25,7 @@ export class Damage {
   static info = {};
   constructor(S) {
     this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.y = 0; this.crack = crackTex(); this.kit = new Map(); this.ghosts = new Map();
-    const n = S.players.length; [this.W, this.D, this.zoom] = n < 4 ? [7, 5, .74] : n < 6 ? [9, 6, .88] : [11, 7, 1]; this.N = this.W * this.D; this.HW = this.W * T / 2; this.HD = this.D * T / 2; // a small room for a small party
+    const n = S.players.length; [this.W, this.D, this.zoom] = n < 3 ? [6, 5, .7] : n < 4 ? [7, 5, .74] : n < 6 ? [9, 6, .88] : n < 9 ? [11, 7, 1] : n < 11 ? [12, 8, 1.1] : [13, 9, 1.2]; this.N = this.W * this.D; this.HW = this.W * T / 2; this.HD = this.D * T / 2; // a small room for a small party
     const m = new THREE.Mesh(new THREE.PlaneGeometry(190, 190).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: roofTex(), color: '#8a867c', fog: false })); m.position.set(6, -66, -10); m.rotation.y = .3; m.userData.noBatch = 1; this.g.add(m); // a long way down
     this.slab = G.box(T * .965, .42, T * .965, .09); this.piano = merge([B(2, .35, 1.5, '#14110d', 0, .95), B(2, .2, .5, '#14110d', 0, .78, .85), B(1.7, .08, .3, '#d9cdae', 0, .92, .9), B(1.9, .08, 1.4, '#2b1a10', 0, 1.6, -.4, .6), Y(.09, .07, .8, '#ffc21f', -.8, .4, .6), Y(.09, .07, .8, '#ffc21f', .8, .4, .6), Y(.09, .07, .8, '#ffc21f', 0, .4, -.5)]);
   }
@@ -80,7 +80,7 @@ export class Damage {
   stand(p, j) { runner(p, this.tx(j), this.tz(j), Math.atan2(-this.tx(j), -this.tz(j))); p.up = !p.away; p.falling = null; p.out = 0; p.goal = undefined; }
   async play() {
     const { S } = this, P = S.players, n = P.length, go = g => { for (const p of P) S.screen(p, { k: 'stick', btn: 'SMASH', go: g }); };
-    await S.intro({ name: 'Property Damage', how: 'Smash the floor out from under them. Last one standing wins.', song: 'galop', mood: 'day', c: C.red, set: () => { S.W.solo(true); this.f = this.floor(0); const sp = this.spots(n); P.forEach((p, i) => { p.won = p.beat = p.drops = p.tiles = p.holes = 0; this.gear(p); S.put(p, this.tx(sp[i]), TOP, this.tz(sp[i])); p.hero.root.scale.setScalar(.84); this.stand(p, sp[i]); p.hero.act('idle', pick(['happy', 'angry', 'sly'])); this.tag(p); }); S.E.shot([0, 7, 20], [0, .6, 0], 40, 1, true); S.E.shadowSize(12); } });
+    await S.intro({ name: 'Property Damage', how: 'Smash the floor out from under them. Last one standing wins.', song: 'galop', mood: 'day', c: C.red, set: () => { S.W.solo(true); this.f = this.floor(0); const sp = this.spots(n); P.forEach((p, i) => { p.won = p.beat = p.drops = p.tiles = p.holes = 0; this.gear(p); S.put(p, this.tx(sp[i]), TOP, this.tz(sp[i])); p.hero.root.scale.setScalar(.84); this.stand(p, sp[i]); p.hero.act('idle', pick(['happy', 'angry', 'sly'])); this.tag(p); }); S.E.shot([0, 7, 20], [0, .6, 0], 40, 1, true); S.E.shadowSize(12 * Math.max(1, this.zoom)); } });
     this.cam(2); S.ui.help(S.local ? S.touch ? 'Left thumb runs, right thumb smashes' : '[W] [A] [S] [D] or [mouse] run  [space] or [click] smash' : '');
     const fl = S.ui.stat('Floor'), inn = S.ui.stat('Still up');
     for (let i = 0; i < 3; i++) {

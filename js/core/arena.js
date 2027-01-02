@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { runner, fence } from './run.js';
 import { clamp } from './sdf.js';
+import { size } from './room.js';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const pick = a => a[Math.random() * a.length | 0];
 export const HEART = '♥\ufe0e';
@@ -18,7 +19,11 @@ export function floor(g, w, d, draw, { px = 48, x = 0, z = 0, y = .01, rough = .
 export const grime = (c, w, h, n = 260, cols = ['#14110d', '#7a3d1c'], a = .13) => { c.save(); c.globalAlpha = a; for (let i = 0; i < n; i++) { c.fillStyle = cols[i % cols.length]; c.beginPath(); c.arc(i * 379 % w, i * 211 % h, 4 + i % 9 * 3, 0, 7); c.fill(); } c.restore(); };
 
 export class Arena {
-  constructor(S) { this.S = S; this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.y = 0; this.on = this.live = 0; this.ghosts = new Map(); S.E.u.exposure.value = 1.22; document.getElementById('hud').dataset.side = 1; }
+  constructor(S) { this.S = S; this.sz = size(S.players.length); /* how big the floor is for this many people, see room.js */ this.g = new THREE.Group(); S.E.scene.add(this.g); this.t = 0; this.y = 0; this.on = this.live = 0; this.ghosts = new Map(); S.E.u.exposure.value = 1.22; document.getElementById('hud').dataset.side = 1; }
+  /** A place for scenery that grows with the crowd: wider and deeper, not taller. Nothing that moves about belongs in here. */
+  stage() { const w = new THREE.Group(); w.scale.set(this.sz, 1, this.sz); this.g.add(w); return w; }
+  /** The camera for everybody at once, further back when the floor is bigger. */
+  wide([x, y, z], [a, b, c], f, k, cut) { const q = this.sz; this.S.E.shot([x * q, y * q, z * q], [a * q, b, c * q], f, k, cut); }
   get P() { return this.S.players; }
   get up() { return this.P.filter(p => p.up); }
   /** WASD people get this for free, mouse people walk towards the pointer. */

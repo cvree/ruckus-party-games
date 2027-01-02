@@ -53,6 +53,8 @@ class Fighter {
 const BOARD = { x: 0, y: 4.5, z: -2.4, s: 6.6 };
 // Where people sit: two storage racks, two shelves each. The artist always gets the place by the board
 const EASEL = [-5.35, 2.35], SHELF = [[5.35, 2.35], [7.9, 2.35], [-7.9, 2.35], [5.35, 5.75], [-5.35, 5.75], [7.9, 5.75], [-7.9, 5.75]];
+// nine and up: three to a shelf, a size smaller
+const EASEL3 = [-4.95, 2.35], SHELF3 = [2.35, 5.75].flatMap(y => [4.95, 6.6, 8.25, -6.6, -8.25, -4.95].map(x => [x, y])).filter(([x, y]) => x !== EASEL3[0] || y !== EASEL3[1]);
 const FLOP = ['Nobody got it. Hang it in a prison.', 'Nobody. Not one of you. Art is dead.', 'No idea. Doctors would call that a cry for help.', 'I have seen crime scenes with better composition.'], GOOD = ['Everybody got it. Disgusting talent.', 'All of you knew that immediately. I have questions.', 'A clean sweep. Somebody buy that artist a drink.'];
 export class Champs {
   static info = { need: k => k.phones < k.people ? 'Everybody needs a phone to type on. Stop the Room Cam first' : '' };
@@ -81,7 +83,7 @@ export class Champs {
   paint() { const c = this.cv.getContext('2d'), n = this.l.reduce((a, s) => a + s[2].length, 0); paint(this.ink.getContext('2d'), this.l, n ? this.seen / n : 0, 640); c.fillStyle = PAL.paper; c.fillRect(0, 0, 640, 640); c.drawImage(this.ink, 0, 0); this.tx.needsUpdate = true; }
   /** Somebody says something out loud. */
   say(p, t, cls = '', s = 2.2) { const k = 'say' + p.no, id = p.sayId = {}; this.S.ui.pin(k, () => { const h = p.hero.headWorld(V()); h.y += p.hero.root.position.y > 5 ? -1.3 : 1.15; return h; }, 'bub ' + cls, el('span', '', t)); this.S.after(s, () => { if (p.sayId === id) this.S.ui.unpin(k); }); }
-  seat(d) { const { S } = this; let i = 0; for (const p of S.players) { const [x, y] = p === d ? EASEL : SHELF[i++ % 7]; S.put(p, x, y, -1.2, -x * .03); p.hero.act(p === d ? 'think' : 'idle', 'happy'); this.score(p); } }
+  seat(d) { const { S } = this, lot = S.players.length > 8, easel = lot ? EASEL3 : EASEL, shelf = lot ? SHELF3 : SHELF; let i = 0; for (const p of S.players) { const [x, y] = p === d ? easel : shelf[i++ % shelf.length]; S.put(p, x, y, -1.2, -x * .03); if (lot) p.hero.root.scale.setScalar(.72); p.hero.act(p === d ? 'think' : 'idle', 'happy'); this.score(p); } }
   score(p) { this.S.ui.tag(p, p.name, this.pts.get(p) || 0); }
   // ---------------------------------------------------------------- one evening of art
   async play() {
