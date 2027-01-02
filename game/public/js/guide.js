@@ -1,5 +1,6 @@
 // What every game is called, how it is won and what your thumbs do, in as few words as possible. Shared by the TV and the phones, so nothing heavy in here.
 // how: three lines, one for each third of the demo (img/d-<id>.webp, cut by tools/demos.mjs), so the words match the pictures.
+// motion: 1 if it is played by tipping the phone. An iPhone has to be asked first, and the ready button does that.
 // pad: what the phone turns into (drawn by padPic). does: [what you do, what happens].
 export const KINDS = { run: ['Run for it', '#e3a81b'], boss: ['One against all', '#e0503a'], team: ['Two teams', '#6fb2f0'], head: ['Nerve and brains', '#8fb3a6'], make: ['Draw and make', '#b79bd6'] };
 export const GUIDE = {
@@ -15,7 +16,7 @@ export const GUIDE = {
   cereal: { name: 'Cereal Killer', kind: 'run', tag: 'Mines in front, harvester behind.', how: ['Run. The harvester is behind you', 'Ping to see the mines', 'Stay ahead of it. First one out wins'], pad: ['stick', 'PING'], does: [['Pull down', 'run'], ['Ping', 'show the mines']] },
   sick: { name: 'Sick Leave', kind: 'run', tag: 'Somebody came in ill. Do not catch it.', how: ['One of you is ill. Keep away', 'One touch and you have it too', 'Stay healthy the longest'], pad: ['stick', 'DASH'], does: [['Slide', 'run'], ['Dash', 'get away'], ['Glowing desks', 'pills that cure you']] },
   damage: { name: 'Property Damage', kind: 'run', tag: 'Smash the floor out from under each other.', how: ['Run up to somebody', 'Smash the floor under them', 'Last one standing wins'], pad: ['stick', 'SMASH'], does: [['Slide', 'run'], ['Smash', 'break the floor in front']] },
-  slope: { name: 'Sole Survivors', kind: 'run', tag: 'Steer down the waste chute. Try to keep your skin on.', how: ['Steer your slipper down the chute', 'Hop over whatever is in the way', 'First one down wins'], pad: ['wheel', 'HOP'], does: [['Tip your phone', 'steer'], ['Hop', 'jump']] },
+  slope: { name: 'Sole Survivors', kind: 'run', motion: 1, tag: 'Steer down the waste chute. Try to keep your skin on.', how: ['Steer your slipper down the chute', 'Hop over whatever is in the way', 'First one down wins'], pad: ['wheel', 'HOP'], does: [['Tip your phone', 'steer'], ['Hop', 'jump']] },
   cushion: { name: 'The Last Cushion', kind: 'run', tag: 'Shove your workmates to their deaths. Double points.', how: ['Stay on the cushions', 'Shove everybody else off', 'Last one on wins double points'], pad: ['stick', 'SHOVE'], does: [['Slide', 'run'], ['Shove', 'push']] },
   fragile: { name: 'Fragile', kind: 'boss', tag: 'Sneak home in a box. Stand still and you are just a box.', how: ['Sneak home in your box', 'Let go, and you are just a box', 'One of you is the sniper'], pad: ['stick'], does: [['Slide', 'sneak'], ['Let go', 'hide'], ['Sniper', 'slide to aim, tap FIRE']] },
   claw: { name: 'Claw Enforcement', kind: 'boss', tag: 'One lever each. Your friend is the prize.', how: ['One of you is the prize', 'Everybody else gets one lever each', 'Get them over the bin, and drop them'], pad: ['stick', 'DROP'], does: [['Slide', 'pull your lever'], ['Drop', 'when it is over the bin'], ['Prize', 'swing, and smash the booths']] },
