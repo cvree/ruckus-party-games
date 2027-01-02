@@ -1,6 +1,18 @@
 {
  "pushes": [
   {
+   "id": "770f89e",
+   "at": "2027-01-02T03:10:23Z",
+   "who": "cv",
+   "what": "Six new games and a villain: Hubert, a smart speaker who hates everybody"
+  },
+  {
+   "id": "b134e2d",
+   "at": "2027-01-02T02:52:54Z",
+   "who": "cv",
+   "what": "Sound test: names for twelve simulated people"
+  },
+  {
    "id": "cf0c24d",
    "at": "2027-01-02T02:50:38Z",
    "who": "cv",
@@ -256,6 +268,9 @@
   "2027-01-02-joining": [
    "7b7eaa9"
   ],
-  "2027-01-02-playtest": []
+  "2027-01-02-playtest": [],
+  "2027-01-02-six-games": [
+   "770f89e"
+  ]
  }
 }

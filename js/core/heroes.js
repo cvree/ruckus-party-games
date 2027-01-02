@@ -240,4 +240,16 @@ export const HEROES = {
     },
   },
 };
+/** The eight again in other colors, for parties of more than eight. dye: every color near the first one becomes the second one, keeping its shading (see dye() in core/hero.js). */
+const TWINS = {
+  ella2: { name: 'Stella', title: 'Same bottle. Stronger stuff.', color: '#c4235c', glove: '#8ef0d0', shoe: '#ffd42e', stripes: ['#efe6d0', '#6d1030'], dye: [['#2fcfe4', '#c4235c'], ['#c9f6f4', '#f7b7c9'], ['#1fa9bb', '#a01a4a'], ['#f2693a', '#f2ecd8'], ['#ffa65c', '#ffffff'], ['#ff8fb8', '#8ef0d0']] },
+  lefty2: { name: 'Righty', title: 'The other one. Was in the drier.', color: '#a6dc2a', glove: '#2a2f45', shoe: '#ff8a1f', limb: '#7fae1c', dye: [['#f2402c', '#a6dc2a'], ['#fff1d4', '#2f3650'], ['#ffbe1f', '#e04fc0'], ['#ffc233', '#ff5a4a']] },
+  queenie2: { name: 'Noir', title: 'The other side of the board.', color: '#c3cde0', ink: '#14110d', glove: '#c3cde0', shoe: '#c3cde0', limb: '#4a4658', dye: [['#fff0d2', '#3b3648'], ['#e9d3a6', '#524c64'], ['#8a4dff', '#c3cde0'], ['#ffc42e', '#dfe6f2'], ['#ffc93c', '#dfe6f2']] },
+  argyle2: { name: 'Paisley', title: 'Found behind the radiator.', color: '#a5632e', glove: '#ffe9b0', shoe: '#ffc22e', limb: '#82491f', dye: [['#12b56a', '#a5632e'], ['#ff6fa3', '#ffc22e'], ['#ff3d7f', '#5fd0e0'], ['#2a1b57', '#b3261a']] },
+  doublea2: { name: 'Triple-A', title: 'Same size. Will not discuss it.', color: '#12a8a0', glove: '#ffb3d9', shoe: '#f0ead8', limb: '#8f97a8', dye: [['#ff8a1f', '#12a8a0'], ['#d96f10', '#0d837d'], ['#262a3d', '#e6e0d0'], ['#caff3d', '#ffb3d9'], ['#b6ff3a', '#ff7fd0']] },
+  tuppence2: { name: 'Thruppence', title: 'Worth one more. Mentions it.', color: '#b79bff', glove: '#3a3350', shoe: '#b79bff', limb: '#8d93a3', dye: [['#ffb21f', '#aeb6c6'], ['#ffcf4d', '#d3dae6'], ['#e59a18', '#8f97a8'], ['#ff5fa8', '#b79bff'], ['#5a2bd6', '#b3261a']] },
+  crumbs2: { name: 'Burnt', title: 'Setting six. Every time.', color: '#9ff0c8', ink: '#14110d', glove: '#ff8a7a', shoe: '#8a4a2a', limb: '#6fc79c', dye: [['#4a8cff', '#9ff0c8'], ['#3a72e6', '#6fc79c'], ['#f6d08c', '#4a3020'], ['#a9601f', '#1c1410'], ['#ff5a4a', '#8a4a2a']] },
+  bob2: { name: 'Not Bob', title: 'Has also seen you naked.', color: '#f4f1e4', ink: '#14110d', glove: '#ff8fb8', shoe: '#2c3350', limb: '#4a5374', dye: [['#ffd021', '#f4f1e4'], ['#eab30f', '#cfc8b4'], ['#ff7f1c', '#2c3350'], ['#ff5a4a', '#4a8cff'], ['#ffffff', '#ffb3d0']] },
+};
+for (const id in TWINS) HEROES[id] = { ...HEROES[id.slice(0, -1)], ...TWINS[id], kin: id.slice(0, -1) };
 export const CAST = ['ella', 'lefty', 'queenie', 'argyle', 'doublea', 'tuppence', 'crumbs', 'bob'];

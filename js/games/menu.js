@@ -20,7 +20,7 @@ const DISH = [
   ['JELLY', '#7a3fb0', '#d0a0ff', c => { blob(c, '#33105a', [[16, 100], [34, 28], [94, 28], [112, 100]]); blob(c, '#c58aff', [[26, 92], [40, 36], [88, 36], [102, 92]]); bar(c, '#efdcff', 44, 44, 10, 34, 5); dot(c, 64, 22, 11, '#e0218a'); }],
 ];
 export class Menu extends Arena {
-  static info = { fresh: 1 };
+  static info = {};
   constructor(S) { super(S); this.build(); }
   build() {
     const g = this.g; this.tiles = Array.from({ length: N }, (_, i) => ({ i, f: 0, y: 0, v: 0, r: 0, on: 1 }));

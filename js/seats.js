@@ -1,7 +1,8 @@
 // Who is sitting where: dropping out, coming back, turning up late, and when the robots are allowed in.
 // A seat belongs to a person, not to a connection. Losing the phone costs nothing: the name, the character and the points wait.
 import { el, img } from './ui.js';
-import { CAST } from './core/meta.js';
+import { CAST, TWINS } from './core/meta.js';
+import { MAX } from './core/room.js';
 import { clamp } from './core/sdf.js';
 import { savedNight, saveNight, carryText } from './core/night.js';
 /** Easy and medium, and no two bots alike inside a level (owner, 2026-12-28). Every game reads p.skill, from 0 to 1. */
@@ -9,12 +10,12 @@ export const LEVELS = ['Easy', 'Medium'], skill = lv => .1 + lv * .4 + Math.rand
 const $ = id => document.getElementById(id), names = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 export class Seats {
   constructor(S) {
-    this.S = S; this.saved = savedNight(); const lv = []; while (lv.length < 8) { const a = Math.random() < .5 ? 1 : 0; lv.push(a, 1 - a); } // one of each in every pair
-    this.bots = { n: [2, 0], lv, order: [...CAST].sort(() => Math.random() - .5) }; const b = this.saved?.bots; if (Array.isArray(b?.n) && Array.isArray(b.lv)) { this.bots.n = [0, 1].map(i => clamp(b.n[i] | 0, 0, 7)); this.bots.lv = lv.map((v, i) => b.lv[i] ? 1 : 0); }
+    this.S = S; this.saved = savedNight(); const lv = []; while (lv.length < MAX) { const a = Math.random() < .5 ? 1 : 0; lv.push(a, 1 - a); } // one of each in every pair
+    this.bots = { n: [2, 0], lv, order: [CAST, TWINS].flatMap(l => [...l].sort(() => Math.random() - .5)) }; const b = this.saved?.bots; if (Array.isArray(b?.n) && Array.isArray(b.lv)) { this.bots.n = [0, 1].map(i => clamp(b.n[i] | 0, 0, MAX - 1)); this.bots.lv = lv.map((v, i) => b.lv[i] ? 1 : 0); }
   }
   // ---------------------------------------------------------------- the bots
   /** How many bots play with this many people: 2 with one person, none with more, until somebody says otherwise. Alone there is always one. n[0] is alone, n[1] with friends. */
-  range(people) { return [people < 2 ? 1 : 0, Math.max(0, 8 - people)]; }
+  range(people) { return [people < 2 ? 1 : 0, Math.max(0, MAX - people)]; }
   want(people) { const [a, b] = this.range(people); return clamp(this.bots.n[people > 1 ? 1 : 0], a, b); }
   /** Who they will be: [[character, level], ...]. */
   crew(people) { const t = new Set(this.people.map(p => p.heroId)); return this.bots.order.filter(h => !t.has(h)).slice(0, this.want(people)).map((h, i) => [h, this.bots.lv[i]]); }
@@ -36,7 +37,7 @@ export class Seats {
   late(d, name) {
     const { S } = this, gone = this.people.filter(p => p.away); let p = gone.find(p => p.heroId === d.claim) || gone.find(p => p.name.toLowerCase() === name.toLowerCase()); if (p) { p.tok = d.tok; return p; } // the same person on another phone, or a phone that forgot
     const b = S.players.find(q => q.bot && q.heroId === d.hero) || S.players.find(q => q.bot); if (b) { b.bot = false; b.tok = d.tok; b.name = name; b.hero.setName(name); if (S.ui.tags.has(b)) { S.ui.untag(b); S.ui.tag(b); } b.chip && (b.chip.children[1].textContent = name); S.val_(`${name} has taken over from a robot. The robot has been melted down.`); return b; }
-    if (this.people.length > 7) { const old = gone.filter(p => p.awayT > 60 || S.bench.includes(p)).sort((a, b) => b.awayT - a.awayT)[0]; if (old && S.bench.includes(old)) S.drop(old); } p = S.add({ name, hero: d.hero, tok: d.tok, late: true }); if (!p) return null; S.screen(p, { k: 'look', msg: 'You’re in!', sub: 'From the next game. Watch how the others die.' }); S.ui.note(p, `${name} just turned up`, S.choosing ? 'Ready to play' : 'In from the next game'); S.arrive(); return p;
+    if (this.people.length >= MAX) { const old = gone.filter(p => p.awayT > 60 || S.bench.includes(p)).sort((a, b) => b.awayT - a.awayT)[0]; if (old && S.bench.includes(old)) S.drop(old); } p = S.add({ name, hero: d.hero, tok: d.tok, late: true }); if (!p) return null; S.screen(p, { k: 'look', msg: 'You’re in!', sub: 'From the next game. Watch how the others die.' }); S.ui.note(p, `${name} just turned up`, S.choosing ? 'Ready to play' : 'In from the next game'); S.arrive(); return p;
   }
   gone() { return this.people.filter(p => p.away && this.S.phase !== 'title').map(p => [p.heroId, p.name]); }
   mark(p) { p.chip?.classList.toggle('away', !!p.away); this.S.ui.tags.get(p)?.classList.toggle('away', !!p.away); }

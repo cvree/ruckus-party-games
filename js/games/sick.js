@@ -16,7 +16,7 @@ let GEO; const geos = () => GEO ||= {
   germ: merge([[G.ball(.5, 12), GREEN], ...Array.from({ length: 16 }, (_, i) => { const y = 1 - (i + .5) / 8, r = Math.sqrt(1 - y * y), a = i * 2.4; return [G.ball(.13, 6), i % 2 ? '#c8ff5a' : '#5fae22', at(Math.cos(a) * r * .6, y * .6, Math.sin(a) * r * .6)]; }), ...[-1, 1].flatMap(s => [[G.ball(.15, 8), '#f4efdc', at(s * .18, .1, .44)], [G.ball(.07, 6), '#14110d', at(s * .17, .08, .57)], [G.box(.24, .07, .08, .01), '#2c4a10', at(s * .19, .27, .5, 0, 0, -s * .45)]]), [G.box(.3, .08, .06, .01), '#2c4a10', at(0, -.17, .49)]]),
 };
 export class Sick extends Arena {
-  static info = { fresh: 1 };
+  static info = {};
   constructor(S) { super(S); this.germs = []; this.build(); }
   build() {
     const g = this.g, n = this.P.length, k = this.k = size(n); this.HX = HX * k; this.Z0 = Z0 * Math.min(1.12, k); this.Z1 = Z1 * Math.min(1.12, k); g.scale.set(k, 1, Math.min(1.12, k)); floor(g, 22.4, 11.6, (c, w, h, px) => { for (let i = 0; i < 23; i++) for (let j = 0; j < 12; j++) { c.fillStyle = (i + j) % 2 ? '#8f9a86' : '#7d8876'; c.fillRect(i * px, j * px, px, px); } grime(c, w, h, 260); c.strokeStyle = '#e3a81b'; c.lineWidth = 8; c.strokeRect(10, 10, w - 20, h - 20); });

@@ -17,7 +17,7 @@ let GEO; const geos = () => GEO ||= {
   box: merge([[G.box(1.5, 2.1, .6, .03), '#e3a81b'], [G.box(1.3, .5, .62, .02), '#b3261a', at(0, .7, 0)]]),
 };
 export class Cereal extends Arena {
-  static info = { fresh: 1 };
+  static info = {};
   constructor(S) { super(S); this.mines = []; this.build(); }
   build() {
     const g = this.g; floor(g, 15, 34, (c, w, h) => { c.fillStyle = '#8a6a34'; c.fillRect(0, 0, w, h); grime(c, w, h, 300, ['#5a4020', '#a8854a', '#6e4a24'], .3); c.strokeStyle = '#6a4c22'; c.lineWidth = 7; for (let x = 20; x < w; x += 36) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } }, { px: 24, z: 9 });

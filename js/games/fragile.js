@@ -18,7 +18,7 @@ let GEO; const geos = () => GEO ||= {
   gun: merge([[G.cyl(.26, .34, 3.2, 8), '#3a3833', at(0, 0, 1.6, Math.PI / 2)], [G.cyl(.42, .42, .5, 8), '#e3a81b', at(0, 0, 3.1, Math.PI / 2)], [G.box(.7, .8, 1.3, .05), '#7a3d1c', at(0, -.1, .1)], [G.cyl(.16, .16, 1.1, 8), '#c9d3ea', at(0, .55, .7, Math.PI / 2)]]),
 };
 export class Fragile extends Arena {
-  static info = { fresh: 1 };
+  static info = {};
   constructor(S) { super(S); this.boxes = []; this.build(); }
   build() {
     fit(this.P.length); const g = this.g, W = HX * 2 + 4, X = HX + 1.7; floor(g, W, 13, (c, w, h, px) => { c.fillStyle = '#5b5a4e'; c.fillRect(0, 0, w, h); grime(c, w, h, 420); c.fillStyle = '#7a6424'; c.fillRect(0, 0, 3.4 * px, h); c.fillStyle = '#4d6a3a'; c.fillRect(w - 3.4 * px, 0, 3.4 * px, h); c.globalAlpha = .9; for (const [x, t] of [[1.8, 'WORK'], [W - 1.8, 'HOME']]) { c.save(); c.translate(x * px, h * .52); c.rotate(-Math.PI / 2); text(c, t, 0, 0, 96, C.ink); c.restore(); } }, { z: .2 });
