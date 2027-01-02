@@ -1,6 +1,12 @@
 {
  "pushes": [
   {
+   "id": "7b7eaa9",
+   "at": "2027-01-02T02:45:46Z",
+   "who": "cv",
+   "what": "Joining is a name and one button, one person starts the games, everything else is behind More and Settings"
+  },
+  {
    "id": "75c39c7",
    "at": "2026-12-28T08:10:57Z",
    "who": "cv",
@@ -240,6 +246,9 @@
   ],
   "2026-12-28-turn-it-up": [
    "25db862"
+  ],
+  "2027-01-02-joining": [
+   "7b7eaa9"
   ]
  }
 }
