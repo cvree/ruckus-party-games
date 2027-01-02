@@ -12,7 +12,7 @@ import { pick, shuffle } from '../show.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RUST = { color: '#8c4a2a', roughness: .9, metalness: .3, rim: .3 }, IRON = { color: '#4c4a52', roughness: .6, metalness: .6, rim: .35 };
 // each round: seconds to pull, and how many points of the face the accident moved
-const ROUNDS = [{ sec: 30, n: 5 }, { sec: 30, n: 8 }], OPEN = 11.5, SHUT = 4.55, BIG = 2.45;
+const ROUNDS = [{ sec: 25, n: 5 }, { sec: 25, n: 8 }], OPEN = 11.5, SHUT = 4.55, BIG = 2.45;
 const STAGE = [0, 2.55, -.4]; // where the badge photo stands
 const BLURB = { 'A+': 'Payroll cannot tell the difference', A: 'Their mother would let you in', B: 'Fine, if nobody looks twice', C: 'It will do. It will have to', D: 'That is a different person', F: 'Burn it' };
 
