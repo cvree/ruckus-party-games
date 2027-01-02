@@ -4,7 +4,7 @@
 
 An original party game for the living-room TV. Friends join from their phones by QR code, and one volunteered phone under the TV becomes **Room Cam**, which lets somebody play with their body instead of a phone.
 
-**Status:** playable. Eighteen games, eight characters, phones that are a joystick, a steering wheel or a sketchbook, and a first Room Cam are in [`game/`](game/README.md). It has been tested with simulated phones and robots, not yet with real people. The name is provisional until it has been legally cleared.
+**Status:** playable. Twenty-four games, eight characters and a villain, phones that are a joystick, a steering wheel or a sketchbook, and a first Room Cam are in [`game/`](game/README.md). It has been tested with simulated phones and robots, not yet with real people. The name is provisional until it has been legally cleared.
 
 ## Play it
 
@@ -37,6 +37,7 @@ Open **https://cvree.github.io/ruckus-party-games/** on an iPhone, tap **Put it 
 | [14 First prototype prompt](docs/14-first-prototype-prompt.md) | 25 Claude Code prompt |
 | [15 Sound](docs/15-sound.md) | What every game sounds like, where to tune it, tests |
 | [16 Ella](docs/16-ella.md) | The first of the new cast: who she is, how she looks and sounds, how to add the next one |
+| [17 Hubert](docs/17-hubert.md) | The villain, and the six games around him |
 | [Sources](docs/sources.md) | Every external link used |
 
 Data: [`data/minigames.json`](data/minigames.json) and [`data/minigame-scores.csv`](data/minigame-scores.csv).

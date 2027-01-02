@@ -28,12 +28,18 @@ Only names, characters and button presses travel. They are encrypted with a key 
 
 Needs [Node.js](https://nodejs.org) 18 or newer. Run `npm install` and `npm start` in this folder, then open http://localhost:4321 in Chrome or Edge. This also works without internet, because the laptop passes the messages itself. If phones cannot connect, allow Node.js through the laptop's firewall. `PORT` changes the port and `PUBLIC_URL` the address in the code.
 
-## The eighteen games
+## The twenty-four games
 
 "Pick a game" shows them all on the TV and on every phone, what the room can play right now, and exactly what is missing when it cannot. Anybody can pick.
 
 | Game | On the phone | What happens | Keyboard |
 |---|---|---|---|
+| Hubert Hates You | Joystick and DASH | Hubert throws spikes, fridges, saws and a laser into the arena. One touch and you are dead. Last one alive wins. Out? Mash to pelt him until he is dizzy. | WASD or mouse, space |
+| Live Wire | One big button: tap or hold | An electric skipping rope. A tap hops the blue one, holding clears the pink one. Out? Mash to speed it up. | space |
+| The Last Drop | Joystick and SHOVE | A drone carries the last leaking bathtub. Stand under it and the plant on your head grows. Biggest plant wins. | WASD or mouse, space |
+| Tug of Gore | The whole phone is the button | Two teams mash a rope over a shredder. Hands off while Hubert looks. Best of three. | space |
+| Eye on the Ball | Joystick and KICK | Table football, and you are the one on the pole. First to five. | W S or mouse, space |
+| Head Count | +1 and −1, on your own screen | Hubert's plugs run past. Count the right ones. Closest wins, three rounds. | space, E |
 | Finders Keepers | Joystick, nothing else | Grab loot and carry it home on your head. The best things are farthest out, more loot makes you slower, and the vacuum comes four times. | WASD or mouse |
 | Fragile | Joystick only. The guard slides to aim and presses FIRE | Go home in a cardboard box. Standing still, you are post. Moving, you have legs, and a friend has a gun. | WASD or mouse, space |
 | Free Hugs | Joystick and DASH, which turns into THROW | A cuddle robot leaps on people and squeezes. Dodge it, pick it up while it is dizzy, throw it at somebody. Out? Point it at people. | WASD or mouse, space |
