@@ -38,6 +38,7 @@ import { Garden } from './games/garden.js';
 import { Tug } from './games/tug.js';
 import { Foos } from './games/foos.js';
 import { Count } from './games/count.js';
+import { Plug, ambush } from './games/plug.js';
 import { Picker } from './picker.js';
 import { GUIDE, ORDER } from './guide.js';
 import { carryText } from './core/night.js';
@@ -48,10 +49,10 @@ import { Track } from './core/track.js';
 export const pick = a => a[Math.random() * a.length | 0];
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const $ = id => document.getElementById(id);
-export const GAMES = { hubert: HubertGame, rope: Rope, garden: Garden, tug: Tug, foos: Foos, count: Count, finders: Finders, fragile: Fragile, hugs: Hugs, menu: Menu, cereal: Cereal, claw: Claw, sick: Sick, build: Build, loaded: Loaded, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
+export const GAMES = { plug: Plug, hubert: HubertGame, rope: Rope, garden: Garden, tug: Tug, foos: Foos, count: Count, finders: Finders, fragile: Fragile, hugs: Hugs, menu: Menu, cereal: Cereal, claw: Claw, sick: Sick, build: Build, loaded: Loaded, trust: Trust, flinch: Flinch, enemy: Enemy, fetch: Fetch, champs: Champs, damage: Damage, slope: Slope, face: Face, cushion: Cushion };
 for (const id in GAMES) GAMES[id].info = { ...GAMES[id].info, name: GUIDE[id].name, tag: GUIDE[id].tag }; // the words live in guide.js, the phones need them too
 /** Sets that were too dark for a living room with the lights on. */
-const LIT = { trust: 1.45, face: 1.35, enemy: 1.6, slope: 1.25, flinch: 1.15 };
+const LIT = { hubert: 1.5, plug: 1.5, rope: 1.4, count: 1.35, foos: 1.35, trust: 1.45, face: 1.35, enemy: 1.6, slope: 1.25, flinch: 1.15 };
 const STATS = ['dodges', 'shoves', 'falls', 'wins', 'boosts', 'booms', 'early', 'bossed', 'finds', 'ink', 'wrecked', 'loot', 'faces'];
 const PTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
@@ -178,11 +179,11 @@ export class Show {
   /** The gore switch. Off means stuffing instead of blood, everywhere, and it is remembered. */
   setGore(on) { this.gore = this.fx.gory = !!on; if (!on) { this.fx.mop(); for (const k in this.heroes) this.heroes[k].clean(); } try { localStorage.ruckusGore = on ? 'on' : 'off'; } catch { /* private mode */ } }
   /** Somebody dies, for now. They burst where they stand and stay gone until S.put, or until the game shows them again.
-   *  burst false: only a wound. y: height of the ground, null if there is none. k: how much of a mess. */
-  splat(p, { burst = true, y, k = 1 } = {}) {
+   *  burst false: only a wound. lens false: never on the camera, for games where people die every few seconds. y: height of the ground, null if there is none. k: how much of a mess. */
+  splat(p, { burst = true, y, k = 1, lens = true } = {}) {
     const h = p.hero || p, X = h.root.position, s = h.root.scale.x, f = y === undefined ? h.groundY ?? X.y : y, Y = X.y + .8 * s; this.fx.gore(X.x, Y, X.z, (burst ? 44 : 16) * k | 0, burst ? 7 : 4.5, f);
     if (!burst) { this.A.play('squish', 1, X); this.voice(p, 'hurt'); if (this.gore) this.fx.job(h.cream(1, true)); if (f !== null) this.fx.pool(X.x, f, X.z, 1.1 * s); return; }
-    this.fx.gibs(X.x, Y, X.z, h.color, 13 * k | 0, 7, f); this.fx.parts(h, f); if (f !== null) for (let i = 0; i < 3; i++) this.fx.pool(X.x + (Math.random() - .5) * 1.8 * i, f, X.z + (Math.random() - .5) * 1.6 * i, (2.6 - i * .6) * Math.max(.8, s)); this.A.play('gib', 1, X); this.E.shake(.45); h.root.visible = false; this.W.count(++this.deaths); if (this.gore && Math.random() < .25) this.ui.lens(1);
+    this.fx.gibs(X.x, Y, X.z, h.color, 13 * k | 0, 7, f); this.fx.parts(h, f); if (f !== null) for (let i = 0; i < 3; i++) this.fx.pool(X.x + (Math.random() - .5) * 1.8 * i, f, X.z + (Math.random() - .5) * 1.6 * i, (2.6 - i * .6) * Math.max(.8, s)); this.A.play('gib', 1, X); this.E.shake(.45); h.root.visible = false; this.W.count(++this.deaths); if (lens && this.gore && Math.random() < .25) this.ui.lens(1);
   }
   put(p, x, y, z, ry = 0) { const h = p.hero || p; h.root.visible = true; h.root.position.set(x, y, z); h.root.rotation.set(0, ry, 0); h.root.scale.setScalar(1); h.tilt.rotation.set(0, 0, 0); h.tilt.position.y = h.pivot; h.groundY = y; h.speed = 0; h.a = {}; h.lookAt = null; h.hideBlob = false; h.last.set(x, y, z); return h; }
   reset() { this.still = 0; this.A.D.cut(); this.picker.close(); this.picker.unbrief(); this.track?.hide(); this.ui.unreel(); this.ui.unplaced(); this.fx.mop(); this.E.pure = 0; this.E.sharp(0); for (const p of this.players) p.hero.clean(); this.E.roll = this.E.rollV = 0; this.W.solo(false); this.W.seats = this.W.full; this.E.dimG = 0; this.E.spotGoal = 0; this.E.focusG = 0; this.E.slowT = 0; this.E.slow = 1; this.E.shadowSize(12); this.E.sun.target.position.set(0, 0, 0); this.W.hypeG = .3; this.W.crowd.visible = true; this.W.stageG.visible = true; this.A.duck(false); this.A.speed(1); for (const p of this.players) { p.hero.root.visible = false; p.hero.act('idle', 'neutral'); p.hero.stiff = 190; p.axis.x = p.axis.y = 0; p.hero.flash(0); } this.val.root.visible = false; this.ui.untag(); this.ui.unpin(); this.ui.panel(); this.ui.unask(); this.ui.unslam(); this.ui.help(''); }
@@ -274,7 +275,7 @@ export class Show {
   }
   /** What is next, on a reel that was always going to stop there. */
   async reel(id, i, n) {
-    const I = GAMES[id].info, t = `Shift ${i + 1} of ${n}`; this.look(t, I.name); this.ui.val(''); this.A.play('latch', .8); const last = i === n - 1, turn = this.ui.reel(GAMES, id, t, last); turn(0);
+    const I = GAMES[id].info, t = `Shift ${i + 1} of ${n}`; this.look(t, I.name); this.ui.val(''); this.A.play('latch', .8); const last = i === n - 1, { plug, ...G } = GAMES, turn = this.ui.reel(G, id, t, last); turn(0);
     if (last) { this.A.song(null); this.A.play('horn'); this.W.setMood('storm'); this.E.dimG = .72; this.E.shake(.5); this.ui.slam('LAST SHIFT', id === 'cushion' ? 'This one pays double' : 'After this, somebody leaves', { t: 1.5, size: 'hi', c: '#c22a1a' }); await this.wait(1.5); }
     let k = 0, was = 0; const T = last ? .7 : 1.25; await new Promise(res => this.fx.job(dt => { k = Math.min(1, k + dt / T); const c = turn(k); if (c !== was) { was = c; this.A.play('tick', .85); } if (k < 1) return true; res(); return false; })); this.A.D.cue('cabinet', { d: 1.1 }); this.A.pump(.5, .3); this.E.shake(.5); await this.wait(last ? .75 : .7);
   }
@@ -284,7 +285,7 @@ export class Show {
     this.phase = 'game'; this.W.signM.visible = true; this.gain.clear(); const Q = this.seats; if (mode === 'carry') Q.restore(); if (mode === 'pick' || mode === 'carry' && Q.saved.pick) { Q.saved = null; return this.picks(); }
     await Q.settle(); this.ui.chips(this.players); if (GAMES[mode]) return this.picks(mode);
     let i = 0, set; if (mode === 'carry') { i = Q.saved.i; set = Q.saved.set; Q.saved = null; } else { await this.opening(); set = this.setlist(); }
-    for (; i < set.length; i++) { if (i) await Q.settle(); Q.save(set, i); if (!GAMES[set[i]] || this.why(set[i])) set[i] = shuffle(Object.keys(GAMES)).find(g => !set.includes(g) && !this.why(g)) || 'cushion'; const g = set[i]; await this.reel(g, i, set.length); await this.brief(g, { tag: `Shift ${i + 1} of ${set.length}` }); await this.run(g); if (i < set.length - 1) await this.board(['day', 'gold', 'night'][i % 3], .92 * (i + 1) / (set.length - 1)); } Q.save(null); await this.finale();
+    for (; i < set.length; i++) { if (i) await Q.settle(); Q.save(set, i); if (!GAMES[set[i]] || this.why(set[i])) set[i] = shuffle(Object.keys(GAMES)).find(g => !set.includes(g) && !this.why(g)) || 'cushion'; const g = set[i]; if (g === 'plug') { await ambush(this); await this.run(g); continue; } /* nobody is told about it */ const N = set.filter(q => q !== 'plug').length; await this.reel(g, i, N); await this.brief(g, { tag: `Shift ${i + 1} of ${N}` }); await this.run(g); if (i < N - 1) await this.board(['day', 'gold', 'night'][i % 3], .92 * (i + 1) / (N - 1)); } Q.save(null); await this.finale();
   }
   // ---------------------------------------------------------------- pick a game
   /** Somebody picks, everybody plays, the points add up, until somebody says that is enough. first: play this one at once, without the list or the demo (the tools do). */
@@ -330,7 +331,7 @@ export class Show {
   /** Why a game cannot run right now, or nothing if it can. Every game works from one person (against robots) and from two (without). */
   why(id) { return GAMES[id].info.need?.(this.kit) || ''; }
   setlist() { // a different night every time: something frantic, some lying, a duel, a mess, then the couch gives way
-    const k = this.kit, ok = l => l.filter(g => !this.why(g)), last = this.lastSet || [], one = (l, n = 1) => shuffle(ok(l)).sort((a, b) => last.includes(a) - last.includes(b)).slice(0, n), mates = k.people > 1; const out = [...one(['finders', 'damage', 'slope', 'hugs', 'menu', 'cereal', 'sick', 'garden', 'rope']), ...one(['trust', 'loaded', 'count']), ...one(['tug', 'foos']), ...one(['flinch', 'face', 'build']), ...(mates ? ['champs'] : []), ...one(['fetch', 'champs']), ...one(['hubert', 'enemy', 'fragile', 'claw']), 'cushion']; const set = [...new Set(out)], a = set.slice(0, -2), keep = a.filter(g => ['trust', 'loaded', 'count', 'flinch', 'face', 'build', 'champs', 'fetch'].includes(g)), act = a.filter(g => !keep.includes(g)); return this.lastSet = [act[0], keep[0], act[1], ...keep.slice(1), ...set.slice(-2)].filter(Boolean);
+    const k = this.kit, ok = l => l.filter(g => !this.why(g)), last = this.lastSet || [], one = (l, n = 1) => shuffle(ok(l)).sort((a, b) => last.includes(a) - last.includes(b)).slice(0, n), mates = k.people > 1; const out = [...one(['finders', 'damage', 'slope', 'hugs', 'menu', 'cereal', 'sick', 'garden', 'rope']), ...one(['trust', 'loaded', 'count']), ...one(['tug', 'foos']), ...one(['flinch', 'face', 'build']), ...(mates ? ['champs'] : []), ...one(['fetch', 'champs']), ...one(['hubert', 'enemy', 'fragile', 'claw']), 'cushion']; /* Hubert has the last word (ambush in games/plug.js) */ const set = [...new Set(out)], a = set.slice(0, -2), keep = a.filter(g => ['trust', 'loaded', 'count', 'flinch', 'face', 'build', 'champs', 'fetch'].includes(g)), act = a.filter(g => !keep.includes(g)); return this.lastSet = [act[0], keep[0], act[1], ...keep.slice(1), ...set.slice(-2), 'plug'].filter(Boolean);
   }
   async opening() { await this.ui.wipe('val', () => { this.reset(); this.ui.chips(this.players, false); this.W.setMood('day'); this.lineup(this.players, 2.4); this.players.forEach((p, i) => { p.hero.act(['wave', 'cheer', 'dance', 'flex', 'clap', 'smug', 'floss', 'thumbs'][i % 8], 'happy'); this.ui.tag(p); }); this.valAt(0, 5.6); this.E.shot([0, 2.5, this.players.length > 8 ? 17 : 12.4], [0, 2, 4], 30, 1.4, true); }); this.W.hypeG = .9; this.look('Clocked in', 'Watch the TV'); if (this.opened) this.A.play('cheer'); else { this.opened = 1; this.E.dimG = .85; if (this.A.D.cue('wake', { take: 2 })) this.room('cheer', 2.2, { big: 1 }); this.after(.8, () => { this.E.dimG = .4; }); this.after(1.45, () => { this.E.dimG = 0; }); await this.wait(1.6, true); this.E.dimG = 0; } await this.line('Evening. I am Val Volume, floor manager. The last one is in the carpet.'); this.E.shot([0, 4.4, 15.5], [0, 2.2, 0], 36, 1.6); await this.line('You were lost property. Now you are staff. One of you gets to leave. The rest of you get mopped.'); }
   async finale() {

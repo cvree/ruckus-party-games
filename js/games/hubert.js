@@ -11,7 +11,7 @@ import { Arena, V, pick, flat, loose, floor, grime } from '../core/arena.js';
 import { Hubert, RED } from '../core/hubert.js';
 import { size } from '../core/room.js';
 const CAP = 78, BODY = .42, JUNK = ['fridge', 'washer', 'anvil'];
-let GEO; const geos = () => GEO ||= {
+let GEO; export const geos = () => GEO ||= {
   ball: merge([[G.ball(.74, 10), '#3a3d45'], ...Array.from({ length: 18 }, (_, i) => { const y = 1 - (i + .5) / 9, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4; const d = V(Math.cos(a) * r, y, Math.sin(a) * r), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d); return [G.cone(.17, .5, 5), '#d3dae6', new THREE.Matrix4().compose(d.multiplyScalar(.86), q, V(1, 1, 1))]; })]),
   saw: merge([[G.cyl(.82, .82, .1, 12), '#c9d3ea'], [G.cyl(.3, .3, .2, 8), RED], ...Array.from({ length: 12 }, (_, i) => [G.cone(.17, .4, 3), '#e8eef8', at(Math.sin(i / 12 * 6.283) * .9, 0, Math.cos(i / 12 * 6.283) * .9, Math.PI / 2, 0, -i / 12 * 6.283)])]),
   fridge: merge([[G.box(1.5, 2.5, 1.3, .1), '#e6ecec', at(0, 1.25, 0)], [G.box(1.52, .07, 1.32, .01), '#8d949c', at(0, 1.7, 0)], [G.box(.12, .8, .12, .03), '#8d949c', at(.5, 1.15, .7)], [G.box(.12, .4, .12, .03), '#8d949c', at(.5, 2, .7)]]),
@@ -21,7 +21,7 @@ let GEO; const geos = () => GEO ||= {
 };
 export class HubertGame extends Arena {
   static info = { fresh: 1 };
-  constructor(S) { super(S); this.K = size(S.players.length); this.HX = 7.9 * this.K; this.Z0 = -3.9 * this.K; this.Z1 = 4.5 * this.K; this.l = []; this.goo = []; this.hits = 0; this.daze = 0; this.safeT = 0; this.sq = 0; this.build(); }
+  constructor(S) { super(S); this.K = size(S.players.length); this.HX = 7.9 * this.K; this.Z0 = -3.9 * this.K; this.Z1 = 4.5 * this.K; this.l = []; this.goo = []; this.hits = 0; this.daze = 0; this.safeT = 0; this.sq = 0; this.late = 34; /* when the walls start closing in */ this.build(); }
   build() {
     const g = this.g, { HX, Z0, Z1 } = this, W = HX * 2 + 1.6, D = Z1 - Z0 + 1.6, mz = (Z0 + Z1) / 2; this.mz = mz;
     floor(g, W, D, (c, w, h, px) => { c.fillStyle = '#6b6f6a'; c.fillRect(0, 0, w, h); for (let i = 0; i * px * 2 < w; i++) for (let j = 0; j * px * 2 < h; j++) { c.fillStyle = (i + j) % 2 ? '#74786f' : '#62665f'; c.fillRect(i * px * 2, j * px * 2, px * 2 - 3, px * 2 - 3); } grime(c, w, h, 260); c.strokeStyle = '#c22a1a'; c.lineWidth = 12; c.beginPath(); c.arc(w / 2, h / 2, px * 2.3, 0, 7); c.stroke(); c.globalAlpha = .8; text(c, 'STAND HERE', w / 2, h / 2, 50, '#e8d9b0'); }, { z: mz });
@@ -87,8 +87,8 @@ export class HubertGame extends Arena {
       else if (o.k === 'wall') { const d = o.c - k.z; if (Math.abs(d) > o.gap * .25 && Math.sign(k.x - o.x) === Math.sign(o.v)) z += Math.sign(d) * 2.8 * see; } } const b = k.b ||= { a: 0, t: 0 }; if ((b.t -= .016) < 0) { b.t = .6 + Math.random(); b.a = Math.random() * 6.3; } if (Math.abs(x) + Math.abs(z) < .3) { x += Math.sin(b.a) * .5; z += Math.cos(b.a) * .5; } x -= k.x / this.hx * .55; z -= (k.z - this.mz) / 4 * .55; if (near < 1 && Math.random() < .01 + sk * .05) { steer(p, x, z); dash(this.S, p, { cd: 1.8, v: 12 }); } steer(p, x, z);
   }
   update(dt) {
-    const s = Math.min(dt, .05), { S, hub } = this, q = this.sq = this.on && this.t > 34 ? Math.min(1, (this.t - 34) / 38) : this.sq; this.hx = lerp(this.HX, 2.2, q); this.z0 = lerp(this.Z0, this.mz - 1.7, q); this.z1 = lerp(this.Z1, this.mz + 1.7, q);
-    if (this.on) { this.t += s; this.spawnNext(s); if (this.t > 34 && !this.wire.visible) { this.wire.visible = true; S.ui.slam('LESS FLOOR', 'The walls are live. Keep off', { t: 1.3, size: 'lo', c: '#7fd8ff' }); hub.say('TOO MUCH ROOM.', 1.5); S.A.play('alarm'); S.A.speed(1.15); } }
+    const s = Math.min(dt, .05), { S, hub } = this, q = this.sq = this.on && this.t > this.late ? Math.min(1, (this.t - this.late) / 38) : this.sq; this.hx = lerp(this.HX, 2.2, q); this.z0 = lerp(this.Z0, this.mz - 1.7, q); this.z1 = lerp(this.Z1, this.mz + 1.7, q);
+    if (this.on) { this.t += s; this.spawnNext(s); if (this.t > this.late && !this.wire.visible) { this.wire.visible = true; S.ui.slam('LESS FLOOR', 'The walls are live. Keep off', { t: 1.3, size: 'lo', c: '#7fd8ff' }); hub.say('TOO MUCH ROOM.', 1.5); S.A.play('alarm'); S.A.speed(1.15); } }
     if (this.wire.visible) this.wire.children.forEach((m, i) => { const w = this.hx + .5, d = (this.z1 - this.z0) / 2 + .5, c = (this.z0 + this.z1) / 2; if (i < 2) { m.position.set(0, .3, c + (i ? 1 : -1) * d); m.scale.set(w * 2, 1, 1); } else { m.position.set((i > 2 ? 1 : -1) * w, .3, c); m.rotation.y = Math.PI / 2; m.scale.set(d * 2, 1, 1); } m.material.opacity = .55 + .35 * Math.sin(S.now * 31 + i); });
     if (this.on) this.l = this.l.filter(o => { if (this.step(o, s)) return true; this.g.remove(o.g); if (o.mark) this.g.remove(o.mark); return false; });
     for (const o of [...this.goo]) { o.t += s / .55; const u = Math.min(1, o.t); o.m.position.lerpVectors(o.a, o.b, u); o.m.position.y += Math.sin(u * Math.PI) * 4.5; if (u >= 1) { this.g.remove(o.m); this.goo.splice(this.goo.indexOf(o), 1); S.fx.splat(o.b.x, o.b.y, o.b.z + .4, 5, 3, 2); S.A.play('splat', 1.2, o.b); if (this.on) this.smack(); } }

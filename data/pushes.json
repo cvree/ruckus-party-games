@@ -1,16 +1,22 @@
 {
  "pushes": [
   {
+   "id": "88b6a36",
+   "at": "2027-01-02T08:06:35Z",
+   "who": "cv",
+   "what": "The night has an ending: everybody against Hubert, then pull his plug"
+  },
+  {
    "id": "86665a4",
    "at": "2027-01-02T03:26:24Z",
    "who": "cv",
-   "what": "Up to 12 players, and every map fits the crowd"
+   "what": "Up to 12 players, maps that fit"
   },
   {
    "id": "770f89e",
    "at": "2027-01-02T03:10:23Z",
    "who": "cv",
-   "what": "Six new games and a villain: Hubert, a smart speaker who hates everybody"
+   "what": "Six new games and Hubert"
   },
   {
    "id": "b134e2d",
@@ -22,7 +28,7 @@
    "id": "cf0c24d",
    "at": "2027-01-02T02:50:38Z",
    "who": "cv",
-   "what": "Your playtest notes: hot potato virus, endless Cereal Killer, calmer hugs, sideways steering, shorter rounds"
+   "what": "Your playtest notes, fixed"
   },
   {
    "id": "7b7eaa9",
@@ -270,6 +276,9 @@
   ],
   "2026-12-28-turn-it-up": [
    "25db862"
+  ],
+  "2027-01-02-ending": [
+   "88b6a36"
   ],
   "2027-01-02-joining": [
    "7b7eaa9"

@@ -4,6 +4,7 @@
 // pad: what the phone turns into (drawn by padPic). does: [what you do, what happens].
 export const KINDS = { run: ['Run for it', '#e3a81b'], boss: ['One against all', '#e0503a'], team: ['Two teams', '#6fb2f0'], head: ['Nerve and brains', '#8fb3a6'], make: ['Draw and make', '#b79bd6'] };
 export const GUIDE = {
+  plug: { name: 'Pull the Plug', kind: 'boss', tag: 'All of you against Hubert. Together, for once.', how: ['Everybody against Hubert', 'Grab a hammer. It goes in his eye', 'Then all of you pull his plug'], pad: ['stick', 'DASH'], does: [['Slide', 'run'], ['Dash', 'dodge the red'], ['The end', 'mash']] },
   hubert: { name: 'Hubert Hates You', kind: 'boss', tag: 'He throws things. If it touches you, you die.', how: ['Hubert throws things. Run', 'One touch and you are dead', 'Last one alive wins'], pad: ['stick', 'DASH'], does: [['Slide', 'run'], ['Dash', 'get out of the way'], ['Dead', 'mash to pelt Hubert']] },
   rope: { name: 'Live Wire', kind: 'run', tag: 'An electric skipping rope. Hubert is turning it.', how: ['Jump over the electric rope', 'Hold for a big jump, tap for a small one', 'Last one not fried wins'], pad: ['mash', 'JUMP'], does: [['Tap', 'small hop'], ['Hold', 'big jump, for the pink rope']] },
   garden: { name: 'The Last Drop', kind: 'run', tag: 'Hubert drank all the water. One leaky bathtub is left.', how: ['Stand under the leaky bathtub', 'Water makes your plant grow. Shove people out', 'Biggest plant wins'], pad: ['stick', 'SHOVE'], does: [['Slide', 'run'], ['Shove', 'push people out of the water']] },
