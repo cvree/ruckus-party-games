@@ -13,6 +13,15 @@ const mat = o => dirty({ mute: .22, tx: 13, ...o });
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const LEG = 0.46, once = {}; const G = (k, f) => once[k] || (once[k] = f());
 
+/** The same character in other colors: whatever is close to the first color of a pair turns into the second, and keeps how much lighter or darker it was. Call it before anything is merged. */
+const dyed = new WeakMap(); // colors already done, so nothing is dyed twice
+function dye(h, pairs) {
+  const P = pairs.map(p => p.map(c => { const q = new THREE.Color(c); return [q.r, q.g, q.b].map(v => Math.sqrt(v)); })), K = h.id, skip = new Set(h.eyes.flatMap(e => [e.w, ...e.look.children])), one = (a, i) => { const c = [0, 1, 2].map(j => Math.sqrt(Math.max(0, a[i + j]))); let b = null, d = .36; for (const p of P) { const q = Math.hypot(c[0] - p[0][0], c[1] - p[0][1], c[2] - p[0][2]); if (q < d) { d = q; b = p; } } if (b) for (let j = 0; j < 3; j++) a[i + j] = clamp(b[1][j] + c[j] - b[0][j]) ** 2; };
+  h.body.traverse(o => {
+    if (!o.isMesh || skip.has(o) || o === h.mouth) return; const m = o.material, a = o.geometry.attributes.color; if (m.color && !dyed.has(m)) { dyed.set(m, 1); for (const c of [m.color, m.emissive, m.userData.u?.uC2?.value]) if (c) { const q = [c.r, c.g, c.b], k = Math.max(1, ...q), l = q.map(v => v / k); one(l, 0); c.setRGB(l[0] * k, l[1] * k, l[2] * k); } }
+    if (!m.vertexColors || !a || h.hands.includes(o.parent)) return; o.geometry = G(`dye${K}${o.geometry.uuid}`, () => { const g = o.geometry.clone(); g.userData = o.geometry.userData; const q = g.attributes.color.array; for (let i = 0; i < q.length; i += 3) one(q, i); return g; });
+  });
+}
 // ---------------------------------------------------------------- hands, feet
 const GLOVES = {
   open: c => { for (const [a, l] of [[-0.42, 0.25], [0, 0.3], [0.42, 0.25]]) c.f(a, l); c.thumb(0.19, 0.17); },
@@ -160,21 +169,21 @@ const X = V(), Y = V(), Z = V(), Q = new THREE.Quaternion(), UP = V(0, 1, 0);
 
 export class Hero {
   constructor(id, { name = '', shadowBlob = true } = {}) {
-    const H = this.H = HEROES[id]; this.id = id; this.name = name || H.name; this.seed = Math.random() * 10; this.color = H.color;
+    const H = this.H = HEROES[id], kin = H.kin || id; this.id = id; this.name = name || H.name; this.seed = Math.random() * 10; this.color = H.color;
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt); // tilt = tumbling pivot
     this.pivot = 0.95; this.tilt.position.y = this.pivot; this.inner = new THREE.Group(); this.inner.position.y = -this.pivot; this.tilt.add(this.inner);
     this.body = new THREE.Group(); this.leg = H.leg ?? LEG; this.body.position.y = this.leg; this.inner.add(this.body);
-    const geo = G('body' + id, () => sculpt(H.body, H.b, LITE ? 0.056 : 0.05, true)); this.geo = geo;
+    const geo = G('body' + kin, () => sculpt(H.body, H.b, LITE ? 0.056 : 0.05, true)); this.geo = geo;
     this.bodyMat = H.mat(); const bm = this.bodyMesh = new THREE.Mesh(geo, this.bodyMat); bm.castShadow = true; bm.receiveShadow = true; this.body.add(bm);
     this.gear = new THREE.Group(); this.body.add(this.gear); H.gear(this.gear);
     this.dangles = []; this.gear.traverse(o => { if (o.userData.dangle) for (const d of o.userData.dangle) this.dangles.push({ o: d, rx: d.rotation.x, rz: d.rotation.z, py: d.position.y, x: 0, v: 0, x2: 0, v2: 0, p: 0, pv: 0 }); });
     this.capeMesh = this.gear.userData.cape;
     // face
-    const f = H.face, D = geo.userData.sdf, lid = new THREE.Color((id === 'tuppence' ? '#e59a18' : id === 'queenie' ? '#e9d3a6' : id === 'doublea' ? '#d96f10' : id === 'val' ? '#4a4075' : H.face.lids || H.color));
+    const f = H.face, D = geo.userData.sdf, lid = new THREE.Color((kin === 'tuppence' ? '#e59a18' : kin === 'queenie' ? '#e9d3a6' : kin === 'doublea' ? '#d96f10' : id === 'val' ? '#4a4075' : H.face.lids || H.color));
     this.eyes = [];
     const white = G('mwhite', () => new THREE.MeshStandardMaterial({ map: canvasTex(64, 32, bloodshot), roughness: .35, emissive: '#8a7a40', emissiveIntensity: .1 }));
     const dark = G('mdark', () => new THREE.MeshStandardMaterial({ color: '#0a0705', roughness: .3 })), spark = G('mspark', () => new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-    const lidM = mat({ color: lid, roughness: 0.7, rim: 0.4 }), browM = mat({ color: id === 'val' ? '#ffffff' : id === 'doublea' ? '#1a1d2b' : H.face.brow ? new THREE.Color(H.face.brow) : lid.clone().multiplyScalar(0.33), roughness: 0.8 });
+    const lidM = mat({ color: lid, roughness: 0.7, rim: 0.4 }), browM = mat({ color: id === 'val' ? '#ffffff' : kin === 'doublea' ? '#1a1d2b' : H.face.brow ? new THREE.Color(H.face.brow) : lid.clone().multiplyScalar(0.33), roughness: 0.8 });
     this.lidM = lidM;
     for (const s of [-1, 1]) {
       const x = s * f.gap, y = f.y, z = frontZ(D, x, y) ?? 0.3; const e = new THREE.Group(); e.position.set(x, y, z - f.eye * 0.12); e.scale.set(1, 1.12, 0.62); e.rotation.y = s * 0.1;
@@ -191,6 +200,7 @@ export class Hero {
     const mg = new THREE.PlaneGeometry(2, 2, 16, 12), mp = mg.attributes.position; const mh = f.mw * 0.86;
     for (let i = 0; i < mp.count; i++) { const x = mp.getX(i) * f.mw, y = f.my + mp.getY(i) * mh; mp.setXYZ(i, x, y, (frontZ(D, x, y) ?? frontZ(D, x * 0.8, y) ?? 0.2) + 0.014); }
     this.mouthM = mouthMat(f.lip); this.mouth = new THREE.Mesh(mg, this.mouthM); this.mouth.renderOrder = 2; this.body.add(this.mouth);
+    if (H.dye) { this.hands = []; dye(this, H.dye); }
     // limbs
     const bands = H.stripes?.map(c => new THREE.Color(c)), lm = mat({ color: bands ? '#ffffff' : H.limb, vertexColors: !!bands, roughness: 0.75, rim: 0.7 }); const gm = this.gloveM = mat({ color: H.glove, vertexColors: true, roughness: 0.6, rim: 0.8 }), sm = this.shoeM = mat({ color: H.shoe, vertexColors: true, pat: 'sole', c2: '#fbf6ff', roughness: 0.42, clearcoat: 0.5, rim: 0.7 });
     this.arms = [new Limb(lm, 0.105, 0.075, bands), new Limb(lm, 0.105, 0.075, bands)]; this.legs = [new Limb(lm, 0.12, 0.095, bands), new Limb(lm, 0.12, 0.095, bands)];
@@ -198,7 +208,7 @@ export class Hero {
     this.feet = [0, 1].map(() => { const m = new THREE.Mesh(shoe(), sm); m.castShadow = true; m.scale.setScalar(1.08 * (H.foot ?? 1)); return m; });
     for (const o of [...this.arms, ...this.legs]) this.inner.add(o.mesh); this.inner.add(...this.hands, ...this.feet);
     if (shadowBlob) { this.blob = new THREE.Mesh(G('blobg', () => new THREE.PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: G('blobt', () => canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(10,0,40,.62)'); r.addColorStop(.5, 'rgba(10,0,40,.3)'); r.addColorStop(1, 'rgba(10,0,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); })), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); this.blob.position.y = 0.02; this.root.add(this.blob); }
-    if (LITE) this.skin = new HeroSkin(this, Object.keys(GLOVES).map(glove), G('low' + id, () => sculpt(H.body, H.b, 0.08)));
+    if (LITE) this.skin = new HeroSkin(this, Object.keys(GLOVES).map(glove), G('low' + kin, () => sculpt(H.body, H.b, 0.08)));
     // state
     this.pose = 'idle'; this.poseT = 0; this.a = {}; this.speed = 0; this.runPhase = Math.random() * 6; this.face = { ...FACES.neutral }; this.faceName = 'neutral'; this.ft = 0;
     this.s = { x: new Float32Array(20), v: new Float32Array(20) }; this.s.x[1] = this.s.x[5] = 1; this.stiff = 190; this.damp = 17; this.hop = this.hv = 0; this.hi = null;

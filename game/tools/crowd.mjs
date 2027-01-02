@@ -1,0 +1,15 @@
+// Pictures of a game with any number of players, to see whether the floor, the picture and the scores fit them.
+//   node tools/crowd.mjs hugs 2 4 12            one sheet per crowd size in OUT (default /tmp/crowd), a frame at each of AT (seconds after the start)
+//   AT=6,14,30 node tools/crowd.mjs all 12      every game. END=0 stops after the last picture. HUMANS=3 makes that many of them people whose phones press buttons at random
+// It also says how long the game took with them and prints every error. Everybody is simulated.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { serve, browser, open, ROOT } from '../test/sound.mjs';
+const all = fs.readdirSync(ROOT + '/js/games').map(f => f.slice(0, -3)), [what, ...ns] = process.argv.slice(2), games = what === 'all' ? all : what.split(','), OUT = process.env.OUT || '/tmp/crowd', AT = (process.env.AT || '5,10,18,30').split(',').map(Number), H = +process.env.HUMANS || 1; fs.mkdirSync(OUT, { recursive: true });
+const s = await serve(), b = await browser(), q = games.flatMap(g => (ns.length ? ns : [12]).map(n => [g, +n])); let bad = 0;
+const one = async ([g, n]) => {
+  const p = await open(b, s.address().port, { size: { width: 960, height: 540 } }), shots = [], h = Math.min(H, n); await p.evaluate(([g, n, h]) => { people(h); S.seats.bots.n = [Math.max(0, n - h), Math.max(0, n - h)]; S.A.muted = true; window.fr = 0; window.n0 = 0; S.go(g); window.adv = async (sec, draw) => { for (let i = 0; i < sec * 20; i++) { if (h > 1) fidget(fr); S.frame(.05, false); fr++; await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); if (fr > 60 && !S.game) return false; } return true; }; }, [g, n, h]);
+  let t = 0, live = true; for (const a of AT) { live = await p.evaluate(async d => { const ok = await adv(d); S.frame(.001, true); return ok; }, a - t); t = a; if (!live) break; const f = `${OUT}/${g}-${n}-${a}.jpg`; await p.screenshot({ path: f, type: 'jpeg', quality: 85 }); shots.push(f); }
+  const who = await p.evaluate(() => [S.players.length, S.players.filter(q => q.bot).length]), end = process.env.END === '0' ? t : live ? await p.evaluate(async () => { for (let i = 0; i < 30; i++) if (!await adv(10)) return fr / 20; return 0; }) : t; const ok = end && !p.errors.length && who[0] === n; bad += !ok;
+  if (shots.length) execFileSync('ffmpeg', ['-v', 'error', '-y', ...shots.flatMap(f => ['-i', f]), ...(shots.length > 1 ? ['-filter_complex', `xstack=inputs=${shots.length}:layout=${shots.map((_, i) => `${i % 2 ? 'w0' : 0}_${i >> 1 ? 'h0' : 0}${i > 3 ? '+h0' : ''}`).join('|')}:fill=black`] : []), `${OUT}/${g}-${n}.jpg`]); shots.forEach(f => fs.unlinkSync(f));
+  console.log(ok ? '  ok ' : 'FAIL ', g, 'with', n, `(${who[1]} bots)`, end ? `${Math.round(end)}s` : 'never ended', p.errors.slice(0, 3).join('\n')); await p.close();
+};
+await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { const j = q.shift(); try { await one(j); } catch (e) { bad++; console.log('FAIL', ...j, e.message.slice(0, 400)); } } })); await b.close(); s.close(); process.exit(bad ? 1 : 0);

@@ -1,5 +1,5 @@
 // The controller. One control at a time, and most of the time it says: look up.
-import { HEROES, CAST, NOTES } from './core/meta.js';
+import { HEROES, CAST, ALL, NOTES, castNo } from './core/meta.js';
 import { PRIZES, ring, loadBank, keepAwake } from './core/prize.js';
 import { BANK } from './core/bank.js';
 import { TOUCH } from './core/pack.js';
@@ -29,7 +29,7 @@ export class Phone {
    *  tap, tick, ok, lock and no are pieces of the machine sounds (snd/touch.mp3). iPhones cannot buzz, so for them this is all of it. */
   beep(what = 'tap') {
     if (this.mute) return; try { const A = this.audio(), t = A.currentTime; if (A.state !== 'running') { if (this.owed === t) return; this.owed = t; } if (this.feel(what) && what === 'tick' || what === 'no') return;
-      const f = 440 * 2 ** ((NOTES[CAST.indexOf(this.hero)] - 57) / 12), q = this.tc ? .4 : 1; for (const [k, v, d] of [[1, .13, .16], [2.01, .04, .07]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f * k * .7, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .025); g.gain.setValueAtTime(v * q, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .01); } } catch { /* no audio */ }
+      const f = 440 * 2 ** ((NOTES[castNo(this.hero)] - 57) / 12), q = this.tc ? .4 : 1; for (const [k, v, d] of [[1, .13, .16], [2.01, .04, .07]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f * k * .7, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .025); g.gain.setValueAtTime(v * q, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .01); } } catch { /* no audio */ }
   }
   /** One small piece, never the same one twice running, never closer together than a thumb can feel. */
   feel(what) {
@@ -42,14 +42,14 @@ export class Phone {
   audio() { if (this.ac) return this.ac; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const A = this.ac = new AC(), c = A.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 6; c.attack.value = .003; this.out = A.createGain(); this.out.gain.value = .7; this.out.connect(c).connect(A.destination); loadBank(A).then(b => { this.rec = b; }, () => {}); loadBank(A, 'snd/touch.mp3').then(b => { this.tc = b; }, () => {}); return A; }
   /** You did something good, so your own phone says so, in your own key. The same sound as the TV (core/prize.js). */
   prize(kind, k = 0) {
-    const Z = PRIZES[kind], A = this.ac; if (!Z || this.mute) return; this.buzz(Z.buzz); if (!A || A.state !== 'running') return; ring(A, this.out, A.currentTime + .01, kind, NOTES[CAST.indexOf(this.hero)], k, { ...this.rec, bank: BANK });
+    const Z = PRIZES[kind], A = this.ac; if (!Z || this.mute) return; this.buzz(Z.buzz); if (!A || A.state !== 'running') return; ring(A, this.out, A.currentTime + .01, kind, NOTES[castNo(this.hero)], k, { ...this.rec, bank: BANK });
   }
   tint(c) { document.body.style.setProperty('--pc', c); }
   msg(a, b = '') { this.r.replaceChildren(); const m = el('div', 'mid'); m.append(el('h1', 'out', a)); if (b) m.append(el('p', '', b)); this.r.append(m); }
   /** First time here: a name, a face and one button. The arrows walk through whoever is still free, so nobody has to study eight of them. */
   joinUI() {
-    this.r.replaceChildren(); const m = el('div', 'mid joinup'), n = el('input'), me = el('div', 'me'), pic = el('button', 'face'), go = el('button', 'btn', 'Join'), ids = CAST, free = () => ids.filter(c => !this.taken.includes(c)); n.id = 'nm'; n.placeholder = 'Your name'; n.maxLength = 12; n.value = this.name; n.autocomplete = 'off'; n.enterKeyHint = 'go'; n.setAttribute('aria-label', 'Your name'); go.id = 'jump';
-    const draw = () => { pic.replaceChildren(img(this.hero)); pic.dataset.h = this.hero; pic.setAttribute('aria-label', `You are ${HEROES[this.hero].name}. Next character`); this.tint(HEROES[this.hero].dark); }, step = d => () => { const l = ids.filter(c => c === this.hero || !this.taken.includes(c)); this.hero = l[(l.indexOf(this.hero) + d + l.length) % l.length]; this.beep('tick'); draw(); }, arrow = (id, x, d, say) => { const b = el('button', 'arr', x); b.id = id; b.setAttribute('aria-label', say); b.onclick = step(d); return b; }; pic.onclick = step(1);
+    this.r.replaceChildren(); const m = el('div', 'mid joinup'), n = el('input'), me = el('div', 'me'), pic = el('button', 'face'), go = el('button', 'btn', 'Join'), ids = () => CAST.every(c => this.taken.includes(c)) ? ALL : CAST /* the second colors only once all eight are taken */, free = () => ids().filter(c => !this.taken.includes(c)); n.id = 'nm'; n.placeholder = 'Your name'; n.maxLength = 12; n.value = this.name; n.autocomplete = 'off'; n.enterKeyHint = 'go'; n.setAttribute('aria-label', 'Your name'); go.id = 'jump';
+    const draw = () => { pic.replaceChildren(img(this.hero)); pic.dataset.h = this.hero; pic.setAttribute('aria-label', `You are ${HEROES[this.hero].name}. Next character`); this.tint(HEROES[this.hero].dark); }, step = d => () => { const l = ids().filter(c => c === this.hero || !this.taken.includes(c)); this.hero = l[(l.indexOf(this.hero) + d + l.length) % l.length]; this.beep('tick'); draw(); }, arrow = (id, x, d, say) => { const b = el('button', 'arr', x); b.id = id; b.setAttribute('aria-label', say); b.onclick = step(d); return b; }; pic.onclick = step(1);
     me.append(arrow('prev', '‹', -1, 'Previous character'), pic, arrow('next', '›', 1, 'Next character')); draw(); this.redraw = () => { if (this.taken.includes(this.hero)) { this.hero = free()[0] || this.hero; draw(); } }; go.onclick = () => { this.name = n.value.trim() || HEROES[this.hero].name; this.enter(); }; n.onkeydown = e => { if (e.key === 'Enter') { n.blur(); go.click(); } }; const back = el('div', 'gone'); m.append(el('h1', 'out', 'What’s your name?'), n, me, go, back); this.r.append(m);
     const lost = () => { const g = this.last?.gone || [], k = JSON.stringify(g); if (back.dataset.k === k) return; back.dataset.k = k; back.replaceChildren(); if (!g.length) return; back.append(el('p', '', 'Played already? Tap yourself.')); for (const [h, name] of g) { const c = el('button', 'btn'); c.dataset.h = h; const nm = el('span', '', name); nm.style.setProperty('--n', name.length + 5); c.append(img(h), nm); c.onclick = () => { this.name = name; this.hero = h; this.st.claim = h; this.enter(); }; back.append(c); } }; this.lostUI = lost; lost();
   }
