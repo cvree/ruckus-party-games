@@ -14,7 +14,7 @@ One question: **do people want to do that again, now, without being asked?** Eve
 | 4 players | Friends | Is a crowd of two enough? |
 | 6 players | Friends plus one stranger | The likely sweet spot |
 | 8 players | A real party | The target experience |
-| 12 players | House party | More than the current limit of eight. Try pairs sharing a phone and rotating seats |
+| 12 players | House party | The limit since 2027-01-02, untested with real people. Also try pairs sharing a phone and rotating seats |
 | Competitive gamers | 4-6 | Exploits, fairness, arguments |
 | Casual or non-players | 4-6 | Rules, dignity |
 | Mixed ages and abilities | 6-8 | Whether the best player ruins it |

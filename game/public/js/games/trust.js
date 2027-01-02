@@ -36,9 +36,10 @@ export class Trust {
     g.traverse(o => { if (o.isMesh && !o.userData.noBatch) o.userData.set = 1; });
   }
   home(p) { const P = this.S.players, i = P.indexOf(p), n = P.length; return [(i - (n - 1) / 2) * Math.min(2.5, 15.6 / n), 0, 3.4 - (n > 6 && i % 2 ? 1.3 : 0)]; }
+  called(s) { return s.id === 'sand' && this.ids.length > 6 ? 'Sandwich' : PRIZE[s.id][0]; } // no room for a suspicious one in a crowd
   worth(s) { return s.v * (this.r === 2 ? 2 : 1); }
-  opts() { return [...this.slots].reverse().map(s => ({ id: s.id, n: PRIZE[s.id][0], v: this.worth(s) })); }
-  price(s) { this.S.ui.pin('p' + s.id, () => s.gone ? null : V(s.x, 4.62, -2.8), 'price' + (this.r === 2 ? ' x2' : ''), this.ids.length > 6 && s.id === 'sand' ? 'Sandwich' : PRIZE[s.id][0], el('b', '', this.worth(s))); }
+  opts() { return [...this.slots].reverse().map(s => ({ id: s.id, n: this.called(s), v: this.worth(s) })); }
+  price(s) { this.S.ui.pin('p' + s.id, () => s.gone ? null : V(s.x, 4.62, -2.8), 'price' + (this.r === 2 ? ' x2' : ''), this.called(s), el('b', '', this.worth(s))); }
   async play() {
     const { S } = this, P = S.players; P.forEach(p => { p.loot = 0; p.log = []; p.clean = 0; p.boom = 0; });
     await S.intro({ name: 'Trust Issues', how: 'Pick a prize in secret. If two of you pick the same one, it goes off in your faces.', song: 'sneak', mood: 'gold', c: '#e3a81b', set: () => { S.W.solo(true); P.forEach(p => { S.put(p, ...this.home(p)); p.hero.act('idle', pick(['sly', 'smug', 'happy'])); }); S.E.shot([0, 6.4, 20], [0, 4, 0], 36, 2, true); S.E.shadowSize(15); } });

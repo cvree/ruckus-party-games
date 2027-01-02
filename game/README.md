@@ -8,7 +8,7 @@ Open **https://cvree.github.io/ruckus-party-games/** on an iPhone.
 
 1. Tap **Put it on the TV**. Swipe down from the top right corner, tap Screen Mirroring and pick the TV. Come back and turn the phone sideways.
 2. Friends scan the code on the TV with their own phones, or open the same address and type the four letters.
-3. Tap **Start the shift**. Two to eight people. Alone, you get two bots; with friends, none. The **Bots** row on the menu or on any phone changes how many, and a tap on a bot makes it easy or medium.
+3. Tap **Start the shift**. Two to twelve people, and the arenas grow or shrink to fit. Alone, you get two bots; with friends, none. The **Bots** row on the menu or on any phone changes how many, and a tap on a bot makes it easy or medium.
 
 Somebody's phone died, or they left? The party carries on and their seat, character and points are kept. Opening the page again puts them back, on the same phone or another one: tap your character on the join screen. People who arrive late start with the next game. If the phone on the TV reloads, tap **Carry on the shift**.
 
